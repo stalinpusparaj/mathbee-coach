@@ -1,5 +1,6 @@
 import type { CategoryId, ErrorTag, Format, MiniSkin, Mode, Purpose, Response, Stage } from '../engine/types';
 import type { JourneyTheme } from '../activities/journey';
+import type { GrownStats } from '../grown/stats';
 
 export type DateStr = string; // YYYY-MM-DD (local calendar date, compared as strings)
 
@@ -285,6 +286,8 @@ export interface AppState {
   activeProfileId: string | null;
   /** background music on/off for this device (works before any profile exists) */
   music: boolean;
+  /** Night Hive: the grown-ups' own results (absent until it is used) */
+  grown?: GrownStats;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

@@ -15,6 +15,14 @@
 - Number names and all other Advance Tamil are a developer draft. How a device voice reads 3- and 4-digit numbers has not been checked.
 - Not yet tried with children of 7–9.
 
+## Night Hive (grown-ups)
+- Four games for adults behind the grown-up question: Comb Path, Sixty Seconds, The Long Climb, Close Enough (see `GROWN_UPS.md`). Production builds do not show it.
+- One set of results per device: two grown-ups on the same phone share their bests.
+- The daily combs follow the phone's date, so changing the date shows other combs.
+- The levels, the points and the 2/5/10% limits are product choices; no adults have tried it yet. The Tamil is a developer draft.
+- On a 360 × 640 phone the front page and the Sixty Seconds start page scroll a little; the games themselves fit.
+- Not checked in the Android app (status bar colour on the dark screen, back gesture during a run).
+
 ## Language and audio
 - Tamil is a developer draft, not reviewed by a native-speaking teacher. This includes every 1.0 string pack (`src/i18n/packs/*.ts`: adventure, adventure UI, juice, parent, shell), the 81 level titles, the friends' lines, `public/privacy.html` and the Android app's native strings. The parent report and the worksheet/test screens are English-first (they fall back to English in Tamil mode); the parent gate is always shown in both languages.
 - Narration depends on the device's speech voices. In the Android app it uses the phone's own offline text-to-speech; many phones have no offline Tamil voice, so the app then shows text only and the grown-up area offers "Install Tamil voice". The recorded-voice pipeline (`src/audio/voice.ts`) ships with an empty clip list, so 1.0 has no recorded audio.

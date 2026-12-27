@@ -9,6 +9,7 @@ import { cleanFacts } from '../learning/facts';
 import { cleanHoneys } from '../learning/honey';
 import { SUBSKILL_BY_ID } from '../curriculum/curriculum';
 import { TIERS } from '../curriculum/tiers';
+import { cleanGrown } from '../grown/stats';
 
 export const SCHEMA_VERSION = 1;
 export const EXPORT_KIND = 'mathbee-coach-export';
@@ -55,6 +56,8 @@ export function migrate(raw: unknown): AppState {
   if (v > SCHEMA_VERSION) throw new Error(`data is from a newer version (${v})`);
   // v0 → v1: nothing existed before v1; accept a bare profiles array shape.
   const state: AppState = { schemaVersion: SCHEMA_VERSION, profiles: Array.isArray(r.profiles) ? r.profiles : [], activeProfileId: r.activeProfileId ?? null, music: r.music !== false };
+  const grown = cleanGrown(r.grown, isValidDateStr);
+  if (grown) state.grown = grown;
   state.profiles = state.profiles.map(fillDefaults);
   if (state.activeProfileId && !state.profiles.some((p) => p.id === state.activeProfileId)) state.activeProfileId = null;
   return state;

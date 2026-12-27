@@ -19,7 +19,7 @@
     "art:process": "python3 tools/process_generated.py",
     "art:prompts": "node tools/export_prompts.mjs",
     "build:artifact": "tsc -p tsconfig.json --noEmit && vite build --mode artifact && node tools/make_artifact.mjs",
-    "build:advance": "tsc -p tsconfig.json --noEmit && VITE_TIERS=class1,advance vite build",
+    "build:advance": "tsc -p tsconfig.json --noEmit && VITE_TIERS=class1,advance VITE_GROWNUPS=1 vite build",
     "build:android": "tsc -p tsconfig.json --noEmit && vite build --mode android",
     "android:debug": "npm run build:android && cd android && ./gradlew :app:assembleDebug"
   },

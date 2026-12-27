@@ -371,3 +371,12 @@ test('fun loop: buzz combo, finished journey meets a friend, daily gift, quests,
   await page.getByTestId('continue').click();
   await expect(page.locator('.mission-card .bee-hat')).toHaveText('🎀');
 });
+
+test('the released build offers neither Honey Academy nor Night Hive', async ({ page }) => {
+  await page.goto('/?e2e');
+  await expect(page.getByTestId('play')).toBeVisible();
+  await expect(page.getByTestId('night-entry')).toHaveCount(0);
+  await page.getByTestId('play').click();
+  await expect(page.getByTestId('create-profile')).toBeVisible();
+  await expect(page.getByTestId('tier-advance')).toHaveCount(0);
+});

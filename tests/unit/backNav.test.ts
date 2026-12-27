@@ -53,6 +53,8 @@ const ALL: { [K in Route['name']]: Extract<Route, { name: K }> } = {
   challenge: { name: 'challenge' },
   'challenge-paper': { name: 'challenge-paper' },
   'challenge-results': { name: 'challenge-results', result: { id: 'm' } as never },
+  grown: { name: 'grown' },
+  'grown-game': { name: 'grown-game', game: 'path' },
   'profile-new': { name: 'profile-new' },
   profiles: { name: 'profiles' },
   controls: { name: 'controls' },

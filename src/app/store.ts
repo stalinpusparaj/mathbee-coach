@@ -3,6 +3,7 @@ import type { AppState, Profile, SessionRecord, MockResult } from '../learning/t
 import type { CategoryId, Mode, Stage } from '../engine/types';
 import { Persistence, type StorageMode } from '../persistence/storage';
 import { emptyState } from '../persistence/schema';
+import { emptyGrown, type GrownStats } from '../grown/stats';
 
 export type Route =
   | { name: 'welcome' }
@@ -37,10 +38,13 @@ export type Route =
   | { name: 'honeys' }
   | { name: 'challenge' }
   | { name: 'challenge-paper' }
-  | { name: 'challenge-results'; result: MockResult };
+  | { name: 'challenge-results'; result: MockResult }
+  // ---- Night Hive (grown-ups) ----
+  | { name: 'grown' }
+  | { name: 'grown-game'; game: 'path' | 'sprint' | 'climb' | 'guess' };
 
 /** Grown-up areas: reaching them always goes through the parent gate (App.tsx route guard). */
-export const GATED_ROUTES: Route['name'][] = ['parent', 'setup', 'settings', 'tests', 'mock', 'mock-results', 'print'];
+export const GATED_ROUTES: Route['name'][] = ['parent', 'setup', 'settings', 'tests', 'mock', 'mock-results', 'print', 'grown', 'grown-game'];
 
 export interface Store {
   ready: boolean;
@@ -104,6 +108,12 @@ export const store = {
     const id = state.app.activeProfileId;
     if (!id) return;
     store.setApp({ ...state.app, profiles: state.app.profiles.map((p) => (p.id === id ? fn(p) : p)) });
+  },
+  /** Change the grown-ups' own results (Night Hive); children's profiles are never touched. */
+  updateGrown(fn: (g: GrownStats) => GrownStats) {
+    const old = state.app.grown ?? emptyGrown();
+    const grown = fn(old);
+    if (grown !== old) store.setApp({ ...state.app, grown });
   },
   /** Toggle background music (called from a tap, so playback may start right away). */
   setMusic(on: boolean) {

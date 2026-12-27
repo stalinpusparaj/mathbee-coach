@@ -26,7 +26,8 @@ export function pushOverlay(close: () => void): () => void {
 export function parentOf(route: Route): Route | null {
   switch (route.name) {
     case 'welcome': return null;
-    case 'profiles': case 'profile-new': return { name: 'welcome' };
+    case 'profiles': case 'profile-new': case 'grown': return { name: 'welcome' };
+    case 'grown-game': return { name: 'grown' }; // a running game registers an overlay that ends it first
     case 'intro': case 'controls': return { name: 'map' };
     case 'map': return null;
     case 'comb': case 'seedlings': case 'honeys': case 'challenge': case 'challenge-results': return { name: 'map' };
@@ -95,7 +96,7 @@ export function backPressed(): boolean {
 
 // ---------- reporting to the shell ----------
 /** Routes that keep the screen on while shown (a child is answering questions); back stays in-app there. */
-const AWAKE_ROUTES: Route['name'][] = ['session', 'mock'];
+const AWAKE_ROUTES: Route['name'][] = ['session', 'mock', 'grown-game'];
 let lastReport = '';
 
 /**

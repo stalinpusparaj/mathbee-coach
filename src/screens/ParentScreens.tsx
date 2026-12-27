@@ -23,6 +23,7 @@ import { WORLD_BY_ID } from '../adventure/levels';
 import { worldIdForTheme } from './FlightScreen';
 import { FriendFace } from '../components/Fun';
 import type { Profile } from '../learning/types';
+import { GROWN_UPS } from '../grown/flag';
 
 const pct = (c: number, n: number) => (n ? `${c}/${n} (${Math.round((100 * c) / n)}%)` : '—');
 
@@ -51,6 +52,7 @@ export function ParentDashboard() {
         <button type="button" className="btn small secondary" onClick={() => store.setRoute({ name: 'setup' })} data-testid="to-setup">{t('p.setup')}</button>
         <button type="button" className="btn small secondary" onClick={() => store.setRoute({ name: 'settings' })} data-testid="to-settings">{t('p.settings')}</button>
         <button type="button" className="btn small secondary" onClick={() => store.setRoute({ name: 'tests' })} data-testid="to-tests">{t('pp.tests')}</button>
+        {GROWN_UPS && <button type="button" className="btn small secondary" onClick={() => store.setRoute({ name: 'grown' })} data-testid="to-night">🌙 {t('night.title')}</button>}
         {canPrint() && <button type="button" className="btn small secondary" onClick={() => void printPage('Number Garden report')} data-testid="print-report">{t('pp.print')}</button>}
       </nav>
 

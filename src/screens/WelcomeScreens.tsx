@@ -17,6 +17,7 @@ import { Home3D, With3D } from '../three/Lazy3D';
 import { homeFlightWorld } from './GardenScreens';
 import { ENABLED_TIERS, TIERS } from '../curriculum/tiers';
 import type { TierId } from '../learning/types';
+import { GROWN_UPS } from '../grown/flag';
 
 export const AVATARS = ['bee', 'rabbit_helper', 'squirrel_gardener', 'penguin', 'frog', 'hedgehog', 'owl_keeper', 'beaver'];
 
@@ -61,6 +62,7 @@ export function WelcomeScreen() {
           </button>
           {profile && <ParentEntry />}
         </div>
+        {GROWN_UPS && <button type="button" className="link small night-entry" onClick={() => store.setRoute({ name: 'grown' })} data-testid="night-entry">🌙 {t('night.entry')}</button>}
         {updateReady && <UpdateBanner />}
       </div>
     </div>

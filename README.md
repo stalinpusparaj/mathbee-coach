@@ -18,6 +18,10 @@ Version 1.0 turns the practice app into a calm, story-led adventure and wraps it
 - **Parent area**: Tests and printing, "At home" ideas from the report, daily limit, "open all levels", haptics, back up or share progress to a file, install a Tamil voice (Android), and the bundled privacy policy.
 - **Bundled fonts** (Nunito, Baloo 2, Noto Sans Tamil) so the app looks the same offline on every device.
 
+## Night Hive (for grown-ups)
+
+Four maths games for adults (a daily number puzzle, a one-minute sprint, a climb with three lives, everyday estimates) behind the grown-up question, with their own results. See [docs/GROWN_UPS.md](docs/GROWN_UPS.md). Off in production builds; `npm run build:advance` includes it.
+
 ## Honey Academy (Advance tier, in progress)
 
 A second garden for ages 7–9: numbers to 999 and beyond, carrying, borrowing and multiplication, taught with one honey kit (drops, strips, frames, boxes). The plan is in [docs/ADVANCE_PLAN.md](docs/ADVANCE_PLAN.md). The dev server offers both gardens; production builds offer Class 1 only.

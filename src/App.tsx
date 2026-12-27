@@ -20,6 +20,7 @@ import { IntroStory } from './screens/IntroStory';
 import { SessionEndScreen } from './components/SessionEnd';
 import { ChallengeResultsScreen, ChallengeScreen, HoneysScreen, SeedlingsScreen, TableCombScreen } from './screens/AcademyScreens';
 import { FlightScreen } from './screens/FlightScreen';
+import { NightGameScreen, NightHomeScreen } from './screens/GrownUpScreens';
 
 export function App() {
   const ready = useStore((s) => s.ready);
@@ -88,7 +89,7 @@ export function App() {
 
   // screens that need a profile fall back to the welcome screen
   useEffect(() => {
-    if (ready && !profile && !['welcome', 'profiles', 'profile-new'].includes(route.name)) store.setRoute({ name: 'welcome' });
+    if (ready && !profile && !['welcome', 'profiles', 'profile-new', 'grown', 'grown-game'].includes(route.name)) store.setRoute({ name: 'welcome' });
   }, [ready, profile, route.name]);
 
   // background music: starts on the first tap/key (browsers block audio before a gesture)
@@ -109,7 +110,7 @@ export function App() {
   }, [musicOn]);
   // quieter during questions, silent in mock tests, lower while narration speaks
   useEffect(() => {
-    music.setScene(route.name === 'mock' ? 'silent' : route.name === 'session' || route.name === 'flight' ? 'play' : 'home');
+    music.setScene(['mock', 'grown', 'grown-game'].includes(route.name) ? 'silent' : route.name === 'session' || route.name === 'flight' ? 'play' : 'home');
   }, [route.name]);
   useEffect(() => onSpeakingChange((on) => music.duck(on)), []);
   useEffect(() => {
@@ -119,7 +120,7 @@ export function App() {
   }, []);
 
   const openGate = useCallback(() => store.setGateOpen(true), []);
-  const leaveGate = useCallback(() => store.setRoute({ name: 'map' }), []);
+  const leaveGate = useCallback(() => store.setRoute({ name: store.get().route.name === 'grown' ? 'welcome' : 'map' }), []);
 
   if (!ready) return <div className="screen center" aria-busy="true"><p>{t('ui.loading')}</p></div>;
 
@@ -154,6 +155,8 @@ export function App() {
     case 'honeys': screen = <HoneysScreen />; break;
     case 'challenge': screen = <ChallengeScreen />; break;
     case 'challenge-paper': screen = <MockScreen />; break;
+    case 'grown': screen = <NightHomeScreen />; break;
+    case 'grown-game': screen = <NightGameScreen game={route.game} />; break;
     case 'challenge-results': screen = <ChallengeResultsScreen result={route.result} />; break;
   }
   // grown-up areas always go through the parent gate first

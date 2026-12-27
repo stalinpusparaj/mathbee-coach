@@ -1,0 +1,82 @@
+/* Night Hive: the grown-ups' mode. A dark, quiet look, so nobody mistakes it for the garden. */
+body.night { background: #14182b; }
+.nh {
+  --n-card: #1f2542; --n-line: #46507f; --n-ink: #f6efdc; --n-soft: #b4bcdc; --n-gold: #f7bf35; --n-good: #86d7a6; --n-bad: #ffab95;
+  color: var(--n-ink); background: radial-gradient(circle at 50% -10%, #2a3160 0, #14182b 55%); max-width: 520px; margin: 0 auto; width: 100%;
+}
+.nh h1 { color: var(--n-ink); }
+.nh h2 { font-size: 1rem; color: var(--n-soft); margin: 6px 0 0; }
+.nh p { margin: 0; }
+.nh button:focus-visible { outline-color: var(--n-gold); }
+.nh-soft { color: var(--n-soft); }
+.nh-lead { color: var(--n-soft); text-align: center; font-size: 0.95rem; }
+.nh-round { width: 48px; height: 48px; flex: none; border-radius: 50%; border: 2px solid var(--n-line); background: var(--n-card); color: var(--n-ink); font-size: 1.2rem; font-weight: 900; cursor: pointer; }
+.nh-round.ghost { visibility: hidden; }
+
+.nh-games { display: grid; gap: 10px; }
+.nh-game { display: flex; gap: 14px; align-items: center; text-align: left; padding: 12px 14px; border-radius: 16px; border: 2px solid var(--n-line); background: var(--n-card); color: var(--n-ink); cursor: pointer; }
+.nh-icon { flex: none; width: 52px; height: 58px; display: grid; place-items: center; font-weight: 900; font-size: 1.5rem; line-height: 1; color: #14182b; background: var(--n-gold); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.nh-game-text { display: grid; gap: 2px; font-size: 0.88rem; line-height: 1.35; color: var(--n-soft); }
+.nh-game-text strong { font-size: 1.08rem; color: var(--n-ink); }
+.nh-game-text em, .nh-best { font-style: normal; font-weight: 800; color: var(--n-gold); }
+.nh-card { display: grid; gap: 10px; padding: 16px; border-radius: 16px; border: 2px solid var(--n-line); background: var(--n-card); }
+.nh-foot { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: center; color: var(--n-soft); font-size: 0.85rem; }
+
+.nh-btn { min-height: 50px; padding: 8px 18px; border-radius: 14px; border: 2px solid var(--n-line); background: transparent; color: var(--n-ink); font-weight: 800; cursor: pointer; }
+.nh-btn.main { background: var(--n-gold); border-color: var(--n-gold); color: #14182b; font-size: 1.1rem; min-height: 56px; width: 100%; }
+.nh-btn.quiet { min-height: 48px; padding: 6px 14px; font-size: 0.85rem; }
+.nh-btn:disabled { opacity: 0.4; cursor: default; }
+.nh-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.nh-chips button { min-height: 48px; padding: 6px 13px; border-radius: 999px; border: 2px solid var(--n-line); background: transparent; color: var(--n-ink); font-weight: 700; font-size: 0.88rem; cursor: pointer; }
+.nh-chips button.on { background: var(--n-ink); border-color: var(--n-ink); color: #14182b; }
+.nh-chips.tight { flex-wrap: nowrap; }
+.nh-chips.tight button { min-width: 56px; }
+.nh-intro, .nh-result { text-align: center; }
+
+.nh-status { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 800; color: var(--n-soft); }
+.nh-status > :first-child { color: var(--n-gold); }
+.nh-status [role='timer'] { font-size: 1.3rem; color: var(--n-ink); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
+.nh-status [role='timer'].low { color: var(--n-bad); }
+.nh-status [role='img'] { color: var(--n-gold); letter-spacing: 3px; font-size: 1.2rem; }
+.nh-time { height: 6px; border-radius: 3px; background: var(--n-card); overflow: hidden; }
+.nh-time span { display: block; height: 100%; background: var(--n-gold); }
+.nh-ask { display: grid; gap: 4px; justify-items: center; align-content: center; flex: 1; min-height: 116px; max-height: 260px; text-align: center; }
+.nh-ask.slip { animation: nh-slip 0.3s ease-out; }
+.nh-q { font-size: clamp(1.9rem, 10vw, 2.9rem); line-height: 1.15; font-weight: 900; font-variant-numeric: tabular-nums; }
+.nh-ask.words .nh-q { font-size: 1.25rem; line-height: 1.4; }
+.nh-typed { min-width: 130px; min-height: 48px; padding: 0 14px; font-size: 1.8rem; line-height: 48px; font-weight: 900; color: var(--n-gold); border-bottom: 3px solid var(--n-line); white-space: pre; font-variant-numeric: tabular-nums; }
+.nh-typed.wrong { color: var(--n-bad); }
+@keyframes nh-slip { 25% { transform: translateX(-8px); } 60% { transform: translateX(6px); } }
+.nh-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nh-pad button { min-height: 58px; border-radius: 14px; border: 2px solid var(--n-line); background: var(--n-card); color: var(--n-ink); font-size: 1.5rem; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.nh-pad button:active { background: var(--n-line); }
+.nh-pad .fn { font-size: 1rem; color: var(--n-soft); }
+.nh-score { font-size: 2.2rem; font-weight: 900; line-height: 1.2; }
+.nh-score.small { font-size: 1.4rem; color: var(--n-gold); }
+.nh-missed { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.nh-goal { display: flex; justify-content: center; align-items: center; gap: 16px; font-size: 1.3rem; }
+.nh-goal span { display: grid; justify-items: center; line-height: 1.2; }
+.nh-goal small { font-size: 0.78rem; color: var(--n-soft); }
+.nh-goal b { font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.nh-goal .gold b { color: var(--n-gold); }
+.nh-comb { --cell: min(72px, 17.4vw); display: grid; justify-items: center; margin: 4px 0; }
+.nh-row { display: flex; gap: 3px; margin-top: calc(var(--cell) * -0.24); }
+.nh-row:first-child { margin-top: 0; }
+.nh-cell { width: var(--cell); height: calc(var(--cell) * 1.13); padding: 0; border: none; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); font-size: calc(var(--cell) * 0.32); font-weight: 900; color: var(--n-ink); background: #2b3259; cursor: pointer; font-variant-numeric: tabular-nums; }
+.nh-cell:disabled { cursor: default; }
+.nh-cell.far { color: #a7b0d6; background: #212746; }
+.nh-cell.open { background: #4a558c; }
+/* next to you, but not allowed for this number: tapping says why */
+.nh-cell.closed { color: #a7b0d6; background: #353d6b; }
+.nh-cell.walked { background: #a87a14; color: #fff; }
+.nh-cell.here, .nh-cell.won { background: var(--n-gold); color: #14182b; }
+.nh-cell.hint { background: var(--n-good); color: #14182b; }
+.nh-note { min-height: 2.8em; text-align: center; font-size: 0.95rem; color: var(--n-soft); }
+.nh-note strong { color: var(--n-good); }
+.nh-actions { display: grid; gap: 10px; text-align: center; }
+.nh-actions.three { grid-template-columns: repeat(3, 1fr); }
+.nh-actions.three .nh-btn { padding: 6px; font-size: 0.88rem; }
+.nh:lang(ta) .nh-actions.three .nh-btn, .nh:lang(ta) .nh-pad .fn { font-size: 0.78rem; }
+.nh .nh-pad .fn.erase { font-size: 1.35rem; }
+.night-entry { color: var(--ink-soft); }
