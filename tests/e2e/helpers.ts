@@ -23,14 +23,20 @@ export async function answerCurrent(page: Page, correct = true) {
     case 'number':
       // hands-on scenes keep the keypad folded until it is asked for
       if (await page.getByTestId('open-keypad').count()) await page.getByTestId('open-keypad').click();
+      // Bunny's counter: the coins and notes that are put down are the answer
+      if (a.byScene && await page.getByTestId('till').count()) {
+        let rest = correct ? a.value : a.value + 1;
+        for (const v of [...(scene as unknown as { tray: number[] }).tray].sort((x, y) => y - x)) for (; rest >= v; rest -= v) await page.getByTestId(`put-${v}`).click();
+        break;
+      }
       await page.getByRole('button', { name: /clear|அழி/i }).first().click().catch(() => undefined);
       await typeNumber(page, correct ? a.value : a.value + 1);
       break;
     case 'choice': {
       const id = correct ? a.value : a.options.find((o) => o.id !== a.value)!.id;
-      // number stones are their own buttons
-      const stone = page.getByTestId(`stone-${id.slice(1)}`);
-      await (await page.getByTestId(`choice-${id}`).count() ? page.getByTestId(`choice-${id}`) : stone).click();
+      // number stones, paper notes and months are their own buttons
+      const own = page.getByTestId(`stone-${id.slice(1)}`).or(page.getByTestId(`note-${id}`)).or(page.getByTestId(`month-${id.slice(1)}`));
+      await (await page.getByTestId(`choice-${id}`).count() ? page.getByTestId(`choice-${id}`) : own).click();
       break;
     }
     case 'order': {

@@ -13,7 +13,7 @@ import type { Settings, WorldId } from '../learning/types';
 export type LevelKind = 'core' | 'mini' | 'memory' | 'friend' | 'finale' | 'bonus';
 
 export interface LevelDef {
-  /** `w{n}-{nn}` or `bonus-0n` */
+  /** `w{n}-{nn}`, `a{n}-{nn}` or `bonus-0n` */
   id: string;
   world: WorldId;
   /** position inside the world, from 1 */
@@ -58,6 +58,8 @@ export const ADVANCE_WORLDS: WorldDef[] = [
   { id: 'a2', n: 2, theme: 'orchard', friend: 'squirrel_gardener', nameKey: 'adv.world.a2' },
   { id: 'a3', n: 3, theme: 'river', friend: 'frog', nameKey: 'adv.world.a3' },
   { id: 'a4', n: 4, theme: 'garden', friend: 'svg:hive', nameKey: 'adv.world.a4' },
+  { id: 'a5', n: 5, theme: 'town', friend: 'owl_keeper', nameKey: 'adv.world.a5' },
+  { id: 'a6', n: 6, theme: 'meadow', friend: 'bunny_florist', nameKey: 'adv.world.a6' },
 ];
 export const WORLD_BY_ID = Object.fromEntries([...WORLDS, ...ADVANCE_WORLDS].map((w) => [w.id, w])) as Record<WorldId, WorldDef>;
 /** The seven Class 1 story worlds in order (bonus excluded). */
@@ -166,16 +168,20 @@ const ROWS: Row[] = [
 ];
 
 /** Advance tier: each world goes from hands-on to written, then memory and the friend's party. */
+/** Ids never change (saves hold them); the order here is the path, so a later level can slot in anywhere. */
 const ADVANCE_ROWS: Row[] = [
   // ---- A1 Hedgehog's Honey Store (numbers) ----
   ['a1-01', 'core', ['a01-e-read', 'a01-e-build'], 5],
   ['a1-02', 'core', ['a01-e-between', 'a01-e-ones'], 5],
+  ['a1-15', 'core', ['a01-e-successor', 'a01-e-between'], 5],
   ['a1-03', 'mini', ['a01-e-ordinal', 'a01-e-line'], 6],
   ['a1-04', 'core', ['a01-p-build', 'a01-p-read'], 6],
   ['a1-05', 'core', ['a01-p-even', 'a01-p-nextEven'], 6],
   ['a1-06', 'core', ['a01-p-sign', 'a01-p-order'], 6],
+  ['a1-16', 'core', ['a01-p-rank', 'a01-p-sign'], 6],
   ['a1-07', 'mini', ['a01-p-intruder', 'a01-p-run'], 6, { skin: 'lily-hop-stone' }],
   ['a1-08', 'core', ['a01-p-value', 'a01-p-expand', 'a01-p-build'], 6],
+  ['a1-17', 'core', ['a01-p-placeSum', 'a01-p-regroup', 'a01-p-expandPick'], 6],
   ['a1-09', 'core', ['a01-a-name', 'a01-a-numeral'], 6],
   ['a1-10', 'core', ['a01-a-more', 'a01-a-jump'], 6],
   ['a1-11', 'core', ['a01-a-form', 'a01-a-extreme'], 6],
@@ -191,6 +197,9 @@ const ADVANCE_ROWS: Row[] = [
   ['a2-06', 'core', ['a02-p-plain3', 'a02-e-pour'], 6],
   ['a2-07', 'core', ['a02-p-carry3', 'a02-p-choose3'], 6],
   ['a2-08', 'core', ['a02-a-join', 'a02-a-start'], 6],
+  ['a2-12', 'mini', ['a02-a-cross', 'a02-a-riddle'], 6],
+  ['a2-13', 'core', ['a02-a-table', 'a02-a-join'], 6],
+  ['a2-14', 'core', ['a02-a-addends', 'a02-a-over1000'], 5],
   ['a2-09', 'mini', ['a02-a-smudge', 'a02-a-smudgeSum'], 5, { fallbackTemplates: ['a02-e-pollen', 'a02-p-three'] }],
   ['a2-10', 'memory', ['a02-e-choose', 'a02-p-carry3', 'a02-e-partner', 'a01-p-value', 'a02-p-three'], 6],
   ['a2-11', 'friend', ['a02-p-carry3', 'a02-a-start', 'a02-e-pollen', 'a02-e-story', 'a02-a-join'], 8],
@@ -198,13 +207,16 @@ const ADVANCE_ROWS: Row[] = [
   ['a3-01', 'core', ['a03-e-plain', 'a03-e-borrow'], 5],
   ['a3-02', 'core', ['a03-e-borrow', 'a03-e-choose'], 6],
   ['a3-03', 'core', ['a03-e-story', 'a03-e-storyPart'], 6],
+  ['a3-13', 'core', ['a03-e-language', 'a03-e-storyPart'], 6],
   ['a3-04', 'mini', ['a03-a-hops', 'a03-a-gap'], 6],
   ['a3-05', 'core', ['a03-p-borrow3', 'a03-p-choose3'], 6],
   ['a3-06', 'core', ['a03-a-left', 'a03-a-part'], 6],
   ['a3-07', 'core', ['a03-p-round', 'a03-p-zero'], 6],
   ['a3-08', 'core', ['a03-a-two', 'a03-a-twoAway'], 6],
   ['a3-09', 'mini', ['a03-a-pollen'], 6],
+  ['a3-14', 'core', ['a03-a-notes', 'a03-a-signs'], 6],
   ['a3-10', 'core', ['a03-a-compare', 'a03-a-gap'], 6],
+  ['a3-15', 'mini', ['a03-a-cross', 'a03-a-signs'], 6],
   ['a3-11', 'memory', ['a03-e-choose', 'a03-p-borrow3', 'a02-p-carry3', 'a03-e-story', 'a01-p-sign'], 6],
   ['a3-12', 'friend', ['a03-p-borrow3', 'a03-a-two', 'a03-a-hops', 'a03-a-compare', 'a02-a-start'], 8],
   // ---- A4 The Queen's Comb Workshop (multiplication) ----
@@ -219,8 +231,39 @@ const ADVANCE_ROWS: Row[] = [
   ['a4-09', 'core', ['a04-a-groups', 'a04-p-split'], 6],
   ['a4-10', 'core', ['a04-a-byten', 'a04-a-area'], 6],
   ['a4-11', 'core', ['a04-a-money', 'a04-a-groups'], 6],
+  ['a4-14', 'core', ['a04-a-twelves', 'a04-a-by3'], 6],
+  ['a4-15', 'core', ['a04-a-mulThen', 'a04-a-groups'], 6],
+  ['a4-16', 'core', ['a04-a-bigger', 'a04-a-viaOne'], 6],
   ['a4-12', 'memory', ['a04-p-comb', 'a03-p-choose3', 'a04-p-rows', 'a02-p-choose3', 'a04-p-split'], 6],
-  ['a4-13', 'finale', ['a04-p-split', 'a02-a-start', 'a04-p-pollen', 'a03-a-two', 'a04-a-money', 'a01-p-order'], 8],
+  ['a4-13', 'friend', ['a04-p-split', 'a02-a-start', 'a04-p-pollen', 'a03-a-two', 'a04-a-money', 'a01-p-order'], 8],
+  // ---- A5 Owl's Time Tower (time and calendar) ----
+  ['a5-01', 'core', ['a05-e-words', 'a05-e-which'], 5],
+  ['a5-02', 'core', ['a05-e-set', 'a05-e-words'], 5],
+  ['a5-03', 'mini', ['a05-e-shift'], 6, { skin: 'postman' }],
+  ['a5-04', 'core', ['a05-e-between', 'a05-e-shift'], 5],
+  ['a5-05', 'core', ['a05-p-month', 'a05-p-nthMonth'], 6],
+  ['a5-06', 'core', ['a05-p-monthDays', 'a05-p-monthsGap'], 6],
+  ['a5-07', 'core', ['a05-p-units', 'a05-p-fib'], 6],
+  ['a5-08', 'mini', ['a05-p-open', 'a05-p-bundle'], 6],
+  ['a5-09', 'core', ['a05-a-daysOn', 'a05-a-weeksOn'], 6],
+  ['a5-10', 'core', ['a05-a-nthDay', 'a05-a-run'], 6],
+  ['a5-11', 'mini', ['a05-a-dayTurn', 'a05-a-dayPuzzle'], 5, { skin: 'postman' }],
+  ['a5-12', 'memory', ['a05-e-words', 'a05-p-monthDays', 'a04-p-comb', 'a05-p-units', 'a05-p-bundle'], 6],
+  ['a5-13', 'friend', ['a05-e-set', 'a05-p-month', 'a05-a-nthDay', 'a05-p-open', 'a05-a-dayTurn', 'a05-a-run'], 8],
+  // ---- A6 Bunny's Flower Market (money) ----
+  ['a6-01', 'core', ['a06-e-count', 'a06-e-more'], 5],
+  ['a6-02', 'mini', ['a06-e-pay'], 5],
+  ['a6-03', 'core', ['a06-e-stack', 'a06-e-sets'], 6],
+  ['a6-04', 'core', ['a06-p-paiseSum', 'a06-p-paiseCoins'], 6],
+  ['a6-05', 'core', ['a06-p-three', 'a06-p-several'], 6],
+  ['a6-06', 'core', ['a06-p-change', 'a06-p-less'], 6],
+  ['a6-07', 'mini', ['a06-p-shopkeeper'], 6],
+  ['a6-08', 'core', ['a06-p-short', 'a06-p-change'], 6],
+  ['a6-09', 'core', ['a06-a-one', 'a06-a-price'], 6],
+  ['a6-10', 'core', ['a06-a-spend', 'a06-a-both'], 6],
+  ['a6-11', 'core', ['a06-a-notes', 'a06-a-spend'], 6],
+  ['a6-12', 'memory', ['a06-e-count', 'a05-p-open', 'a06-p-change', 'a03-p-choose3', 'a06-p-several'], 6],
+  ['a6-13', 'finale', ['a06-p-shopkeeper', 'a06-a-both', 'a06-p-three', 'a05-a-nthDay', 'a04-a-viaOne', 'a06-a-notes'], 8],
 ];
 
 const toLevel = ([id, kind, templates, questions, extra]: Row): LevelDef => {
@@ -229,7 +272,7 @@ const toLevel = ([id, kind, templates, questions, extra]: Row): LevelDef => {
 };
 /** The Class 1 levels. */
 export const LEVELS: LevelDef[] = ROWS.map(toLevel);
-export const ADVANCE_LEVELS: LevelDef[] = ADVANCE_ROWS.map(toLevel);
+export const ADVANCE_LEVELS: LevelDef[] = ADVANCE_ROWS.map(toLevel).map((l, i, all) => ({ ...l, n: all.slice(0, i + 1).filter((x) => x.world === l.world).length }));
 const ALL_LEVELS = [...LEVELS, ...ADVANCE_LEVELS];
 export const LEVEL_BY_ID: Record<string, LevelDef> = Object.fromEntries(ALL_LEVELS.map((l) => [l.id, l]));
 

@@ -98,7 +98,7 @@ test('borrowing is an action: a short shelf opens a bigger unit', async ({ page 
   await expect(page.getByTestId('feedback')).toHaveClass(/good/);
 });
 
-for (const cat of ['A01', 'A02', 'A03', 'A04']) test(`${cat}: every stage can be practised to the end without side scrolling`, async ({ page }) => {
+for (const cat of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06']) test(`${cat}: every stage can be practised to the end without side scrolling`, async ({ page }) => {
   await advanceProfile(page);
   for (const stage of ['explore', 'practise', 'apply']) {
     await practise(page, cat, stage);

@@ -2,11 +2,11 @@ import { createRng, hashString, type Rng } from '../engine/rng';
 import { msg, type Msg } from '../engine/types';
 import type { WorldId } from '../learning/types';
 import { ADVANCE_WORLDS, WORLD_BY_ID } from '../adventure/levels';
-import { addWithoutCarry, smallerFromLarger } from '../engine/math';
+import { addWithoutCarry, daysInMonth, smallerFromLarger } from '../engine/math';
 import { GATES_PER_RUN, type AdvanceFlightSkill, type FlightChoice, type FlightQuestion as BaseQuestion } from './types';
 
 /**
- * Bee Flight questions for the Advance worlds (a1–a4): the same game with its own bank, so the Class 1
+ * Bee Flight questions for the Advance worlds (a1–a6): the same game with its own bank, so the Class 1
  * flights never change. Every gate is a number of at most three digits; wrong gates are real slips.
  */
 type FlightQuestion = BaseQuestion<AdvanceFlightSkill>;
@@ -17,6 +17,8 @@ export const ADVANCE_SKILLS: Partial<Record<WorldId, readonly AdvanceFlightSkill
   a2: ['sum2', 'to100', 'three', 'roundAdd'],
   a3: ['take2', 'gapTo', 'roundTake', 'missingTake'],
   a4: ['table', 'tableGap', 'inTable', 'table'],
+  a5: ['minutesIn', 'daysIn', 'dateOn', 'monthNo', 'monthLen'],
+  a6: ['change', 'tenNotes', 'coinsWorth', 'toRupee', 'total'],
 };
 export const isAdvanceWorld = (world: string): world is WorldId => ADVANCE_WORLDS.some((w) => w.id === world);
 
@@ -102,6 +104,52 @@ const GEN: Record<AdvanceFlightSkill, (rng: Rng, focus: [number, number][]) => O
     const k = rng.int(3, 9);
     const n = k * rng.int(3, 9);
     return { prompt: msg('aflight.p.inTable', { k }), help: msg('aflight.h.inTable', { k }), ans: n, wrong: [n + 1, n - 1, n + 2].filter((x) => x % k !== 0) };
+  },
+  minutesIn: (rng) => {
+    const n = rng.int(1, 6);
+    return { prompt: msg('aflight.p.minutesIn', { n }), help: msg('aflight.h.minutesIn'), ans: 60 * n, wrong: rng.shuffle([100 * n, 50 * n, 24 * n, 60 * n + 10]) };
+  },
+  daysIn: (rng) => {
+    const n = rng.int(2, 9);
+    return { prompt: msg('aflight.p.daysIn', { n }), help: msg('aflight.h.daysIn'), ans: 7 * n, wrong: rng.shuffle([7 * n - 7, 7 * n + 7, 5 * n, 7 + n]) };
+  },
+  dateOn: (rng) => {
+    const w = rng.int(1, 3);
+    const d = rng.int(2, 28 - w * 7);
+    return { prompt: msg(w === 1 ? 'aflight.p.dateWeek' : 'aflight.p.dateOn', { d, w }), help: msg('aflight.h.dateOn'), ans: d + w * 7, wrong: [d + w, d + w * 7 - 1, d + w * 7 + 1, d + w * 7 - 7].filter((n) => n !== d) };
+  },
+  monthNo: (rng) => {
+    const m = rng.int(2, 12);
+    return { prompt: msg('aflight.p.monthNo', { m: msg(`month.${m}`) }), help: msg('hint.a05.januaryIsOne'), ans: m, wrong: rng.shuffle([m - 1, m + 1, m + 2]) };
+  },
+  monthLen: (rng) => {
+    // February is left out: it has two right answers
+    const m = rng.pick([1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    const ans = daysInMonth(2027, m);
+    return { prompt: msg('a05.howLong', { m: msg(`month.${m}`) }), help: msg('hint.a05.knuckleRule'), ans, wrong: [ans === 30 ? 31 : 30, rng.pick([28, 29, 32])] };
+  },
+  change: (rng) => {
+    const note = rng.pick([20, 50, 100]);
+    const price = rng.int(note === 20 ? 4 : 12, note - 3);
+    return { prompt: msg('aflight.p.change', { price, note }), help: msg('hint.a06.countUp', { from: price }), ans: note - price, wrong: [note - price + 10, note - price - 1, note - price + 1] };
+  },
+  tenNotes: (rng) => {
+    const n = rng.int(2, 9);
+    return { prompt: msg('aflight.p.tenNotes', { goal: n * 10 }), help: msg('aflight.h.tenNotes'), ans: n, wrong: rng.shuffle([n * 10, n + 1, n - 1, n + 10]) };
+  },
+  coinsWorth: (rng) => {
+    const u = rng.pick([2, 5, 5]);
+    const n = rng.int(3, 9);
+    return { prompt: msg('aflight.p.coinsWorth', { n, unit: u }), help: msg('aflight.h.coinsWorth', { unit: u }), ans: n * u, wrong: rng.shuffle([n + u, n * u + u, n * u - u, n]) };
+  },
+  toRupee: (rng) => {
+    const p = rng.int(2, 19) * 5;
+    return { prompt: msg('aflight.p.toRupee', { p }), help: msg('hint.a06.hundredPaise'), ans: 100 - p, wrong: [110 - p, 90 - p, 105 - p] };
+  },
+  total: (rng) => {
+    const a = rng.int(6, 58);
+    const b = rng.int(6, 98 - a);
+    return { prompt: msg('aflight.p.total', { a, b }), help: msg('aflight.h.sum2', { x: a % 10, y: b % 10 }), ans: a + b, wrong: [addWithoutCarry(a, b), a + b + 10, a + b - 1, a + b - 10] };
   },
 };
 

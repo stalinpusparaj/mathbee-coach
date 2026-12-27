@@ -126,7 +126,7 @@ export interface SessionRecord {
 }
 
 // ---------- adventure ----------
-export type WorldId = 'w1' | 'w2' | 'w3' | 'w4' | 'w5' | 'w6' | 'w7' | 'bonus' | 'a1' | 'a2' | 'a3' | 'a4';
+export type WorldId = 'w1' | 'w2' | 'w3' | 'w4' | 'w5' | 'w6' | 'w7' | 'bonus' | 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6';
 
 /** Which set of topics a profile plays (src/curriculum/tiers.ts). */
 export type TierId = 'class1' | 'advance';
@@ -168,7 +168,7 @@ export interface FlightStats {
   best?: Partial<Record<JourneyTheme, { combo: number; firstTry: number }>>;
   /** world chosen on the garden card or flown last (the garden map's "current flight world" and the home scene) */
   lastWorld?: JourneyTheme;
-  /** Advance worlds (a1–a4): finished runs and bests, apart from the Class 1 worlds */
+  /** Advance worlds (a1–a6): finished runs and bests, apart from the Class 1 worlds */
   advance?: Record<string, { runs: number; combo: number; firstTry: number }>;
 }
 

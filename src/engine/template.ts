@@ -1,6 +1,6 @@
 import type { Rng } from './rng';
 import type {
-  AnswerSpec, CategoryId, ChoiceOption, ErrorTag, Format, Msg, QuestionInstance, Response, Scene, Stage, Visual,
+  AnswerSpec, CategoryId, ChoiceOption, Clue, ErrorTag, Format, Msg, QuestionInstance, Response, Scene, Stage, Visual,
 } from './types';
 import { msg } from './types';
 
@@ -71,6 +71,15 @@ export function choice(options: ChoiceOption[], value: string, rng?: Rng): Answe
 }
 
 export const opt = (id: string, label: Msg, visual?: Visual): ChoiceOption => (visual ? { id, label, visual } : { id, label });
+
+/** The words of a riddle's clue card. */
+export const clueMsg = (c: Clue): Msg => (c.kind === 'between' ? msg('clue.between', { a: c.lo, b: c.hi }) : c.kind === 'digitSum' || c.kind === 'digitGap' ? msg(`clue.${c.kind}`, { n: c.n }) : msg(`clue.${c.kind}`));
+
+/** Paper notes to tap: the options are the notes themselves (`work` is what a hint writes beside them). */
+export function notes(rng: Rng, list: { id: string; label: Msg; work?: Msg }[], value: string): { scene: Scene; answer: AnswerSpec } {
+  const mixed = rng.shuffle(list);
+  return { scene: { type: 'notes', notes: mixed }, answer: { kind: 'choice', byScene: true, options: mixed.map((n) => opt(n.id, n.label)), value } };
+}
 
 /** common numeric diagnosis */
 export function diagnoseNumber(expected: number, r: Response): ErrorTag | null {

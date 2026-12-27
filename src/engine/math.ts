@@ -1,3 +1,4 @@
+import type { Clue, FactId, StepOp } from './types';
 /**
  * Pure mathematical functions. Correct answers are computed here, never from art,
  * animation, narration or any language model.
@@ -179,3 +180,22 @@ export function smallerFromLarger(a: number, b: number): number {
   const y = digitsOf(b);
   return fromDigits(Object.fromEntries(PLACES.map((p) => [p, Math.abs(x[p] - y[p])])));
 }
+
+// ---------- chains of changes, clues and money ----------
+export function applyStep(v: number, op: StepOp, n: number): number {
+  return op === '+' ? v + n : op === '−' ? v - n : op === '×' ? v * n : v / n;
+}
+export const digitSum = (n: number): number => String(n).split('').reduce((s, d) => s + Number(d), 0);
+/** Does a two-digit number fit this clue? */
+export function fitsClue(n: number, c: Clue): boolean {
+  switch (c.kind) {
+    case 'between': return n > c.lo && n < c.hi;
+    case 'even': return n % 2 === 0;
+    case 'odd': return n % 2 === 1;
+    case 'digitSum': return digitSum(n) === c.n;
+    case 'digitGap': return Math.abs(Math.floor(n / 10) - (n % 10)) === c.n;
+  }
+}
+export const sumOf = (list: number[]): number => list.reduce((s, x) => s + x, 0);
+/** What a fact on Owl's board is worth: minutes in an hour, hours in a day … */
+export const FACT_VALUE: Record<FactId, number> = { hour: 60, day: 24, week: 7, year: 12 };

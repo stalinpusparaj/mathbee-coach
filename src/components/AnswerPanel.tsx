@@ -38,6 +38,7 @@ export function VisualView({ v, size = 44 }: { v: Visual; size?: number }) {
 export function AnswerPanel({ answer, response, onChange, disabled, sceneInput, foldKeypad, activeField, onActiveField }: Props) {
   switch (answer.kind) {
     case 'number':
+      if (sceneInput && answer.byScene) return null;
       return <NumberAnswer value={response?.kind === 'number' ? response.value : null} max={answer.max ?? 100} onChange={(v) => onChange({ kind: 'number', value: v })} disabled={disabled} fold={foldKeypad} />;
     case 'choice':
       if (sceneInput && answer.byScene) return null;

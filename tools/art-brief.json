@@ -411,6 +411,34 @@
       "aspect": "render",
       "alt": "Hive box: 10 frames",
       "prompt": "Rendered from exact geometry by tools/render_honey_kit.py (never by an image model: the cells must be countable)."
+    },
+    {
+      "id": "world_a5",
+      "kind": "background",
+      "aspect": "16:9",
+      "alt": "Clock tower room at dusk (Advance world background)",
+      "prompt": "the inside of an old wooden tower room at golden dusk, big round wooden cogwheels and a hanging brass bell along the far left edge, a tall arched window with a warm evening sky and a hanging lantern at the far right edge, a calm empty cream wall and wooden floor filling the whole middle. No clock faces, no dials."
+    },
+    {
+      "id": "world_a6",
+      "kind": "background",
+      "aspect": "16:9",
+      "alt": "Flower market in the morning (Advance world background)",
+      "prompt": "a sunny morning flower market square, one wooden stall with a coral striped awning and buckets of flowers at the far left edge, a wooden flower cart and string of small bunting flags at the far right edge, a calm open pale stone square and soft sky filling the whole middle. No price tags, no signs."
+    },
+    {
+      "id": "adv_time",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Brass bell and hourglass",
+      "prompt": "One small wooden bell tower with a round golden roof and a shiny brass bell hanging in its open arch, with a little hourglass standing at its foot, drawn as one group. No clock face, no dial."
+    },
+    {
+      "id": "adv_money",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Coin purse and a flower",
+      "prompt": "One open round coral-red cloth coin purse with a golden clasp, filled with plain blank golden coins without any marks, with one yellow daisy tucked beside it, drawn as one group."
     }
   ]
 }

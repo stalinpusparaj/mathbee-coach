@@ -294,4 +294,10 @@ export const EN_UI: Record<string, string> = {
   'tag.one-group-off': 'one group too many or too few', 'tag.added-not-multiplied': 'added instead of multiplied', 'tag.compared-last-digit': 'compared the last digits first',
   'sub.A01.ordinals': 'ordinal positions (first, second, third …)', 'sub.A01.oddEven': 'even and odd numbers', 'sub.A01.patterns': 'number patterns and the number that does not belong', 'sub.A01.digits': 'greatest and smallest numbers, numbers made from digits',
   'sub.A02.words100': 'addition stories within 100', 'sub.A02.three': 'adding three numbers', 'sub.A03.words100': 'subtraction stories within 100', 'sub.A03.twoStep': 'two-step word problems', 'sub.A04.rules': 'the rules of 0 and 1',
+  'sub.A02.puzzles': 'number squares and riddles', 'sub.A02.bigTotals': 'adding past 1,000 and three 3-digit numbers', 'sub.A03.signs': 'true and false sums, and choosing + or −', 'sub.A04.twoStep': 'two-step problems with multiplication, and the price of one',
+  'sub.A05.clock': 'the time in words (past, half past, to)', 'sub.A05.days': 'days before, after and between', 'sub.A05.months': 'the order and the length of the months', 'sub.A05.units': 'minutes, hours, days, weeks and years',
+  'sub.A05.weeks': 'changing weeks into days and days into weeks', 'sub.A05.grid': 'finding dates and counting days on a calendar', 'sub.A05.puzzles': 'day puzzles (yesterday was …, what is tomorrow?)',
+  'sub.A06.coins': 'counting and comparing money', 'sub.A06.make': 'making an amount with coins and notes', 'sub.A06.paise': 'paise that make a rupee', 'sub.A06.list': 'adding prices from a price list',
+  'sub.A06.change': 'change, discounts and how much more is needed', 'sub.A06.stories': 'money word problems', 'sub.A06.twoStep': 'two-step money word problems',
+  'tag.past-to-mixed': 'mixed up “past” and “to”', 'tag.count-not-value': 'counted the coins, not what they are worth',
 };

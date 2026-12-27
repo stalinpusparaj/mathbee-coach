@@ -1,6 +1,6 @@
 import type { QuestionInstance } from './types';
 import { minSeparation } from './layout';
-import { digitsOf, monthGrid, daysInMonth, pairsOf, sequence } from './math';
+import { applyStep, digitsOf, fitsClue, monthGrid, daysInMonth, pairsOf, sequence, sumOf } from './math';
 
 /**
  * Constraint checks applied to every generated question before it is shown.
@@ -145,6 +145,7 @@ export function validateQuestion(q: QuestionInstance): string[] {
       if (!isInt(s.rows) || !isInt(s.cells) || s.rows < 1 || s.cells < 1) errs.push('empty comb');
       if (s.grid !== 'area' && (s.rows > 10 || s.cells > 10)) errs.push('comb too big to draw');
       if (s.split !== undefined && (s.split < 1 || s.split >= s.cells)) errs.push('bad split');
+      if (s.parts && (s.grid !== 'area' || sumOf(s.parts) !== s.cells || s.parts.some((p) => p < 1))) errs.push('area parts disagree');
       break;
     }
     case 'run':
@@ -163,7 +164,7 @@ export function validateQuestion(q: QuestionInstance): string[] {
       break;
     case 'steps': {
       let v = s.start;
-      for (const st of s.steps) { v = st.op === '+' ? v + st.n : st.op === '−' ? v - st.n : v * st.n; if (!isInt(v)) errs.push('a step goes below zero'); }
+      for (const st of s.steps) { v = applyStep(v, st.op, st.n); if (!isInt(v)) errs.push('a step goes below zero or does not divide'); }
       if (a.kind === 'number' && a.value !== v) errs.push('steps answer mismatch');
       break;
     }
@@ -171,6 +172,75 @@ export function validateQuestion(q: QuestionInstance): string[] {
       if (new Set(s.values).size !== s.values.length) errs.push('two cards show the same number');
       if (s.values.some((v) => v < s.min || v > s.max)) errs.push('card off the line');
       break;
+    case 'cross': {
+      const c = s.cells;
+      if (c.length !== 3 || c.some((r) => r.length !== 3) || c.flat().some((v) => !isInt(v))) { errs.push('bad square'); break; }
+      const f = (x: number, y: number) => (s.op === '+' ? x + y : x - y);
+      if (c.some((r) => f(r[0], r[1]) !== r[2]) || [0, 1, 2].some((k) => f(c[0][k], c[1][k]) !== c[2][k])) errs.push('square does not work both ways');
+      if (a.kind === 'number' && a.value !== c[s.hide[0]][s.hide[1]]) errs.push('square answer mismatch');
+      break;
+    }
+    case 'clues': {
+      const fit = s.values.filter((v) => s.clues.every((c) => fitsClue(v, c)));
+      if (fit.length !== 1 || a.kind !== 'choice' || a.value !== `n${fit[0]}`) errs.push(`${fit.length} stones fit the clues`);
+      // every clue must be needed: leaving it out lets another stone in (the first one sets the range)
+      s.clues.slice(1).forEach((c) => { if (s.values.filter((v) => s.clues.every((d) => d === c || fitsClue(v, d))).length < 2) errs.push('a clue is not needed'); });
+      if (s.values.some((v) => !fitsClue(v, s.clues[0]))) errs.push('a stone fails the first clue');
+      break;
+    }
+    case 'table': {
+      if (s.rows.some((r) => r.values.length !== s.cols.length)) errs.push('table is not full');
+      const { row, col } = s.pick;
+      const total = row !== undefined ? sumOf(s.rows[row].values) : sumOf(s.rows.map((r) => r.values[col!]));
+      if (a.kind === 'number' && a.value !== total) errs.push('table answer mismatch');
+      break;
+    }
+    case 'addends':
+      if (a.kind === 'number' && a.value !== sumOf(s.values)) errs.push('sum mismatch');
+      break;
+    case 'signs': {
+      const [x, y, z] = s.numbers;
+      const fits = [y + z, y - z, z - y, -y - z].filter((d) => x + d === s.total);
+      if (fits.length !== 1) errs.push(`${fits.length} pairs of signs fit`);
+      break;
+    }
+    case 'notes':
+      if (a.kind === 'choice' && s.notes.map((n) => n.id).sort().join() !== a.options.map((o) => o.id).sort().join()) errs.push('notes and options disagree');
+      break;
+    case 'year':
+      if ([...s.marks, ...(s.target ? [s.target] : [])].some((m) => m < 1 || m > 12)) errs.push('bad month');
+      break;
+    case 'board':
+      if (!s.facts.includes(s.ask) || s.n < 1) errs.push('bad board');
+      break;
+    case 'weeks':
+      if (!isInt(s.days) || s.days < 7 || s.days > 70) errs.push('days out of range');
+      break;
+    case 'purse': {
+      const total = sumOf(s.pieces);
+      if (!s.pieces.length || (s.other && !s.other.length)) errs.push('empty purse');
+      if (!s.other && a.kind === 'number' && a.value !== total) errs.push('purse answer mismatch');
+      if (s.other && a.kind === 'choice' && a.value !== (total === sumOf(s.other) ? 'same' : total > sumOf(s.other) ? 'a' : 'b')) errs.push('purse comparison mismatch');
+      break;
+    }
+    case 'till': {
+      const goal = s.mode === 'pay' ? s.price - s.paid : s.paid - s.price;
+      if (goal < 1 || !s.tray.includes(1)) errs.push('the counter cannot be settled');
+      if (a.kind === 'number' && a.value !== goal) errs.push('counter answer mismatch');
+      break;
+    }
+    case 'stack':
+      if (s.goal % s.unit !== 0 || s.goal / s.unit > 20) errs.push('equal coins do not make the amount');
+      if (a.kind === 'number' && a.value !== s.goal / s.unit) errs.push('stack answer mismatch');
+      break;
+    case 'shop': {
+      const price = (id: string) => s.items.find((i) => i.id === id)?.price ?? NaN;
+      const total = s.basket.reduce((t, b) => t + b.n * price(b.id), 0);
+      if (new Set(s.items.map((i) => i.id)).size !== s.items.length || Number.isNaN(total)) errs.push('stall and basket disagree');
+      if (a.kind === 'number' && a.value !== total) errs.push('stall answer mismatch');
+      if (a.kind === 'choice' && a.value !== `n${total}`) errs.push('stall answer mismatch');
+      break;
+    }
     case 'strips':
       if (!s.options.includes(s.fit) || new Set(s.options).size !== s.options.length) errs.push('strip pictures wrong');
       if (s.unknown !== 'whole' && s.b > s.a) errs.push('strip part longer than the whole');

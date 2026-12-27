@@ -58,7 +58,7 @@ const BY_CATEGORY: Record<CategoryId, JourneyTheme> = {
   C09: 'ice',
   C10: 'trail',
   C04: 'town', C06: 'town', C11: 'town', C12: 'town', C13: 'town',
-  A01: 'trail', A02: 'orchard', A03: 'river', A04: 'garden',
+  A01: 'trail', A02: 'orchard', A03: 'river', A04: 'garden', A05: 'town', A06: 'meadow',
 };
 
 /** One topic → its world; mixed sessions travel through the garden to the Queen's hive. */

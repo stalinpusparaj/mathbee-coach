@@ -104,7 +104,7 @@ describe('Advance questions', () => {
     expect(SUBSKILL_BY_ID['A01.place4'].source).toBe('extension');
   });
   it('story pictures: one fits, and the two part–whole pictures are never offered together', () => {
-    for (const id of ['a02-a-join', 'a02-a-start', 'a03-a-left', 'a03-a-part', 'a03-a-compare', 'a04-a-groups', 'a04-a-money']) for (const q of many(id, 60)) {
+    for (const id of ['a02-a-join', 'a02-a-start', 'a03-a-left', 'a03-a-part', 'a03-a-compare', 'a04-a-groups', 'a04-a-money', 'a06-p-less', 'a06-p-short', 'a06-a-one', 'a06-a-price']) for (const q of many(id, 60)) {
       if (q.scene.type !== 'strips') throw new Error(id);
       expect(q.scene.options).toHaveLength(3);
       expect(q.scene.options.includes('join') && q.scene.options.includes('take')).toBe(false);
@@ -175,8 +175,8 @@ describe('content integrity (both tiers)', () => {
 });
 
 describe('Advance adventure', () => {
-  it('four worlds, 5–8 questions a level, friend last, titles and friend lines in both languages', () => {
-    expect(TIERS.advance.worlds.map((w) => levelsOf(w).length)).toEqual([14, 11, 12, 13]);
+  it('six worlds, 5–8 questions a level, friend last, titles and friend lines in both languages', () => {
+    expect(TIERS.advance.worlds.map((w) => levelsOf(w).length)).toEqual([17, 14, 15, 16, 13, 13]);
     for (const l of ADVANCE_LEVELS) {
       expect(l.questions).toBeGreaterThanOrEqual(5);
       expect(l.questions).toBeLessThanOrEqual(8);
@@ -202,7 +202,7 @@ describe('Advance adventure', () => {
   it('an Advance player starts at a1-01 without playing Class 1, and only sees Advance worlds', () => {
     const p = adv();
     expect(nextLevelId(p, evaluateAll([], p.settings.mastery))).toBe('a1-01');
-    expect(worldSummaries(p, evaluateAll([], p.settings.mastery)).map((w) => w.world)).toEqual(['a1', 'a2', 'a3', 'a4']);
+    expect(worldSummaries(p, evaluateAll([], p.settings.mastery)).map((w) => w.world)).toEqual(['a1', 'a2', 'a3', 'a4', 'a5', 'a6']);
   });
 });
 
@@ -275,6 +275,6 @@ describe('Bee Academy ranks', () => {
     expect(kept.awarded).toContain(rankKey('A04'));
     expect(keepRanks(kept, ev(kept))).toBe(kept);
     expect(chapterRank({ ...kept, attempts: [] } as Profile, evaluateAll([], kept.settings.mastery), 'A04').earned).toBe(true);
-    expect(LEVEL_BY_ID['a4-13'].kind).toBe('finale');
+    expect([LEVEL_BY_ID['a4-13'].kind, LEVEL_BY_ID['a6-13'].kind]).toEqual(['friend', 'finale']);
   });
 });

@@ -10,6 +10,16 @@
   "sourceRect": []
  },
  {
+  "id": "adv_money",
+  "file": "assets/generated/adv_money.webp",
+  "width": 360,
+  "height": 315,
+  "kind": "sprite",
+  "alt": "Coin purse and a flower",
+  "source": "generated: Blender 5.2, tools/render_coin_purse.py (2026-12-27)",
+  "sourceRect": []
+ },
+ {
   "id": "adv_mul",
   "file": "assets/generated/adv_mul.webp",
   "width": 360,
@@ -36,6 +46,16 @@
   "height": 360,
   "kind": "sprite",
   "alt": "Delivery basket with a honey jar",
+  "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "adv_time",
+  "file": "assets/generated/adv_time.webp",
+  "width": 246,
+  "height": 360,
+  "kind": "sprite",
+  "alt": "Brass bell and hourglass",
   "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
   "sourceRect": []
  },
@@ -226,6 +246,26 @@
   "height": 756,
   "kind": "background",
   "alt": "Royal comb workshop (Advance world background)",
+  "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "world_a5",
+  "file": "assets/generated/world_a5.webp",
+  "width": 1344,
+  "height": 756,
+  "kind": "background",
+  "alt": "Clock tower room at dusk (Advance world background)",
+  "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "world_a6",
+  "file": "assets/generated/world_a6.webp",
+  "width": 1344,
+  "height": 756,
+  "kind": "background",
+  "alt": "Flower market in the morning (Advance world background)",
   "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
   "sourceRect": []
  },

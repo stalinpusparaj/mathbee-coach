@@ -4,7 +4,7 @@ export type CategoryId =
   | 'C01' | 'C02' | 'C03' | 'C04' | 'C05' | 'C06' | 'C07'
   | 'C08' | 'C09' | 'C10' | 'C11' | 'C12' | 'C13' | 'C14'
   // Advance tier (src/curriculum/advance.ts); ids stay 3 characters
-  | 'A01' | 'A02' | 'A03' | 'A04';
+  | 'A01' | 'A02' | 'A03' | 'A04' | 'A05' | 'A06';
 
 export type Stage = 'explore' | 'practise' | 'apply';
 export const STAGES: Stage[] = ['explore', 'practise', 'apply'];
@@ -36,7 +36,8 @@ export type Visual =
   | { type: 'text'; text: string };
 
 export type AnswerSpec =
-  | { kind: 'number'; value: number; min?: number; max?: number }
+  /** `byScene`: the scene keeps the total itself (coins on the counter), so the keypad stays away */
+  | { kind: 'number'; value: number; min?: number; max?: number; byScene?: boolean }
   /** `byScene`: the scene shows the options itself (number stones), so the buttons stay away */
   | { kind: 'choice'; options: ChoiceOption[]; value: string; byScene?: boolean }
   | { kind: 'order'; items: ChoiceOption[]; value: string[] }
@@ -83,30 +84,60 @@ export type Scene =
   | { type: 'subtract'; start: number; remove: number; representation: 'objects' | 'baseten' | 'numberline' }
   | { type: 'trail'; stones: (number | null)[]; rule: { step: number; dir: 'forward' | 'backward' }; gapIds: string[] }
   | { type: 'week'; start?: number; offset?: number; direction?: 'after' | 'before'; highlight?: number[]; cards?: boolean }
-  | { type: 'clock'; h: number; m: number; mode: 'read' | 'set' | 'digital'; startH?: number; startM?: number; elapsed?: number }
-  | { type: 'calendar'; year: number; month: number; marks?: number[]; range?: [number, number]; showNextMonth?: boolean }
+  | { type: 'clock'; h: number; m: number; mode: 'read' | 'set' | 'digital'; startH?: number; startM?: number; elapsed?: number; /** shown in place of the digital time */ words?: Msg }
+  | { type: 'calendar'; year: number; month: number; marks?: number[]; range?: [number, number]; showNextMonth?: boolean; /** tapping a date answers */ tap?: boolean; /** what the second hint lights up */ clue?: { column?: number; days?: [number, number] } }
   // ---- Advance tier ----
   /** a honey store: boxes, frames, strips and drops on four shelves (build it, or read it) */
   | { type: 'honey'; mode: 'build' | 'read'; n: number; digits: 2 | 3 | 4; mark?: 'th' | 'h' | 't' | 'o' }
   /** two harvests merged, or an order taken away, beside the written columns */
   | { type: 'columns'; op: '+' | '-'; a: number; b: number; digits: 2 | 3 | 4; smudge?: { row: 'b' | 'sum'; place: 'h' | 't' | 'o' } }
   /** equal rows of honeycomb, a square seed tray that can turn, or a split area for bigger numbers */
-  | { type: 'comb'; grid: 'hex' | 'tray' | 'area'; rows: number; cells: number; mode: 'fill' | 'build' | 'find-rows'; split?: number }
+  | { type: 'comb'; grid: 'hex' | 'tray' | 'area'; rows: number; cells: number; mode: 'fill' | 'build' | 'find-rows'; split?: number; /** area only: three parts instead of two */ parts?: number[] }
   /** two honey stores on a balance */
   | { type: 'scales'; a: number; b: number }
   /** a row of number stones to choose from: the one that breaks the run, an even one, the 4th … */
-  | { type: 'run'; values: number[]; ask: 'intruder' | 'even' | 'odd' | 'ordinal' | 'extreme' }
+  | { type: 'run'; values: number[]; ask: 'intruder' | 'even' | 'odd' | 'ordinal' | 'extreme' | 'rank' }
   /** flowers with numbers: tap the two that make the goal */
   | { type: 'pollen'; flowers: number[]; goal: number; op: '+' | '×' | '−' }
   /** hop along a line from one number to another with hops of 1, 10 and 100 */
   | { type: 'hops'; from: number; to: number }
   /** a chain of changes: start, then + or − or × one after the other */
-  | { type: 'steps'; start: number; steps: { op: '+' | '−' | '×'; n: number }[]; /** from a story: the changes stay hidden until a hint */ story?: boolean }
+  | { type: 'steps'; start: number; steps: { op: StepOp; n: number }[]; /** from a story: the changes stay hidden until a hint */ story?: boolean }
+  /** a 3 × 3 square that works across and down, with one number hidden */
+  | { type: 'cross'; op: '+' | '−'; cells: number[][]; hide: [number, number] }
+  /** clues and number stones: exactly one stone fits every clue */
+  | { type: 'clues'; clues: Clue[]; values: number[] }
+  /** a small table of counts; the row or the column asked about lights up with a hint */
+  | { type: 'table'; cols: Msg[]; rows: { label: Msg; values: number[] }[]; pick: { row?: number; col?: number } }
+  /** three numbers under each other in columns */
+  | { type: 'addends'; values: number[] }
+  /** a ☐ b ☐ c = total: the chosen signs land in the boxes */
+  | { type: 'signs'; numbers: [number, number, number]; total: number }
+  /** paper notes with a statement on each: tap the one that is asked for; `work` comes with a hint */
+  | { type: 'notes'; notes: { id: string; label: Msg; work?: Msg }[] }
+  /** the twelve months; `tap` when a month is the answer */
+  | { type: 'year'; ask: 'order' | 'nth' | 'length' | 'between'; marks: number[]; target?: number; tap?: boolean }
+  /** Owl's board of facts (60 minutes, 24 hours …): the line that is asked for is covered */
+  | { type: 'board'; facts: FactId[]; ask: FactId; n: number }
+  /** days in rows of seven: open the weeks into days, or bundle days into weeks */
+  | { type: 'weeks'; days: number; mode: 'open' | 'bundle' }
+  /** coins and notes: one purse to count, or two to compare */
+  | { type: 'purse'; pieces: number[]; other?: number[] }
+  /** the market counter: put down the rest of a price, or give change, with coins and notes from the tray */
+  | { type: 'till'; mode: 'pay' | 'change'; price: number; paid: number; tray: number[] }
+  /** equal coins or notes put down one by one until they make the amount */
+  | { type: 'stack'; unit: number; goal: number; paise?: boolean }
+  /** a stall with prices, and what is bought */
+  | { type: 'shop'; items: { id: string; price: number }[]; basket: { id: string; n: number }[] }
   /** number cards that land on a line at their true place */
   | { type: 'line'; min: number; max: number; values: number[] }
   /** a word problem as leaf strips: the child picks the picture that fits, then works it out */
   | { type: 'strips'; fit: StripKind; a: number; b: number; unknown: 'whole' | 'part' | 'difference'; options: StripKind[] }
   | { type: 'story'; item: string; start: number; change: number; op: '+' | '-'; steps?: { change: number; op: '+' | '-' }[]; unknown: 'result' | 'start' | 'change' };
+
+export type StepOp = '+' | '−' | '×' | '÷';
+export type FactId = 'hour' | 'day' | 'week' | 'year';
+export type Clue = { kind: 'between'; lo: number; hi: number } | { kind: 'even' } | { kind: 'odd' } | { kind: 'digitSum'; n: number } | { kind: 'digitGap'; n: number };
 
 /** Parts make a whole, one part is taken away, two amounts are compared, or equal groups. */
 export type StripKind = 'join' | 'take' | 'compare' | 'groups';
@@ -167,6 +198,8 @@ export type ErrorTag =
   | 'one-group-off'
   | 'added-not-multiplied'
   | 'compared-last-digit'
+  | 'past-to-mixed'
+  | 'count-not-value'
   | 'no-answer'
   | 'other';
 

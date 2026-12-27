@@ -1,5 +1,6 @@
 import type { FlightStats, Profile } from '../learning/types';
 import { isValidDateStr } from '../learning/dates';
+import { TIERS } from '../curriculum/tiers';
 import { GATES_PER_RUN, type FlightRunResult, type FlightWorld } from './types';
 
 /**
@@ -121,7 +122,7 @@ export function cleanFlightStats(raw: unknown): FlightStats | undefined {
   }
   if (f.advance && typeof f.advance === 'object' && !Array.isArray(f.advance)) {
     const adv: NonNullable<FlightStats['advance']> = {};
-    for (const w of ['a1', 'a2', 'a3', 'a4']) {
+    for (const w of TIERS.advance.worlds) {
       const b = (f.advance as Record<string, unknown>)[w] as { runs?: unknown; combo?: unknown; firstTry?: unknown } | undefined;
       if (b && typeof b === 'object') adv[w] = { runs: int(b.runs, MAX), combo: int(b.combo, GATES_PER_RUN), firstTry: int(b.firstTry, GATES_PER_RUN) };
     }

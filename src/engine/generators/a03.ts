@@ -1,9 +1,9 @@
 import type { TemplateDef, Generated } from '../template';
-import { diagnoseNumber, numberChoice, responseNumber } from '../template';
-import { borrows, digitsOf, smallerFromLarger } from '../math';
-import { msg } from '../types';
+import { choice, diagnoseNumber, notes, numberChoice, opt, responseNumber } from '../template';
+import { applyStep, borrows, digitsOf, smallerFromLarger } from '../math';
+import { msg, type StepOp } from '../types';
 import type { Rng } from '../rng';
-import { pollen, story, storyDiag, type StoryDef } from './a02';
+import { crossSquare, pollen, story, storyDiag, type StoryDef } from './a02';
 
 /**
  * A03 Subtraction (Advance): a friend orders honey from the store. When a shelf runs short the
@@ -74,25 +74,114 @@ const SMALL_PART: StoryDef[] = [{ key: 'a03.small.class', fit: 'join' }, { key: 
 const TWO_STEP = ['a03.two.tank', 'a03.two.bus', 'a03.two.purse'];
 const TWO_AWAY = ['a03.twoAway.pencils', 'a03.twoAway.eggs', 'a03.twoAway.money'];
 
-function twoSteps(key: string, start: number, steps: { op: '+' | '−'; n: number }[]): Generated {
-  const mid = steps[0].op === '+' ? start + steps[0].n : start - steps[0].n;
-  const end = steps[1].op === '+' ? mid + steps[1].n : mid - steps[1].n;
+export function twoSteps(key: string, start: number, steps: { op: StepOp; n: number }[], max = 200): Generated {
+  const mid = applyStep(start, steps[0].op, steps[0].n);
+  const end = applyStep(mid, steps[1].op, steps[1].n);
   return {
     prompt: msg(key, { a: start, b: steps[0].n, c: steps[1].n }),
     scene: { type: 'steps', start, steps, story: true },
-    answer: { kind: 'number', value: end, min: 0, max: 200 },
+    answer: { kind: 'number', value: end, min: 0, max },
     hints: [msg('hint.a03.firstStep'), msg('hint.a03.afterFirst', { mid })],
     explain: msg('a03.explainTwo', { a: start, o1: steps[0].op, b: steps[0].n, mid, o2: steps[1].op, c: steps[1].n, end }),
   };
 }
-const twoDiag: TemplateDef['diagnose'] = (q, r) => {
+export const twoDiag: TemplateDef['diagnose'] = (q, r) => {
   if (q.scene.type !== 'steps' || q.answer.kind !== 'number') return null;
   const { start, steps } = q.scene;
-  const mid = steps[0].op === '+' ? start + steps[0].n : start - steps[0].n;
+  const mid = applyStep(start, steps[0].op, steps[0].n);
   return responseNumber(r) === mid ? 'intermediate-step' : diagnoseNumber(q.answer.value, r);
 };
 
+type Sum = { a: number; op: '+' | '−'; b: number };
+const valueOf = (s: Sum) => applyStep(s.a, s.op, s.b);
+const written = (s: Sum) => `${s.a} ${s.op} ${s.b}`;
+/** a sum or a take-away within 100 */
+const anySum = (rng: Rng): Sum => {
+  if (rng.bool()) { const a = rng.int(12, 58); return { a, op: '+', b: rng.int(6, 98 - a) }; }
+  const a = rng.int(31, 97);
+  return { a, op: '−', b: rng.int(6, a - 8) };
+};
+const line = (s: string) => msg('num', { n: s });
+
+/** Owl's notes: tap the one that is true, the one that is not, or the one that makes a number. */
+function owlsNotes(rng: Rng): Generated {
+  const sums: Sum[] = [];
+  for (let i = 0; sums.length < 4 && i < 200; i++) { const s = anySum(rng); if (!sums.some((x) => valueOf(x) === valueOf(s))) sums.push(s); }
+  const kind = rng.pick(['true', 'false', 'makes'] as const);
+  const ids = sums.map((_, i) => `s${i}`);
+  // near misses: ten too many or too few (a carry or a borrow forgotten), or one off
+  const off = (v: number) => { const x = v + rng.pick([10, -10, 1, -1]); return x > 0 ? x : v + 10; };
+  const says = (s: Sum, v: number) => line(`${written(s)} = ${v}`);
+  const work = (s: Sum) => line(`= ${valueOf(s)}`);
+  const list = sums.map((s, i) => ({
+    id: ids[i], work: work(s),
+    label: kind === 'makes' ? line(written(s)) : says(s, (kind === 'true') === (i === 0) ? valueOf(s) : off(valueOf(s))),
+  }));
+  const v = valueOf(sums[0]);
+  return {
+    prompt: kind === 'makes' ? msg('a03.noteMakes', { v }) : msg(kind === 'true' ? 'a03.noteTrue' : 'a03.noteFalse'),
+    ...notes(rng, list, ids[0]),
+    hints: [msg('hint.a03.workEach'), msg('hint.a03.onesDigit')],
+    explain: says(sums[0], v),
+  };
+}
+
+const SIGN_PAIRS = [['+', '+'], ['+', '−'], ['−', '+'], ['−', '−']] as const;
+
 export const A03: TemplateDef[] = [
+  {
+    id: 'a03-e-language', category: 'A03', stage: 'explore', subskill: 'A03.words100', source: 'observed',
+    title: 'The words for taking away: less than, from, the difference',
+    generate: (rng) => {
+      const a = rng.int(24, 96);
+      const b = rng.int(6, a - 8);
+      return {
+        prompt: msg(rng.pick(['a03.lang.less', 'a03.lang.from', 'a03.lang.difference', 'a03.lang.fewer']), { a, b }),
+        scene: { type: 'steps', start: a, steps: [{ op: '−', n: b }], story: true },
+        answer: { kind: 'number', value: a - b, min: 0, max: 200 },
+        hints: [msg('hint.a03.startBigger', { a }), msg('eq.sub', { a, b })],
+        explain: msg('a03.explainStory', { a, b, s: a - b }),
+      };
+    },
+    diagnose: (q, r) => {
+      if (q.scene.type !== 'steps' || q.answer.kind !== 'number') return null;
+      const { start, steps } = q.scene;
+      const got = responseNumber(r);
+      return got === start + steps[0].n ? 'wrong-operation' : got !== null && got === smallerFromLarger(start, steps[0].n) && got !== q.answer.value ? 'smaller-from-larger' : diagnoseNumber(q.answer.value, r);
+    },
+  },
+  {
+    id: 'a03-a-notes', category: 'A03', stage: 'apply', subskill: 'A03.signs', source: 'observed',
+    title: 'Owl’s notes: which one is true, which one is not, which one makes 24?',
+    generate: owlsNotes,
+    diagnose: () => 'other',
+  },
+  {
+    id: 'a03-a-signs', category: 'A03', stage: 'apply', subskill: 'A03.signs', source: 'observed',
+    title: 'Choose the signs: 9 ☐ 4 ☐ 2 = 7',
+    generate: (rng) => {
+      const [b, c] = rng.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 2);
+      const a = rng.int(b + 1, 18);
+      const [s1, s2] = rng.pick(SIGN_PAIRS);
+      const total = applyStep(applyStep(a, s1, b), s2, c);
+      if (total < 0) throw new Error('below zero'); // the registry re-rolls
+      const id = (x: string, y: string) => `${x === '+' ? 'p' : 'm'}${y === '+' ? 'p' : 'm'}`;
+      return {
+        prompt: msg('a03.signs'), plain: msg('a03.signsPlain', { a, b, c, total }),
+        scene: { type: 'signs', numbers: [a, b, c], total },
+        answer: choice(SIGN_PAIRS.map(([x, y]) => opt(id(x, y), line(`${x}   ${y}`))), id(s1, s2)),
+        hints: [msg(total > a ? 'hint.a03.moreThanStart' : 'hint.a03.lessThanStart', { a, total }), msg('hint.a03.tryPair')],
+        explain: line(`${a} ${s1} ${b} ${s2} ${c} = ${total}`),
+      };
+    },
+    diagnose: () => 'wrong-operation',
+  },
+  {
+    id: 'a03-a-cross', category: 'A03', stage: 'apply', subskill: 'A03.signs', source: 'observed',
+    title: 'Across-and-down square with taking away',
+    generate: (rng) => crossSquare(rng, '−'),
+    diagnose: (q, r) => (q.answer.kind === 'number' ? diagnoseNumber(q.answer.value, r) : null),
+  },
   {
     id: 'a03-e-story', category: 'A03', stage: 'explore', subskill: 'A03.words100', source: 'observed',
     title: 'Small stories: how many are left (within 100)',

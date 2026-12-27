@@ -9,11 +9,12 @@
 - No claims are made about learning outcomes; the app has not been trialled with children.
 
 ## Honey Academy (Advance tier)
-- Built: numbers, addition, subtraction, multiplication and the games around them. Not built: division, measurement, fractions, data (see `ADVANCE_PLAN.md`). The Bee Challenge paper covers only the built topics. Production builds do not show the tier.
+- Built: numbers, addition, subtraction, multiplication, time and calendar, money, and the games around them. Not built: division, length, weight, capacity, shapes, repeating patterns, fractions, data (see `ADVANCE_PLAN.md`). The Bee Challenge paper covers only the built topics, which carry 82 of the model papers' 100 marks. Production builds do not show the tier.
 - The multiplication scope is inferred: that chapter of the reference workbook was not available.
 - The 3D garden has no Advance places, so an Advance profile shows a chapter list.
-- Number names and all other Advance Tamil are a developer draft. How a device voice reads 3- and 4-digit numbers has not been checked.
-- Not yet tried with children of 7–9.
+- Coins and notes are simple drawings with the value written on them, not pictures of real Indian money. A child still has to learn the real ones.
+- Number names and all other Advance Tamil are a developer draft. Clock phrases ("quarter to", "10 minutes to 10") need the most care. How a device voice reads 3- and 4-digit numbers has not been checked.
+- Not yet tried with children of 7–9, on a real phone, or inside the Android app.
 
 ## Night Hive (grown-ups)
 - Four games for adults behind the grown-up question: Comb Path, Sixty Seconds, The Long Climb, Close Enough (see `GROWN_UPS.md`). Production builds do not show it.

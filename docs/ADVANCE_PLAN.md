@@ -2,7 +2,7 @@
 
 A second garden for children of about 7–9, after Class 1. It covers the eight topics of a CAT 1 & 2 competition workbook (numbers, the four operations, measurement, fractions, data) and ends in a calm practice paper. All games, stories and questions are original; the workbook is used only to learn which skills, number ranges and formats matter.
 
-Status: **chapters 1–4 and all the games around them are built** (50 levels in four worlds, Bee Flight, Table Comb, Mistake Garden, Honey Kitchen, Bee Challenge). It is switched off in production builds.
+Status: **chapters 1–6 and all the games around them are built** (128 question types, 88 levels in six worlds, Bee Flight, Table Comb, Mistake Garden, Honey Kitchen, Bee Challenge). It is switched off in production builds.
 
 ## 1. What the research says, and what we do about it
 
@@ -28,7 +28,7 @@ Notes and sources: `docs/research/advance/`.
 
 Carrying is sealing. Borrowing is opening. Multiplying by ten moves every unit up one shelf. A zero is an empty shelf. The same kit comes back for division, money and measures.
 
-The kit's pictures are rendered in Blender from exact geometry (`tools/render_honey_kit.py`), so every cell can be counted. World paintings and chapter icons come from Google Flow; prompts are in `tools/art-brief.json`. An image model is never used for anything a child counts.
+The kit's pictures are rendered in Blender from exact geometry (`tools/render_honey_kit.py`), so every cell can be counted. World paintings and chapter icons come from Google Flow; prompts are in `tools/art-brief.json`. The coin purse is a Blender render (`tools/render_coin_purse.py`). An image model is never used for anything a child counts.
 
 ## 3. Chapters
 
@@ -38,10 +38,16 @@ The kit's pictures are rendered in Blender from exact geometry (`tools/render_ho
 | 2 | Addition with carrying | Squirrel's Two Harvests | pour, seal ten, carry; story strips; Owl's smudged sums | built |
 | 3 | Subtraction with borrowing | Frog's Honey Orders | give, open a bigger unit; hop the gap | built |
 | 4 | Multiplication | The Queen's Comb Workshop | fill rows, shape the comb, the wax line, turn the tray | built |
-| 5 | Division | Penguin's Fair Feast | share onto plates; pack jars; the spare basket is the remainder | next |
-| 6 | Measurement, time, money, shapes, patterns | Owl's Market Town | fence with a ruler, day planner, market stall, tile paths, rule vine | planned |
-| 7 | Fractions | Bunny's Honey Cakes | cut fair shares and weigh them, nectar jar levels, share the bunch | planned |
-| 8 | Data handling | Beaver's Garden Watch | tally visitors, picture wall with a key, sunflower bars | planned |
+| 5 | Time and calendar | Owl's Time Tower | set the tower clock, walk the week, knuckle months, open and tie up weeks, read a month page | built |
+| 6 | Money | Bunny's Flower Market | count the purse, pay at the stall, be the shopkeeper, price list, two-step stories | built |
+| – | Division | Penguin's Fair Feast | share onto plates; pack jars; the spare basket is the remainder | waits for the missing pages (section 8) |
+| – | Length, weight, capacity, shapes, repeating patterns | to choose | fence with a ruler, tile paths, rule vine | planned |
+| – | Fractions | to choose | cut fair shares and weigh them, nectar jar levels, share the bunch | planned |
+| – | Data handling | Beaver's Garden Watch | tally visitors, picture wall with a key, sunflower bars | planned |
+
+A chapter gets its number when it is built, because ids are the save format.
+
+The notes on the workbook split it into 15 topics. Seven are built (numbers, addition, subtraction, multiplication, time, calendar, money); eight are left: division, length, weight, capacity, shapes, repeating patterns, fractions and data. One small money item is left out on purpose: picking the ₹ sign out of other symbols. The sign is used in every money question instead.
 
 Each world goes: hands-on → picture → written → memory level → the friend's party.
 
@@ -50,12 +56,12 @@ Each world goes: hands-on → picture → written → memory level → the frien
 | System | Why | Guardrail | Status |
 |---|---|---|---|
 | Worlds with blooms and friend parties | a clear path and a reason to finish | replays only improve; hints cost nothing | built |
-| Bee Academy ranks (Store Keeper, Harvester, Messenger, Builder) | shows real skill | every main skill secure on two different days, plus the party level; never for time or speed; never lost | built |
-| New stickers for the four friends and the Academy | keepsakes | for finishing, not for perfect scores | built |
+| Bee Academy ranks (one for each chapter) | shows real skill | every main skill secure on two different days, plus the party level; never for time or speed; never lost | built |
+| New stickers for the six friends and the Academy | keepsakes | for finishing, not for perfect scores | built |
 | Bee Flight with its own question bank | the favourite mini-game: big numbers, adding, taking away, times tables | aimed at the Table Comb cells still dark; no speed reward; bests kept per world | built |
 | Table Comb | 36 times-table facts as honey cells: glowing after one right answer, lit after a second day | a cell never goes dark | built |
 | Mistake Garden | a slip plants a seedling; right twins on two days make it bloom | at most five at a time; no count of mistakes; blooms are never taken back | built |
-| Honey Kitchen | a recipe needs flowers from two to four worlds, so mixing topics is the way to finish one | fixed recipes, nothing spoils, no chance, one flower a day per world | built |
+| Honey Kitchen | a recipe needs flowers from two or more worlds, so mixing topics is the way to finish one | fixed recipes, nothing spoils, no chance, one flower a day per world | built |
 | Mini-games: Pollen Pairs, Break the Pattern, Frog Hops, Lily-Pad Tables, Who Is Fourth, Smudged Sums | the maths is the move | no timer, no lives | built |
 
 Never: leaderboards, breakable streaks, lives, loot, ads, "come back" messages, sad characters.
@@ -64,7 +70,7 @@ Never: leaderboards, breakable streaks, lives, loot, ads, "come back" messages, 
 
 The workbook's two model papers have 50 questions in 60 minutes. One mixes written answers with four-option questions; the other is all four-option. Topic weights over both papers, out of 100: numbers 27, subtraction 17, addition 12, time and calendar 11, patterns 9, money 6, multiplication 5, mixed plus and minus 4, measurement 4, shapes 4, fractions 1, division 0, data 0. The papers are easier than the chapters: their sums stay within 100.
 
-Built for the topics of chapters 1–4 (`src/mock/challenge.ts`); the other topics join as their chapters are built.
+Built for the topics of chapters 1–6 (`src/mock/challenge.ts`), which carry 82 of the 100 marks. Still missing: patterns 9, measurement 4, shapes 4, fractions 1. Those topics join as their chapters are built.
 
 - Sizes: 10, 25 or 50 questions, one at a time, in the same proportions as the papers. At most one of the bigger two a day. A paper can be put down and finished later.
 - No hints during a 25 or 50 paper. The review of every missed question follows in the same sitting.
@@ -75,15 +81,15 @@ Built for the topics of chapters 1–4 (`src/mock/challenge.ts`); the other topi
 
 - `src/curriculum/tiers.ts` holds the tiers. Every list a child or parent sees comes from the profile's tier. Ids are global, so saves and backups always load.
 - `VITE_TIERS=class1,advance` turns Advance on (`npm run build:advance`). The dev server has both. Production has Class 1 only.
-- Ids are the save format: categories `A01`–`A08`, worlds `a1`–`a8`. Never rename them.
+- Ids are the save format: categories `A01`–`A06`, worlds `a1`–`a6`, and the next ones in the order they are built. Never rename them.
 - `tests/unit/class1-snapshot.test.ts` freezes the 126 released Class 1 templates. `tests/unit/advance.test.ts` guards the tier. `npm run test:e2e:advance` plays it in a browser.
 
 ## 7. Phases
 
 1. **Done.** Tier layer, honey kit, chapters 1–4 with every skill the model papers use from them, four worlds, ranks.
 2. **Done.** Bee Flight, Table Comb, Mistake Garden, Honey Kitchen, mini-games, Bee Challenge.
-3. Division, fractions and data handling, each with a world, a flight and a flower.
-4. Measurement, money, shapes and patterns.
+3. **Done.** The small gaps in chapters 1–4, then time and calendar, then money, each with a world, a flight and a flower.
+4. Division (once the pages are found), length, weight, capacity, shapes, patterns, fractions and data handling.
 5. Tamil review by a teacher, tests with real children, store release.
 
 ## 8. Decisions for the owner

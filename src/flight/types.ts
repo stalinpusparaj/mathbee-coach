@@ -28,7 +28,9 @@ export type AdvanceFlightSkill =
   | 'worth' | 'jump' | 'middle' | 'biggest' | 'even' // a1
   | 'sum2' | 'to100' | 'three' | 'roundAdd' // a2
   | 'take2' | 'gapTo' | 'roundTake' | 'missingTake' // a3
-  | 'table' | 'tableGap' | 'inTable'; // a4
+  | 'table' | 'tableGap' | 'inTable' // a4
+  | 'minutesIn' | 'daysIn' | 'dateOn' | 'monthNo' | 'monthLen' // a5
+  | 'change' | 'tenNotes' | 'coinsWorth' | 'toRupee' | 'total'; // a6
 
 export type ShapeId = 'triangle' | 'square' | 'rectangle' | 'circle' | 'pentagon' | 'hexagon' | 'octagon' | 'cube' | 'sphere' | 'cone' | 'cylinder';
 

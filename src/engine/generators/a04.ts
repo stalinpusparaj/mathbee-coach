@@ -4,6 +4,7 @@ import { sequence } from '../math';
 import { msg, type ErrorTag } from '../types';
 import type { Rng } from '../rng';
 import { pollen, story, type StoryDef } from './a02';
+import { twoDiag, twoSteps } from './a03';
 
 /**
  * A04 Multiplication (Advance): the comb is the product. Rows of equal cells are filled one row at a
@@ -52,7 +53,106 @@ const MONEY_STORIES: StoryDef[] = [
 const groupsStory = (rng: Rng, defs: StoryDef[], a: number, b: number): Generated => story(rng, rng.pick(defs), a, b, 'whole', a * b, 'a04.explainStory', 'a04.storySum');
 const groupsDiag: TemplateDef['diagnose'] = (q, r) => (q.scene.type === 'strips' ? mulTag(q.scene.b, q.scene.a, responseNumber(r)) : null);
 
+/** Groups first, then some more come or some go. */
+const THEN_AWAY = ['a04.then.laddus', 'a04.then.eggs', 'a04.then.stickers'];
+const THEN_MORE = ['a04.thenMore.chairs', 'a04.thenMore.shells', 'a04.thenMore.pages'];
+const areaPart = (by: number, n: number) => msg('num', { n: `${by} × ${n}` });
+
 export const A04: TemplateDef[] = [
+  {
+    id: 'a04-a-twelves', category: 'A04', stage: 'apply', subskill: 'A04.byOne', source: 'prerequisite',
+    title: 'Tables of 11 and 12: ten rows and a little more',
+    generate: (rng) => {
+      const n = rng.pick([11, 12, 12]);
+      const by = rng.int(2, 9);
+      return {
+        prompt: msg(n === 12 && rng.bool() ? 'a04.dozen' : 'a04.byten', { n: by, by: n }),
+        plain: msg('eq.mul', { a: by, b: n }),
+        scene: { type: 'comb', grid: 'area', rows: by, cells: n, mode: 'fill', split: 10 },
+        answer: { kind: 'number', value: by * n, min: 0, max: 200 },
+        hints: [msg('hint.a04.tenAndMore', { by, n, rest: n - 10 }), msg('hint.a04.waxAdd', { x: by * 10, y: by * (n - 10) })],
+        explain: msg('a04.explainArea', { by, n, x: by * 10, y: by * (n - 10), total: by * n }),
+      };
+    },
+    diagnose: (q, r) => {
+      if (q.scene.type !== 'comb') return null;
+      const got = responseNumber(r);
+      return got === q.scene.rows * 10 ? 'intermediate-step' : mulTag(q.scene.rows, q.scene.cells, got);
+    },
+  },
+  {
+    id: 'a04-a-by3', category: 'A04', stage: 'apply', subskill: 'A04.byOne', source: 'prerequisite',
+    title: 'Three digits by one digit in three parts (3 × 214 = 600 + 30 + 12)',
+    generate: (rng) => {
+      const by = rng.int(2, 6);
+      const h = rng.int(1, Math.floor(9 / by));
+      const n = h * 100 + rng.int(1, 9) * 10 + rng.int(1, 9);
+      if (by * n >= 1000) throw new Error('past 1,000'); // the registry re-rolls
+      const parts = [h * 100, n % 100 - (n % 10), n % 10];
+      return {
+        prompt: msg('a04.area3', { by, n }), plain: msg('eq.mul', { a: by, b: n }),
+        scene: { type: 'comb', grid: 'area', rows: by, cells: n, mode: 'fill', parts },
+        answer: { kind: 'fields', fields: [...parts.map((p, i) => ({ id: ['h', 't', 'o'][i], label: areaPart(by, p), value: by * p })), { id: 'all', label: msg('a04.partAll'), value: by * n }] },
+        hints: [msg('hint.a04.eachPart'), msg('hint.a04.addAll', { x: by * parts[0], y: by * parts[1], z: by * parts[2] })],
+        explain: msg('a04.explainArea3', { by, n, x: by * parts[0], y: by * parts[1], z: by * parts[2], total: by * n }),
+      };
+    },
+    diagnose: (q, r) => {
+      if (q.scene.type !== 'comb' || !q.scene.parts || r.kind !== 'fields') return null;
+      const [h, t, o] = q.scene.parts.map((p) => p * (q.scene.type === 'comb' ? q.scene.rows : 1));
+      return r.values.h === h && r.values.t === t && r.values.o === o ? 'intermediate-step' : r.values.h === h / 100 || r.values.t === t / 10 ? 'zero-place' : 'other';
+    },
+  },
+  {
+    id: 'a04-a-mulThen', category: 'A04', stage: 'apply', subskill: 'A04.twoStep', source: 'observed',
+    title: 'Two steps: equal groups, then some more come or some go',
+    generate: (rng) => {
+      const each = rng.int(3, 10);
+      const groups = rng.int(2, 6);
+      const more = rng.bool(0.4);
+      const c = more ? rng.int(3, 20) : rng.int(2, Math.min(20, each * groups - 3));
+      return { ...twoSteps(rng.pick(more ? THEN_MORE : THEN_AWAY), each, [{ op: '×', n: groups }, { op: more ? '+' : '−', n: c }]), hints: [msg('hint.a04.groupsFirst', { a: each, b: groups }), msg('hint.a04.thenRest', { mid: each * groups })] };
+    },
+    diagnose: twoDiag,
+  },
+  {
+    id: 'a04-a-bigger', category: 'A04', stage: 'apply', subskill: 'A04.twoStep', source: 'observed',
+    title: 'The price of a bigger set: 2 pens cost ₹8, how much are 6?',
+    generate: (rng) => {
+      const few = rng.int(2, 5);
+      const k = rng.int(2, 5);
+      const price = rng.pick([few * rng.int(2, 9), rng.int(5, 20)]);
+      const many = few * k;
+      return {
+        prompt: msg(rng.pick(['a04.set.pens', 'a04.set.guavas']), { few, price, many }),
+        scene: { type: 'steps', start: price, steps: [{ op: '×', n: k }], story: true },
+        answer: { kind: 'number', value: price * k, min: 0, max: 200 },
+        hints: [msg('hint.a04.timesAsMany', { few, many }), msg('hint.a04.priceTimes', { k, price })],
+        explain: msg('a04.explainBigger', { few, many, k, price, total: price * k }),
+      };
+    },
+    diagnose: (q, r) => {
+      const p = q.prompt.p as Record<string, number>;
+      return responseNumber(r) === p.price + p.many - p.few ? 'added-not-multiplied' : 'other';
+    },
+  },
+  {
+    id: 'a04-a-viaOne', category: 'A04', stage: 'apply', subskill: 'A04.twoStep', source: 'observed',
+    title: 'Find the price of one first: 3 pens cost ₹15, how much are 7?',
+    generate: (rng) => {
+      const few = rng.int(2, 5);
+      const one = rng.int(2, 10);
+      const many = rng.int(few + 1, 9);
+      if (many % few === 0) throw new Error('a whole number of sets'); // that is the other question type
+      return { ...twoSteps('a04.set.pens', few * one, [{ op: '÷', n: few }, { op: '×', n: many }]),
+        prompt: msg(rng.pick(['a04.set.pens', 'a04.set.guavas']), { few, price: few * one, many }),
+        hints: [msg('hint.a04.findOne', { few, price: few * one }), msg('hint.a04.oneCosts', { one, many })] };
+    },
+    diagnose: (q, r) => {
+      const p = q.prompt.p as Record<string, number>;
+      return responseNumber(r) === p.price + p.many - p.few ? 'added-not-multiplied' : twoDiag!(q, r);
+    },
+  },
   {
     id: 'a04-p-pollen', category: 'A04', stage: 'practise', subskill: 'A04.tables', source: 'observed',
     title: 'Pollen Pairs: tap the two flowers that multiply to 24',

@@ -107,7 +107,8 @@ export function ClockScene({ q, work, setWork, response, setResponse, interactiv
   const s = q.scene;
   const controls = { hourUp: t('ui.hourUp'), hourDown: t('ui.hourDown'), minUp: t('ui.minUp'), minDown: t('ui.minDown') };
   if (s.mode === 'digital') {
-    // only the digital time is shown; the analog clocks are the answer choices
+    // only the digital time (or its words) is shown; the analog clocks are the answer choices
+    if (s.words) return <div className={`scene clock-scene ${bw ? 'bw' : ''}`}><p className="clock-words">{t(s.words)}</p></div>;
     return (
       <div className={`scene clock-scene ${bw ? 'bw' : ''}`}>
         <p className="digital big-digital" aria-label={t('ui.clockShows', { t: formatTime(s.h, s.m) })}>{formatTime(s.h, s.m)}</p>
@@ -153,16 +154,16 @@ export function CalendarScene({ q, response, setResponse, interactive, reveal, b
   const t = useT();
   if (q.scene.type !== 'calendar') return null;
   const s = q.scene;
-  const dateAnswer = q.answer.kind === 'number' && /first|last|find/.test(q.templateId);
+  const dateAnswer = q.answer.kind === 'number' && (!!s.tap || /first|last|find/.test(q.templateId));
   const selected = response?.kind === 'number' ? response.value : null;
   const solutionDate = reveal >= SOLUTION && q.answer.kind === 'number' && dateAnswer ? q.answer.value : null;
-  const hlCol = reveal >= 2 && s.marks?.length === 1 ? weekdayOf(s.year, s.month, s.marks[0]) : null;
+  const hlCol = reveal >= 2 && s.marks?.length === 1 && q.templateId !== 'a05-a-daysOn' ? weekdayOf(s.year, s.month, s.marks[0]) : reveal >= 2 ? s.clue?.column ?? null : null;
   const nextM = s.month === 12 ? 1 : s.month + 1;
   const nextY = s.month === 12 ? s.year + 1 : s.year;
   return (
     <div className={`scene calendar-scene ${bw ? 'bw' : ''}`}>
       <Calendar
-        year={s.year} month={s.month} marks={s.marks} range={s.range} bw={bw}
+        year={s.year} month={s.month} marks={s.marks} range={s.range ?? (reveal >= 2 ? s.clue?.days : undefined)} bw={bw}
         selected={solutionDate ?? selected}
         highlightColumn={hlCol}
         onSelect={interactive && dateAnswer ? (d) => setResponse({ kind: 'number', value: d }) : undefined}

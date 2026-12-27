@@ -1,7 +1,7 @@
 import type { TemplateDef, Generated } from '../template';
-import { diagnoseNumber, numberChoice, responseNumber } from '../template';
-import { addWithoutCarry, carries, digitsOf, type Place } from '../math';
-import { msg, type StripKind } from '../types';
+import { clueMsg, diagnoseNumber, numberChoice, responseNumber } from '../template';
+import { addWithoutCarry, carries, digitSum, digitsOf, fitsClue, sumOf, WEEKDAY_KEYS, type Place } from '../math';
+import { msg, type Clue, type StripKind } from '../types';
 import type { Rng } from '../rng';
 
 /**
@@ -137,7 +137,131 @@ export function pollen(rng: Rng, pair: [number, number], goal: number, op: Polle
   };
 }
 
+/** A 3 × 3 square that works across and down; one number is hidden. */
+export function crossSquare(rng: Rng, op: '+' | '−'): Generated {
+  const f = (x: number, y: number) => (op === '+' ? x + y : x - y);
+  let [a, b, d, e] = [rng.int(3, 19), rng.int(3, 19), rng.int(3, 19), rng.int(3, 19)];
+  // taking away needs a big corner so that nothing falls below zero
+  if (op === '−') { e = rng.int(3, 12); const [x, y, z] = [rng.int(3, 15), rng.int(3, 15), rng.int(3, 15)]; b = e + x; d = e + y; a = e + x + y + z; }
+  const cells = [[a, b, f(a, b)], [d, e, f(d, e)], [f(a, d), f(b, e), f(f(a, d), f(b, e))]];
+  const hide = rng.pick([[2, 2], [2, 2], [0, 1], [1, 0], [1, 2], [2, 1], [0, 2]] as [number, number][]);
+  const [r, c] = hide;
+  const value = cells[r][c];
+  return {
+    prompt: msg(op === '+' ? 'a02.cross' : 'a03.cross'),
+    scene: { type: 'cross', op, cells, hide },
+    answer: { kind: 'number', value, min: 0, max: 99 },
+    hints: [msg('hint.a02.crossRow'), msg('hint.a02.crossCheck')],
+    explain: msg('a02.explainCross', { value, row: `${cells[r][0]} ${op} ${cells[r][1]} = ${cells[r][2]}`, col: `${cells[0][c]} ${op} ${cells[1][c]} = ${cells[2][c]}` }),
+    plainPicture: true,
+  };
+}
+
+
+/** Four stones, three clues: each clue sends at least one stone away and one stone is left. */
+function riddle(rng: Rng): Generated {
+  const lo = rng.int(1, 6) * 10;
+  const hi = lo + rng.pick([20, 30]);
+  const range: Clue = { kind: 'between', lo, hi };
+  const inside = Array.from({ length: hi - lo - 1 }, (_, i) => lo + 1 + i);
+  const n = rng.pick(inside);
+  const parity: Clue = { kind: n % 2 ? 'odd' : 'even' };
+  const gap = Math.abs(Math.floor(n / 10) - (n % 10));
+  const digits: Clue = !gap || rng.bool(0.7) ? { kind: 'digitSum', n: digitSum(n) } : { kind: 'digitGap', n: gap };
+  const rest = rng.shuffle(inside.filter((v) => v !== n));
+  const onlyParity = rest.find((v) => fitsClue(v, parity) && !fitsClue(v, digits));
+  const onlyDigits = rest.find((v) => !fitsClue(v, parity) && fitsClue(v, digits));
+  const neither = rest.find((v) => !fitsClue(v, digits) && v !== onlyParity);
+  if (!onlyParity || !onlyDigits || !neither) throw new Error('clues too weak'); // the registry re-rolls
+  const values = rng.shuffle([n, onlyParity, onlyDigits, neither]);
+  const clues = [range, parity, digits];
+  return {
+    prompt: msg('a02.riddle'),
+    plain: msg('a02.riddlePlain', { a: clueMsg(range), b: clueMsg(parity), c: clueMsg(digits), list: values.join(', ') }),
+    scene: { type: 'clues', clues, values },
+    answer: { kind: 'choice', byScene: true, options: values.map((v) => ({ id: `n${v}`, label: msg('num', { n: v }) })), value: `n${n}` },
+    hints: [msg('hint.a02.oneClue'), msg('hint.a02.sendAway')],
+    explain: msg('a02.explainRiddle', { n, a: clueMsg(parity), b: clueMsg(digits) }),
+  };
+}
+
 export const A02: TemplateDef[] = [
+  {
+    id: 'a02-a-cross', category: 'A02', stage: 'apply', subskill: 'A02.puzzles', source: 'observed',
+    title: 'Across-and-down square: rows and columns both add up',
+    generate: (rng) => crossSquare(rng, '+'),
+    diagnose: (q, r) => {
+      if (q.scene.type !== 'cross' || q.answer.kind !== 'number') return null;
+      const [i, j] = q.scene.hide;
+      const c = q.scene.cells;
+      return j < 2 && responseNumber(r) === c[i][2] + c[i][1 - j] ? 'wrong-operation' : diagnoseNumber(q.answer.value, r);
+    },
+  },
+  {
+    id: 'a02-a-riddle', category: 'A02', stage: 'apply', subskill: 'A02.puzzles', source: 'observed',
+    title: 'Number riddle: one stone fits every clue',
+    generate: riddle,
+    diagnose: () => 'other',
+  },
+  {
+    id: 'a02-a-table', category: 'A02', stage: 'apply', subskill: 'A02.stories', source: 'observed',
+    title: 'Add the right row or column of a small table',
+    generate: (rng) => {
+      const first = rng.int(0, 4);
+      const days = [0, 1, 2].map((k) => msg(`day.${WEEKDAY_KEYS[first + k]}`));
+      const values = days.map(() => [rng.int(12, 39), rng.int(12, 39)]);
+      const byDay = rng.bool();
+      const at = byDay ? rng.int(0, 2) : rng.int(0, 1);
+      const list = byDay ? values[at] : values.map((v) => v[at]);
+      const cols = [msg('tbl.roses'), msg('tbl.lilies')];
+      return {
+        prompt: byDay ? msg('a02.tableDay', { day: days[at] }) : msg('a02.tableKind', { kind: cols[at] }),
+        scene: { type: 'table', cols, rows: days.map((label, i) => ({ label, values: values[i] })), pick: byDay ? { row: at } : { col: at } },
+        answer: { kind: 'number', value: sumOf(list), min: 0, max: 200 },
+        hints: [msg(byDay ? 'hint.a02.tableRow' : 'hint.a02.tableCol'), msg('num', { n: `${list.join(' + ')} = ?` })],
+        explain: msg('num', { n: `${list.join(' + ')} = ${sumOf(list)}` }),
+        plainPicture: true,
+      };
+    },
+    diagnose: (q, r) => (q.answer.kind === 'number' ? diagnoseNumber(q.answer.value, r) : null),
+  },
+  {
+    id: 'a02-a-over1000', category: 'A02', stage: 'apply', subskill: 'A02.bigTotals', source: 'observed',
+    title: 'Three-digit addition that goes past 1,000',
+    generate: (rng) => {
+      for (let i = 0; i < 300; i++) {
+        const [a, b] = [rng.int(251, 899), rng.int(251, 899)];
+        if (a + b > 1000 && a + b < 1700 && carries(a, b) <= 2 && a % 10 && b % 10) return columnsAdd(rng, a, b, 4);
+      }
+      return columnsAdd(rng, 746, 531, 4);
+    },
+    diagnose: addDiag,
+  },
+  {
+    id: 'a02-a-addends', category: 'A02', stage: 'apply', subskill: 'A02.bigTotals', source: 'observed',
+    title: 'Three 3-digit numbers under each other',
+    generate: (rng) => {
+      const values = [rng.int(112, 489), rng.int(112, 489), rng.int(112, 489)];
+      const s = sumOf(values);
+      const ones = sumOf(values.map((v) => v % 10));
+      if (ones < 10 || ones > 19 || sumOf(values.map((v) => digitsOf(v).t)) > 18) throw new Error('no carry, or a carry of two'); // the registry re-rolls
+      const [a, b, c] = values;
+      return {
+        prompt: msg('a02.addends', { a, b, c }), plain: msg('eq.add3', { a, b, c }),
+        scene: { type: 'addends', values },
+        answer: { kind: 'number', value: s, min: 0, max: 9999 },
+        hints: [msg('hint.a02.onesOfThree', { x: values.map((v) => v % 10).join(' + '), ones }), msg('hint.a02.carryAll')],
+        explain: msg('a02.explainThree', { a, b, c, s }),
+      };
+    },
+    diagnose: (q, r) => {
+      if (q.scene.type !== 'addends' || q.answer.kind !== 'number') return null;
+      const v = q.scene.values;
+      const plain = sumOf(v.map((x) => digitsOf(x).h)) % 10 * 100 + (sumOf(v.map((x) => digitsOf(x).t)) % 10) * 10 + (sumOf(v.map((x) => x % 10)) % 10);
+      const got = responseNumber(r);
+      return got === plain || got === q.answer.value - 10 || got === q.answer.value - 100 ? 'regroup-missed' : diagnoseNumber(q.answer.value, r);
+    },
+  },
   {
     id: 'a02-e-pollen', category: 'A02', stage: 'explore', subskill: 'A02.makeHundred', source: 'prerequisite',
     title: 'Pollen Pairs: tap the two flowers that make 100',

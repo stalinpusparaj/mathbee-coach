@@ -2,6 +2,29 @@
 
 Recorded on 2026-10-31 for release 1.0 on macOS (Darwin 25.5), Node 26.8. Playwright ran with the bundled Chromium (`PW_CHANNEL=chromium`, Playwright 1.63), because Google Chrome is not at its standard path on this machine. The earlier 2026-09-27 run used `channel: 'chrome'`.
 
+## 2026-12-27: time and calendar, money, and the small gaps (Honey Academy, not released)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit -p .` | passed |
+| `npx vitest run` | **496 / 496 passed**, 33 files. Includes `timemoney.test.ts` (17): every new answer worked out a second way, and no missing text in English or Tamil over 120 seeds per question type |
+| `npx playwright test` (Class 1 production build) | **51 / 51 passed**, run in three parts |
+| `npm run test:e2e:advance` | **22 / 22 passed**: every stage of all six chapters is played to the end |
+| Class 1 output | unchanged (`class1-snapshot.test.ts`); the production build offers neither Honey Academy nor Night Hive |
+
+Every new scene was looked at in screenshots at phone width in English and Tamil, with hints and solutions; the map and the first world's path also in landscape.
+
+Found and fixed:
+
+- **Offline web version, older than this work:** fonts, the welcome bee and one background could miss the cache when the server sends `Vary: Origin`. The bee was then replaced by a plain circle. The service worker now ignores `Vary`, and the offline test fails if any file of the build is not served from the cache. The Android app has no service worker and was not affected.
+- Long month names broke in the middle on phones; the month board now has three columns there.
+- Tamil: the flower table ran over its frame, and two shop names broke badly.
+- The hint for "the third Saturday" now lights up the column, and the hint for "from the 9th to the 29th" lights up the days.
+- On the number line, a short hop ran through the number above it.
+- The unit-test limit is 20 s (was 5 s): it counts clock time, and a busy machine made a test with 0.7 s of work fail.
+
+Not checked: the Android app, a real phone, a real child, a native Tamil reader.
+
 ## Commands and outcomes (release 1.0)
 
 | Command | Result |

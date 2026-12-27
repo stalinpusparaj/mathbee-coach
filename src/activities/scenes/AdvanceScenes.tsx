@@ -1,7 +1,7 @@
 import { arr, num, SOLUTION } from '../sceneTypes';
 import type { SkinnedSceneProps } from './skins';
 import type { StripKind } from '../../engine/types';
-import { PLACES, digitsOf } from '../../engine/math';
+import { PLACES, applyStep, digitsOf } from '../../engine/math';
 import { HoneyUnit } from './HoneyScenes';
 import { useT } from '../../i18n/useT';
 
@@ -45,16 +45,15 @@ export function CombScene({ q, work, setWork, interactive, reveal, bw }: Skinned
   const live = interactive && !solved;
 
   if (s.grid === 'area') {
-    const tens = s.split ?? 0;
-    const ones = s.cells - tens;
+    const parts = s.parts ?? [s.split ?? 0, s.cells - (s.split ?? 0)];
     return (
       <div className={`scene comb area ${bw ? 'bw' : ''}`} data-testid="comb">
         <div className="area-row">
           <span className="area-side">{s.rows}</span>
-          {[{ n: tens, k: 'a' }, { n: ones, k: 'b' }].map((p) => (
-            <div key={p.k} className={`area-part part-${p.k}`} style={{ flexGrow: p.k === 'a' ? 3 : 2 }}>
-              <span className="area-top">{p.n}</span>
-              <span className="area-body">{solved ? s.rows * p.n : `${s.rows} × ${p.n}`}</span>
+          {parts.map((n, i) => (
+            <div key={i} className={`area-part part-${'abc'[i]}`} style={{ flexGrow: i ? 2 : 3 }}>
+              <span className="area-top">{n}</span>
+              <span className="area-body">{solved ? s.rows * n : `${s.rows} × ${n}`}</span>
             </div>
           ))}
         </div>
@@ -172,6 +171,8 @@ export function LineScene({ q, response, reveal, bw }: SkinnedSceneProps) {
   const lastTen = Math.floor(to / 10) * 10;
   // hop to the next ten, then across the tens, then the ones that are left
   const stops = [...new Set([from, ten, lastTen, to])].filter((v) => v >= from && v <= to).sort((p, r) => p - r);
+  // a very short first or last hop would run through the number above its stop, so that number steps aside
+  const tight = [X(stops[1] ?? to) - X(from) < 44, X(to) - X(stops[stops.length - 2] ?? from) < 44];
   const hops = stops.slice(1).map((v, i) => [stops[i], v] as const).slice(0, solved ? 9 : reveal);
   return (
     <div className={`scene line ${bw ? 'bw' : ''}`} data-testid="line">
@@ -188,8 +189,8 @@ export function LineScene({ q, response, reveal, bw }: SkinnedSceneProps) {
           </g>
         )) : (
           <>
-            {[from, to].map((v) => (
-              <g key={v}><circle cx={X(v)} cy="84" r="6" className="stop" /><text x={X(v)} y="70" className="card-text">{v}</text></g>
+            {[from, to].map((v, i) => (
+              <g key={v}><circle cx={X(v)} cy="84" r="6" className="stop" /><text x={Math.min(306, Math.max(14, X(v) + (tight[i] ? (i ? 14 : -14) : 0)))} y="70" className="card-text">{v}</text></g>
             ))}
             {hops.map(([p, r]) => (
               <g key={p}><path d={`M${X(p)} 80 Q${(X(p) + X(r)) / 2} ${50 - Math.min(24, (X(r) - X(p)) / 5)} ${X(r)} 80`} className="hop" /><text x={(X(p) + X(r)) / 2} y={44 - Math.min(16, (X(r) - X(p)) / 8)} className="hop-text">+{r - p}</text></g>
@@ -358,7 +359,7 @@ export function StepsScene({ q, reveal, bw }: SkinnedSceneProps) {
     <div className={`scene steps ${bw ? 'bw' : ''}`} data-testid="steps">
       <span className="step-box">{start}</span>
       {steps.map((s, i) => {
-        v = s.op === '+' ? v + s.n : s.op === '−' ? v - s.n : v * s.n;
+        v = applyStep(v, s.op, s.n);
         const last = i === steps.length - 1;
         return (
           <span key={i} className="step-pair">

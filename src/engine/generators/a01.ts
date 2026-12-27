@@ -1,7 +1,7 @@
 import type { TemplateDef, Generated } from '../template';
-import { choice, diagnoseNumber, num, numName, numberChoice, opt, responseNumber } from '../template';
-import { PLACES, PLACE_VALUE, digitsOf, fromDigits, placesFor, sequence, type Place } from '../math';
-import { msg, type ErrorTag, type QuestionInstance, type Response } from '../types';
+import { choice, diagnoseNumber, notes, num, numName, numberChoice, opt, responseNumber } from '../template';
+import { PLACES, PLACE_VALUE, digitsOf, fromDigits, placesFor, sequence, sumOf, type Place } from '../math';
+import { msg, type ErrorTag, type Msg, type QuestionInstance, type Response } from '../types';
 import type { Rng } from '../rng';
 
 /**
@@ -120,9 +120,116 @@ const stones = (rng: Rng, n: number, lo: number, hi: number, keep: (v: number) =
   for (let i = 0; out.size < n && i < 400; i++) { const v = rng.int(lo, hi); if (keep(v)) out.add(v); }
   return [...out];
 };
+const num2 = (s: string): Msg => msg('num', { n: s });
 const stoneChoice = (values: number[], value: number): Generated['answer'] => ({ kind: 'choice', byScene: true, options: values.map((v) => opt(`n${v}`, num(v))), value: `n${value}` });
 
+/** A 3-digit number with three different digits, none of them 0. */
+const mixedDigits = (rng: Rng): number => { const [h, t, o] = rng.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]); return h * 100 + t * 10 + o; };
+
 export const A01: TemplateDef[] = [
+  {
+    id: 'a01-e-successor', category: 'A01', stage: 'explore', subskill: 'A01.neighbours', source: 'observed',
+    title: 'The words successor and predecessor',
+    generate: (rng) => {
+      const up = rng.bool();
+      // often at the end of a ten, where the next number changes two digits
+      const n = rng.bool(0.4) ? rng.int(1, 9) * 10 + (up ? 9 : 0) : rng.int(12, 98);
+      const value = up ? n + 1 : n - 1;
+      return {
+        prompt: msg(up ? 'a01.successor' : 'a01.predecessor', { n }), plain: msg(up ? 'a01.successorPlain' : 'a01.predecessorPlain', { n }),
+        scene: { type: 'trail', stones: up ? [n - 1, n, null] : [null, n, n + 1], rule: { step: 1, dir: 'forward' }, gapIds: ['g0'] },
+        answer: { kind: 'number', value, min: 0, max: 110 },
+        hints: [msg(up ? 'hint.a01.successor' : 'hint.a01.predecessor'), msg('hint.a01.checkTens')],
+        explain: msg(up ? 'a01.explainSuccessor' : 'a01.explainPredecessor', { n, value }),
+      };
+    },
+    diagnose: (q, r) => (q.answer.kind === 'number' && q.scene.type === 'trail' && responseNumber(r) === 2 * (q.scene.stones[1] ?? 0) - q.answer.value ? 'reversed-order' : q.answer.kind === 'number' ? diagnoseNumber(q.answer.value, r) : null),
+  },
+  {
+    id: 'a01-p-placeSum', category: 'A01', stage: 'practise', subskill: 'A01.place3', source: 'observed',
+    title: 'What two digits are worth together (582: the 5 and the 2 make 502)',
+    generate: (rng) => {
+      const n = mixedDigits(rng);
+      const d = digitsOf(n);
+      const [p, q] = rng.pick([['h', 't'], ['h', 'o'], ['t', 'o']] as [Place, Place][]);
+      const value = d[p] * PLACE_VALUE[p] + d[q] * PLACE_VALUE[q];
+      return {
+        prompt: msg('a01.placeSum', { n, x: d[p], y: d[q] }),
+        scene: { type: 'honey', mode: 'read', n, digits: 3 },
+        answer: numberChoice(rng, value, [d[p] + d[q], d[p] * 10 + d[q], d[q] * 10 + d[p], d[p] * 100 + d[q] * 10, d[p] * 100 + d[q]]),
+        hints: [msg('hint.a01.eachWorth'), msg('hint.a01.addWorth', { a: d[p] * PLACE_VALUE[p], b: d[q] * PLACE_VALUE[q] })],
+        explain: msg('a02.explain', { a: d[p] * PLACE_VALUE[p], b: d[q] * PLACE_VALUE[q], s: value }),
+      };
+    },
+    diagnose: (_, r) => ((responseNumber(r) ?? 999) < 100 ? 'digit-not-value' : 'zero-place'),
+  },
+  {
+    id: 'a01-p-regroup', category: 'A01', stage: 'practise', subskill: 'A01.place3', source: 'observed',
+    title: 'How many tens make 240? (every hundred is ten tens)',
+    generate: (rng) => {
+      const n = (rng.bool(0.4) ? rng.int(1, 9) * 10 : rng.int(11, 59)) * 10;
+      return {
+        prompt: msg('a01.regroup', { n }), plain: msg('a01.regroupPlain', { n }),
+        scene: { type: 'honey', mode: 'read', n, digits: 3 },
+        answer: { kind: 'number', value: n / 10, min: 0, max: 100 },
+        hints: [msg('hint.a01.openFrames'), msg('hint.a01.tensInFrames', { h: Math.floor(n / 100), t: Math.floor(n / 100) * 10 })],
+        explain: msg('a01.explainRegroup', { n, value: n / 10 }),
+      };
+    },
+    diagnose: (q, r) => {
+      if (q.scene.type !== 'honey') return null;
+      const got = responseNumber(r);
+      const d = digitsOf(q.scene.n);
+      return got === d.t || got === d.h ? 'digit-not-value' : 'other';
+    },
+  },
+  {
+    id: 'a01-p-expandPick', category: 'A01', stage: 'practise', subskill: 'A01.place3', source: 'observed',
+    title: 'Which way of taking a number apart is not right? (405 is not 400 + 50)',
+    generate: (rng) => {
+      const parts = (n: number) => { const d = digitsOf(n); return [d.h * 100, d.t * 10, d.o].filter(Boolean); };
+      const line = (n: number, p: number[]) => num2(`${n} = ${p.join(' + ')}`);
+      const zero = rng.int(1, 9) * 100 + rng.int(2, 9);
+      const zeroEnd = rng.int(1, 9) * 100 + rng.int(2, 9) * 10;
+      const [x, y] = [mixedDigits(rng), mixedDigits(rng)];
+      if (x === y) throw new Error('same number twice');
+      const bad = rng.pick([zero, zeroEnd, x]);
+      const d = digitsOf(bad);
+      const wrong = bad === zero ? [d.h * 100, d.o * 10] : bad === zeroEnd ? [d.h * 100, d.t] : [d.h * 100, d.o * 10, d.t];
+      return {
+        prompt: msg('a01.expandPick'),
+        ...notes(rng, [zero, zeroEnd, x, y].map((n) => ({ id: `n${n}`, label: line(n, n === bad ? wrong : parts(n)), ...(n === bad ? { work: num2(`= ${sumOf(wrong)}`) } : { work: num2(`= ${n}`) }) })), `n${bad}`),
+        hints: [msg('hint.a01.addParts'), msg('hint.a01.lookZero')],
+        explain: msg('a01.explainExpandPick', { n: bad, sum: parts(bad).join(' + ') }),
+      };
+    },
+    diagnose: () => 'other',
+  },
+  {
+    id: 'a01-p-rank', category: 'A01', stage: 'practise', subskill: 'A01.compare', source: 'observed',
+    title: 'The 2nd, 3rd or 4th biggest of six numbers that look alike',
+    generate: (rng) => {
+      const [a, b, c] = rng.shuffle([2, 3, 4, 5, 6, 7, 8]).slice(0, 3);
+      const all = [[a, b, c], [a, c, b], [b, a, c], [b, c, a], [c, a, b], [c, b, a]].map(([h, t, o]) => h * 100 + t * 10 + o);
+      const values = rng.shuffle(all);
+      const k = rng.int(2, 4);
+      const down = [...values].sort((x, y) => y - x);
+      return {
+        prompt: msg('a01.rank', { k }), plain: msg('a01.rankPlain', { k, list: values.join(', ') }),
+        scene: { type: 'run', values, ask: 'rank' },
+        answer: stoneChoice(values, down[k - 1]),
+        hints: [msg('hint.a01.biggestShelfDiffers'), msg('hint.a01.rankFirst', { n: down[0], k })],
+        explain: msg('a01.explainRank', { list: down.slice(0, k).join(' > '), value: down[k - 1], k }),
+      };
+    },
+    diagnose: (q, r) => {
+      if (q.scene.type !== 'run' || q.answer.kind !== 'choice') return null;
+      const down = [...q.scene.values].sort((x, y) => y - x);
+      const at = down.indexOf(responseNumber(r) ?? -1);
+      const want = down.indexOf(Number(q.answer.value.slice(1)));
+      return at === down.length - 1 - want ? 'reversed-order' : Math.abs(at - want) === 1 ? 'off-by-one' : 'other';
+    },
+  },
   {
     id: 'a01-e-ordinal', category: 'A01', stage: 'explore', subskill: 'A01.ordinals', source: 'observed',
     title: 'The 4th stone from the left or from the right',

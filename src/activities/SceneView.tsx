@@ -10,6 +10,9 @@ import { PairsScene } from './scenes/PairsScene';
 import { AddScene, SubScene } from './scenes/ArithmeticScenes';
 import { HoneyScene, ColumnsScene } from './scenes/HoneyScenes';
 import { CombScene, ScalesScene, LineScene, StripsScene, RunScene, PollenScene, HopsScene, StepsScene } from './scenes/AdvanceScenes';
+import { CrossScene, CluesScene, TableScene, AddendsScene, SignsScene, NotesScene } from './scenes/PuzzleScenes';
+import { YearScene, BoardScene, WeeksScene } from './scenes/DayScenes';
+import { PurseScene, TillScene, StackScene, ShopScene } from './scenes/MarketScenes';
 import { TrailScene, WeekScene, ClockScene, CalendarScene, StoryScene } from './scenes/TimeScenes';
 
 /**
@@ -42,6 +45,19 @@ export function SceneView(props: SkinnedSceneProps) {
     case 'pollen': return <PollenScene {...props} />;
     case 'hops': return <HopsScene {...props} />;
     case 'steps': return <StepsScene {...props} />;
+    case 'cross': return <CrossScene {...props} />;
+    case 'clues': return <CluesScene {...props} />;
+    case 'table': return <TableScene {...props} />;
+    case 'addends': return <AddendsScene {...props} />;
+    case 'signs': return <SignsScene {...props} />;
+    case 'notes': return <NotesScene {...props} />;
+    case 'year': return <YearScene {...props} />;
+    case 'board': return <BoardScene {...props} />;
+    case 'weeks': return <WeeksScene {...props} />;
+    case 'purse': return <PurseScene {...props} />;
+    case 'till': return <TillScene {...props} />;
+    case 'stack': return <StackScene {...props} />;
+    case 'shop': return <ShopScene {...props} />;
   }
 }
 

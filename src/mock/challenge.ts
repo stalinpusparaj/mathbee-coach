@@ -13,12 +13,14 @@ export const CHALLENGE_QUESTIONS: Record<ChallengeSize, number> = { sprint: 10, 
 export const CHALLENGE_MINUTES: Record<ChallengeSize, number> = { sprint: 12, half: 30, full: 60 };
 
 export const PAPER_TOPICS: { topic: string; weight: number; templates: string[] }[] = [
-  { topic: 'numbers', weight: 27, templates: ['a01-e-between', 'a01-p-sign', 'a01-p-order', 'a01-e-read', 'a01-p-even', 'a01-e-ordinal', 'a01-e-line', 'a01-a-extreme'] },
+  { topic: 'numbers', weight: 27, templates: ['a01-e-between', 'a01-p-sign', 'a01-p-order', 'a01-e-read', 'a01-p-even', 'a01-e-successor', 'a01-p-rank', 'a01-e-ordinal', 'a01-e-line', 'a01-a-extreme'] },
   { topic: 'patterns', weight: 9, templates: ['a01-p-intruder', 'a01-e-ones', 'a01-p-run'] },
-  { topic: 'add', weight: 12, templates: ['a02-p-three', 'a02-e-pour', 'a02-e-story', 'a02-e-choose', 'a02-e-storyStart', 'a02-e-partner'] },
-  { topic: 'sub', weight: 17, templates: ['a03-e-story', 'a03-e-borrow', 'a03-e-storyPart', 'a03-e-plain', 'a03-e-choose'] },
-  { topic: 'mixed', weight: 4, templates: ['a03-a-two', 'a03-a-twoAway'] },
-  { topic: 'mul', weight: 5, templates: ['a04-e-repeat', 'a04-p-rules', 'a04-p-comb', 'a04-a-groups'] },
+  { topic: 'add', weight: 12, templates: ['a02-p-three', 'a02-e-pour', 'a02-e-story', 'a02-e-choose', 'a02-e-storyStart', 'a02-e-partner', 'a02-a-riddle', 'a02-a-cross'] },
+  { topic: 'sub', weight: 17, templates: ['a03-e-story', 'a03-e-borrow', 'a03-e-storyPart', 'a03-e-plain', 'a03-e-choose', 'a03-e-language'] },
+  { topic: 'mixed', weight: 4, templates: ['a03-a-two', 'a03-a-twoAway', 'a03-a-notes', 'a03-a-signs'] },
+  { topic: 'mul', weight: 5, templates: ['a04-e-repeat', 'a04-p-rules', 'a04-p-comb', 'a04-a-groups', 'a04-a-viaOne'] },
+  { topic: 'time', weight: 11, templates: ['a05-a-nthDay', 'a05-e-words', 'a05-p-monthDays', 'a05-p-nthMonth', 'a05-a-dayTurn', 'a05-p-open', 'a05-p-fib', 'a05-a-run'] },
+  { topic: 'money', weight: 6, templates: ['a06-p-short', 'a06-e-count', 'a06-p-paiseSum', 'a06-p-three', 'a06-e-sets', 'a06-a-spend'] },
 ];
 
 /** Questions per topic for a paper of n: largest remainders, so the parts always add up. */
@@ -39,7 +41,7 @@ export function createChallenge(rng: Rng, id: string, size: ChallengeSize, now: 
   });
   return {
     id,
-    config: { kind: 'generic', questionCount: ids.length, durationMin: clock ? CHALLENGE_MINUTES[size] : null, navigation: 'free', categories: ['A01', 'A02', 'A03', 'A04'] as CategoryId[], marksPerQuestion: 1, challenge: size },
+    config: { kind: 'generic', questionCount: ids.length, durationMin: clock ? CHALLENGE_MINUTES[size] : null, navigation: 'free', categories: ['A01', 'A02', 'A03', 'A04', 'A05', 'A06'] as CategoryId[], marksPerQuestion: 1, challenge: size },
     questions: rng.shuffle(ids).map((templateId) => ({ templateId, seed: rng.int(1, 2 ** 31 - 1), format: 'plain' as const })),
     answers: {}, current: 0, startedAt: now, activeMs: 0, submitted: false,
   };

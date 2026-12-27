@@ -7,7 +7,7 @@ import { isIndependentEvidence } from './mastery';
  * chapter's flower, at most one a day. A recipe needs flowers from several chapters, so mixing
  * topics is the way to finish one. Recipes are fixed and always shown; nothing is random or spoils.
  */
-export const FLOWER: Partial<Record<CategoryId, string>> = { A01: '🍀', A02: '🌼', A03: '🌿', A04: '🌻' };
+export const FLOWER: Partial<Record<CategoryId, string>> = { A01: '🍀', A02: '🌼', A03: '🌿', A04: '🌻', A05: '🌺', A06: '🌹' };
 export const FLOWER_NEEDS = 3;
 
 export interface Recipe { id: string; needs: Partial<Record<CategoryId, number>>; colour: string }
@@ -15,10 +15,12 @@ export const RECIPES: Recipe[] = [
   { id: 'meadow', needs: { A01: 1, A02: 1 }, colour: '#f7c948' },
   { id: 'river', needs: { A02: 1, A03: 1 }, colour: '#f0b23a' },
   { id: 'sunny', needs: { A01: 1, A04: 1 }, colour: '#ffd24a' },
+  { id: 'dawn', needs: { A05: 1, A06: 1 }, colour: '#ffcf87' },
   { id: 'evening', needs: { A01: 1, A02: 1, A03: 1 }, colour: '#d98a1f' },
   { id: 'market', needs: { A02: 1, A03: 1, A04: 1 }, colour: '#c9751a' },
   { id: 'forest', needs: { A01: 2, A03: 1, A04: 1 }, colour: '#8a5a2b' },
   { id: 'festival', needs: { A01: 1, A02: 2, A03: 2, A04: 1 }, colour: '#e79a2b' },
+  { id: 'rainbow', needs: { A01: 1, A02: 1, A03: 1, A04: 1, A05: 1, A06: 1 }, colour: '#e9a0a0' },
   { id: 'royal', needs: { A01: 2, A02: 2, A03: 2, A04: 2 }, colour: '#b9860b' },
 ];
 
