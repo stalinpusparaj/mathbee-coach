@@ -545,7 +545,8 @@ export default function Flight3D(props: Flight3DProps) {
         } else {
           dz = rowSpeed(nextRowDist(), touched) * dt;
         }
-        const holdNow = !isFinished && dz === 0 && nextRowDist() !== null;
+        // by the rule, not by "did not move": the first frame after a pause or a restart has dt 0
+        const holdNow = !isFinished && nextRowDist() !== null && rowSpeed(nextRowDist(), touched) === 0;
         if (holdNow !== held) { held = holdNow; cb.current.onHold?.(held); }
         if (dz > 0) {
           rows.forEach((r) => { r.group.position.z += dz; });

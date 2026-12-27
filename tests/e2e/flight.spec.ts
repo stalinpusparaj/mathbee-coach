@@ -113,8 +113,16 @@ test('Bee Flight in 3D: "Fly again" flies a second run; Buzzy waits at a row unt
   }
   // the 3D bee flies on to the friend and the results show
   await expect(page.getByTestId('flight-results')).toBeVisible({ timeout: 40_000 });
+  // the "pick a gate" sign belongs to a row: it must not flash while Buzzy is still far away
+  await page.evaluate(() => {
+    const w = window as unknown as { __earlySign: boolean };
+    w.__earlySign = false;
+    new MutationObserver(() => { if (document.querySelector('[data-testid="flight-wait"]')) w.__earlySign = true; }).observe(document.body, { childList: true, subtree: true });
+  });
   await page.getByTestId('flight-again').click();
   await expect(page.getByTestId('flight-results')).toHaveCount(0);
+  await page.waitForTimeout(700);
+  expect(await page.evaluate(() => (window as unknown as { __earlySign: boolean }).__earlySign)).toBe(false);
 
   // second run, no hook: the world moves again and Buzzy hovers at the first row (no timer)
   const h = await atGate(page, 0);
