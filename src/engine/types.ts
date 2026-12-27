@@ -2,7 +2,9 @@
 
 export type CategoryId =
   | 'C01' | 'C02' | 'C03' | 'C04' | 'C05' | 'C06' | 'C07'
-  | 'C08' | 'C09' | 'C10' | 'C11' | 'C12' | 'C13' | 'C14';
+  | 'C08' | 'C09' | 'C10' | 'C11' | 'C12' | 'C13' | 'C14'
+  // Advance tier (src/curriculum/advance.ts); ids stay 3 characters
+  | 'A01' | 'A02' | 'A03' | 'A04';
 
 export type Stage = 'explore' | 'practise' | 'apply';
 export const STAGES: Stage[] = ['explore', 'practise', 'apply'];
@@ -37,7 +39,8 @@ export type AnswerSpec =
   | { kind: 'number'; value: number; min?: number; max?: number }
   | { kind: 'choice'; options: ChoiceOption[]; value: string }
   | { kind: 'order'; items: ChoiceOption[]; value: string[] }
-  | { kind: 'fields'; fields: { id: string; label: Msg; value: number; visual?: Visual }[] }
+  /** `byScene`: the interactive scene is the input (the digits still show, the keypad does not) */
+  | { kind: 'fields'; fields: { id: string; label: Msg; value: number; visual?: Visual }[]; byScene?: boolean }
   | { kind: 'time'; h: number; m: number };
 
 export type Response =
@@ -81,7 +84,23 @@ export type Scene =
   | { type: 'week'; start?: number; offset?: number; direction?: 'after' | 'before'; highlight?: number[]; cards?: boolean }
   | { type: 'clock'; h: number; m: number; mode: 'read' | 'set' | 'digital'; startH?: number; startM?: number; elapsed?: number }
   | { type: 'calendar'; year: number; month: number; marks?: number[]; range?: [number, number]; showNextMonth?: boolean }
+  // ---- Advance tier ----
+  /** a honey store: boxes, frames, strips and drops on four shelves (build it, or read it) */
+  | { type: 'honey'; mode: 'build' | 'read'; n: number; digits: 2 | 3 | 4; mark?: 'th' | 'h' | 't' | 'o' }
+  /** two harvests merged, or an order taken away, beside the written columns */
+  | { type: 'columns'; op: '+' | '-'; a: number; b: number; digits: 2 | 3 | 4; smudge?: { row: 'b' | 'sum'; place: 'h' | 't' | 'o' } }
+  /** equal rows of honeycomb, a square seed tray that can turn, or a split area for bigger numbers */
+  | { type: 'comb'; grid: 'hex' | 'tray' | 'area'; rows: number; cells: number; mode: 'fill' | 'build' | 'find-rows'; split?: number }
+  /** two honey stores on a balance */
+  | { type: 'scales'; a: number; b: number }
+  /** number cards that land on a line at their true place */
+  | { type: 'line'; min: number; max: number; values: number[] }
+  /** a word problem as leaf strips: the child picks the picture that fits, then works it out */
+  | { type: 'strips'; fit: StripKind; a: number; b: number; unknown: 'whole' | 'part' | 'difference'; options: StripKind[] }
   | { type: 'story'; item: string; start: number; change: number; op: '+' | '-'; steps?: { change: number; op: '+' | '-' }[]; unknown: 'result' | 'start' | 'change' };
+
+/** Parts make a whole, one part is taken away, two amounts are compared, or equal groups. */
+export type StripKind = 'join' | 'take' | 'compare' | 'groups';
 
 export interface QuestionInstance {
   /** stable id: template + seed + format */
@@ -132,6 +151,13 @@ export type ErrorTag =
   | 'weekday-column'
   | 'month-length'
   | 'intermediate-step'
+  // Advance tier
+  | 'digit-not-value'
+  | 'zero-place'
+  | 'smaller-from-larger'
+  | 'one-group-off'
+  | 'added-not-multiplied'
+  | 'compared-last-digit'
   | 'no-answer'
   | 'other';
 

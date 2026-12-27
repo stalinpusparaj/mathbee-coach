@@ -24,7 +24,7 @@ it('writes coverage doc', () => {
   for (const c of CATEGORIES) for (const st of STAGES) for (const t of templatesFor(c.id, st)) {
     L.push(`| ${c.id} ${EN_UI[`cat.${c.id}`]} | ${st} | \`${t.id}\` — ${t.title} | ${t.subskill} | ${t.source === 'observed' ? 'A observed' : t.source === 'prerequisite' ? 'B prerequisite' : 'C extension'} | ${(t.worksheetRefs ?? []).join('; ')} | unit: 60 seeds valid · e2e: stage reachable |`);
   }
-  L.push('', `Total templates: **${TEMPLATES.length}** (minimum required 126).`, '');
+  L.push('', `Total templates: **${TEMPLATES.filter((t) => t.category.startsWith('C')).length}** (minimum required 126).`, '');
   L.push('## Subskills', '', '| Subskill | Category | Stage | Source | Prerequisites | Gated |', '|---|---|---|---|---|---|');
   for (const s of SUBSKILLS) L.push(`| ${s.id} | ${s.category} | ${s.stage} | ${s.source} | ${(s.prereq ?? []).join(', ')} | ${s.gated ? 'yes (regrouping: unlocked by secure prerequisites or parent setting)' : ''} |`);
   L.push('', '"Verified by" means: every template generated 60 deterministic seeds that passed validation and the pure answer check (tests/unit/generators.test.ts), and every category-stage combination was opened and answered in a real browser (tests/e2e/flows.spec.ts). It does not mean the pedagogy has been evaluated with children.');

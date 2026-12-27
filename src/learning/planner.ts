@@ -1,7 +1,8 @@
 import type { CategoryId, Format, Stage } from '../engine/types';
 import type { Rng } from '../engine/rng';
 import { templatesForSubskill } from '../engine/registry';
-import { ASSESSMENT_ORDER, SUBSKILLS, SUBSKILL_BY_ID, type Subskill } from '../curriculum/curriculum';
+import { ALL_SUBSKILLS, SUBSKILL_BY_ID, type Subskill } from '../curriculum/curriculum';
+import { tierOf } from '../curriculum/tiers';
 import type { ActiveSession, DateStr, Profile, Slot } from './types';
 import { evaluateAll, isSecure, STATE_RANK, type SkillEvidence } from './mastery';
 import { dueReviews } from './review';
@@ -28,7 +29,7 @@ function slot(rng: Rng, subskill: string, purpose: Slot['purpose'], format: Form
 }
 
 function firstSubskill(cat: CategoryId, stage: Stage): Subskill {
-  const list = SUBSKILLS.filter((s) => s.category === cat && s.stage === stage && !s.gated);
+  const list = ALL_SUBSKILLS.filter((s) => s.category === cat && s.stage === stage && !s.gated);
   return list.find((s) => s.source === 'observed') ?? list[0];
 }
 
@@ -36,8 +37,9 @@ function firstSubskill(cat: CategoryId, stage: Stage): Subskill {
 export const ASSESS_CATEGORIES_PER_SESSION = 4;
 
 export function planAssessment(rng: Rng, profile: Profile): Slot[] {
-  const todo = ASSESSMENT_ORDER.filter((c) => !profile.screened.includes(c)).slice(0, ASSESS_CATEGORIES_PER_SESSION);
-  const cats = todo.length ? todo : rng.shuffle(ASSESSMENT_ORDER).slice(0, ASSESS_CATEGORIES_PER_SESSION);
+  const { assessmentOrder } = tierOf(profile);
+  const todo = assessmentOrder.filter((c) => !profile.screened.includes(c)).slice(0, ASSESS_CATEGORIES_PER_SESSION);
+  const cats = todo.length ? todo : rng.shuffle(assessmentOrder).slice(0, ASSESS_CATEGORIES_PER_SESSION);
   return cats.map((c) => slot(rng, firstSubskill(c, 'explore').id, 'assess'));
 }
 
@@ -85,7 +87,7 @@ export function planPractice(rng: Rng, subskill: string, n: number): Slot[] {
 
 export function planCategoryPractice(rng: Rng, profile: Profile, cat: CategoryId, stage: Stage, n: number): Slot[] {
   const ev = evaluateAll(profile.attempts, profile.settings.mastery);
-  const subs = SUBSKILLS.filter((s) => s.category === cat && s.stage === stage && isUnlocked(s, ev, profile));
+  const subs = ALL_SUBSKILLS.filter((s) => s.category === cat && s.stage === stage && isUnlocked(s, ev, profile));
   const out: Slot[] = [];
   for (let i = 0; i < n; i++) {
     const sub = subs[i % subs.length];
@@ -104,7 +106,8 @@ export interface DailyMix { needs: string[]; reviews: string[]; mixed: string[];
  */
 export function chooseDailyMix(profile: Profile, today: DateStr, n: number): DailyMix {
   const ev = evaluateAll(profile.attempts, profile.settings.mastery);
-  const unlocked = SUBSKILLS.filter((s) => isUnlocked(s, ev, profile));
+  const tier = tierOf(profile);
+  const unlocked = tier.subskills.filter((s) => isUnlocked(s, ev, profile));
   const needs = unlocked
     .filter((s) => ['learning-supported', 'more-evidence', 'practising-independently'].includes(ev[s.id].state))
     .sort((a, b) => STATE_RANK[ev[a.id].state] - STATE_RANK[ev[b.id].state] || ev[b.id].attempts - ev[a.id].attempts)
@@ -116,7 +119,7 @@ export function chooseDailyMix(profile: Profile, today: DateStr, n: number): Dai
     .filter((s) => ev[s.id].attempts === 0 && (s.prereq ?? []).length > 0 && (s.prereq ?? []).every((p) => isSecure(ev[p])))
     .map((s) => s.id);
   const secure = unlocked.filter((s) => isSecure(ev[s.id])).map((s) => s.id);
-  const unscreened = ASSESSMENT_ORDER.filter((c) => !profile.screened.includes(c));
+  const unscreened = tier.assessmentOrder.filter((c) => !profile.screened.includes(c));
 
   let nNeeds = Math.round(n * 0.5);
   let nReview = Math.round(n * 0.3);
@@ -154,7 +157,8 @@ export function planDaily(rng: Rng, profile: Profile, today: DateStr): Slot[] {
   // brand-new learner: fill with first explore skills
   let k = 0;
   while (slots.length < n) {
-    const c = ASSESSMENT_ORDER[k++ % ASSESSMENT_ORDER.length];
+    const order = tierOf(profile).assessmentOrder;
+    const c = order[k++ % order.length];
     slots.push(slot(rng, firstSubskill(c, 'explore').id, 'new'));
   }
   const trimmed = slots.slice(0, n);
@@ -178,7 +182,7 @@ export function planFluency(rng: Rng, subskill: string): Slot[] {
 
 export function planWorksheet(rng: Rng, profile: Profile, cats: CategoryId[], n: number): Slot[] {
   const ev = evaluateAll(profile.attempts, profile.settings.mastery);
-  const subs = SUBSKILLS.filter((s) => cats.includes(s.category) && isUnlocked(s, ev, profile) && s.stage !== 'apply');
+  const subs = ALL_SUBSKILLS.filter((s) => cats.includes(s.category) && isUnlocked(s, ev, profile) && s.stage !== 'apply');
   return Array.from({ length: n }, (_, i) => slot(rng, subs[i % subs.length].id, 'worksheet', 'plain'));
 }
 

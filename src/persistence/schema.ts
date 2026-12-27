@@ -1,4 +1,4 @@
-import type { AdventureLevelProgress, AdventureProgress, AppState, Profile, Settings, WorldId } from '../learning/types';
+import type { AdventureLevelProgress, AdventureProgress, AppState, Profile, Settings, TierId, WorldId } from '../learning/types';
 import { DEFAULT_COMPETITION, DEFAULT_SETTINGS } from '../learning/types';
 import { LEVEL_BY_ID, WORLD_BY_ID } from '../adventure/levels';
 import { emptyAdventure } from '../adventure/progress';
@@ -6,6 +6,7 @@ import { isValidDateStr } from '../learning/dates';
 import { getTemplate } from '../engine/registry';
 import { cleanFlightStats } from '../flight/rewards';
 import { SUBSKILL_BY_ID } from '../curriculum/curriculum';
+import { TIERS } from '../curriculum/tiers';
 
 export const SCHEMA_VERSION = 1;
 export const EXPORT_KIND = 'mathbee-coach-export';
@@ -14,12 +15,13 @@ export function emptyState(): AppState {
   return { schemaVersion: SCHEMA_VERSION, profiles: [], activeProfileId: null, music: true };
 }
 
-export function newProfile(id: string, avatar: string, nickname: string, language: 'en' | 'ta', today: string): Profile {
+export function newProfile(id: string, avatar: string, nickname: string, language: 'en' | 'ta', today: string, tier: TierId = 'class1'): Profile {
   return {
     id,
     avatar,
     nickname: nickname.slice(0, 20),
     grade: 1,
+    tier,
     language,
     createdAt: today,
     familiarised: false,
@@ -62,6 +64,8 @@ function fillDefaults(p: Profile): Profile {
     ...p,
     settings: cleanSettings({ ...DEFAULT_SETTINGS, ...(p.settings ?? {}), mastery: { ...DEFAULT_SETTINGS.mastery, ...(p.settings?.mastery ?? {}) } }),
     competition: { ...DEFAULT_COMPETITION, ...(p.competition ?? {}) },
+    // saves from before the Advance tier have none; a tier this build does not offer is kept (tierOf falls back)
+    tier: p.tier && p.tier in TIERS ? p.tier : 'class1',
     // fun extras: keep only well-formed entries (imports are untrusted)
     treasures: Array.isArray(p.treasures)
       ? p.treasures.filter((t) => t && isValidDateStr(t.date) && typeof t.id === 'string' && t.id.length <= 8).slice(0, 5000)

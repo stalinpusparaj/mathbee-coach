@@ -18,6 +18,18 @@ Version 1.0 turns the practice app into a calm, story-led adventure and wraps it
 - **Parent area**: Tests and printing, "At home" ideas from the report, daily limit, "open all levels", haptics, back up or share progress to a file, install a Tamil voice (Android), and the bundled privacy policy.
 - **Bundled fonts** (Nunito, Baloo 2, Noto Sans Tamil) so the app looks the same offline on every device.
 
+## Honey Academy (Advance tier, in progress)
+
+A second garden for ages 7–9: numbers to 999 and beyond, carrying, borrowing and multiplication, taught with one honey kit (drops, strips, frames, boxes). The plan is in [docs/ADVANCE_PLAN.md](docs/ADVANCE_PLAN.md). The dev server offers both gardens; production builds offer Class 1 only.
+
+```bash
+npm run build:advance          # production build with both gardens
+```
+
+```bash
+npm run test:e2e:advance       # browser flows of the Advance tier
+```
+
 ## Android app
 
 The Android app is a small Kotlin shell (`android/`) around the same web game, served offline from inside the APK. It has no permissions at all (no internet, no advertising id) and collects no data. Speech uses the phone's own offline voices. Back, pause and resume, saving and sharing files, printing, haptics and keep-awake during a level go through a small message bridge. See [docs/ANDROID.md](docs/ANDROID.md) for the full protocol, signing and the release checklist.

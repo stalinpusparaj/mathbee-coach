@@ -2,7 +2,8 @@ import type { CategoryId } from '../engine/types';
 import type { Profile } from './types';
 import { GARDEN_ITEMS } from '../curriculum/curriculum';
 import { isIndependentEvidence } from './mastery';
-import { STORY_WORLDS, friendLevelOf } from '../adventure/levels';
+import { ADVANCE_WORLDS, STORY_WORLDS, friendLevelOf } from '../adventure/levels';
+import { tierOf } from '../curriculum/tiers';
 
 /**
  * Gamification that only ever goes up: garden levels from lifetime nectar and a sticker
@@ -52,7 +53,9 @@ const inCat = (p: Profile, c: CategoryId) => solvedOwn(p).filter((a) => a.catego
 const days = (p: Profile) => new Set(p.attempts.map((a) => a.date)).size;
 /** An adventure level is finished (≥ 1 star = bloomed). Stars beyond the first never earn stickers. */
 const bloomed = (p: Profile, levelId: string | undefined) => !!levelId && (p.adventure?.levels[levelId]?.stars ?? 0) >= 1;
-const ICON_FRIEND: Record<string, string> = { w1: '🐰', w2: '🐸', w3: '🐿️', w4: '🐧', w5: '🦔', w6: '🦉', w7: '🐝' };
+const ICON_FRIEND: Record<string, string> = { w1: '🐰', w2: '🐸', w3: '🐿️', w4: '🐧', w5: '🦔', w6: '🦉', w7: '🐝', a1: '🏺', a2: '🧺', a3: '🛶', a4: '⬡' };
+/** Class 1 places a child has visited: topics of other tiers never fill these counts. */
+const class1 = (cats: CategoryId[]) => new Set(cats.filter((c) => c.startsWith('C'))).size;
 
 export const STICKERS: Sticker[] = [
   { id: 'first-correct', icon: '🌟', earned: (p) => solvedOwn(p).length >= 1 },
@@ -64,8 +67,8 @@ export const STICKERS: Sticker[] = [
   { id: 'first-lesson', icon: '📖', earned: (p) => p.sessions.some((s) => s.mode === 'lesson' && s.completed) },
   { id: 'first-session', icon: '🎒', earned: (p) => p.sessions.some((s) => s.completed) },
   { id: 'explorer', icon: '🧭', earned: (p) => new Set(p.attempts.map((a) => a.category)).size >= 7 },
-  { id: 'all-places', icon: '🗺️', earned: (p) => new Set(p.attempts.map((a) => a.category)).size >= 14 },
-  { id: 'checkup', icon: '🩺', earned: (p) => p.screened.length >= 14 },
+  { id: 'all-places', icon: '🗺️', earned: (p) => class1(p.attempts.map((a) => a.category)) >= 14 },
+  { id: 'checkup', icon: '🩺', earned: (p) => class1(p.screened) >= 14 },
   { id: 'counter', icon: '🌼', earned: (p) => inCat(p, 'C01') >= 5 },
   { id: 'pair-maker', icon: '💐', earned: (p) => inCat(p, 'C07') >= 3 },
   { id: 'clock-reader', icon: '🕰️', earned: (p) => inCat(p, 'C12') >= 3 },
@@ -82,8 +85,23 @@ export const STICKERS: Sticker[] = [
   { id: 'adventurer', icon: '🎆', earned: (p) => STORY_WORLDS.every((w) => bloomed(p, friendLevelOf(w)?.id)) },
 ];
 
+/** Stickers of the Advance tier: each world's friend, and all of them. */
+export const ADVANCE_STICKERS: Sticker[] = [
+  ...ADVANCE_WORLDS.map(({ id }) => ({ id: `world-friend-${id}`, icon: ICON_FRIEND[id], earned: (p: Profile) => bloomed(p, friendLevelOf(id)?.id) })),
+  { id: 'academy-bee', icon: '🎓', earned: (p) => ADVANCE_WORLDS.every((w) => bloomed(p, friendLevelOf(w.id)?.id)) },
+];
+const ALL_STICKERS = [...STICKERS, ...ADVANCE_STICKERS];
+/** needs Class 1 topics or worlds */
+const CLASS1_STICKERS = new Set(['explorer', 'all-places', 'checkup', 'counter', 'pair-maker', 'clock-reader', 'calendar-keeper', 'story-helper', 'adventurer', ...STORY_WORLDS.map((w) => `world-friend-${w}`)]);
+
+/** The sticker book of a profile: its tier's stickers, plus any earned in the other tier. */
+export function stickersFor(p: Profile): Sticker[] {
+  const other = tierOf(p).id === 'advance' ? (id: string) => CLASS1_STICKERS.has(id) : (id: string) => ADVANCE_STICKERS.some((s) => s.id === id);
+  return ALL_STICKERS.filter((s) => !other(s.id) || s.earned(p));
+}
+
 export function earnedStickers(p: Profile): string[] {
-  return STICKERS.filter((s) => s.earned(p)).map((s) => s.id);
+  return ALL_STICKERS.filter((s) => s.earned(p)).map((s) => s.id);
 }
 
 /** Stickers earned but not yet shown to the child (announced once on the results screen). */

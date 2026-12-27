@@ -3,6 +3,7 @@ import { EN_CONTENT } from './en-content';
 import { EN_UI } from './en-ui';
 import { TA_CONTENT } from './ta-content';
 import { TA_UI } from './ta-ui';
+import { numberName } from './numberNames';
 
 export type Lang = 'en' | 'ta';
 
@@ -49,6 +50,7 @@ export function t(m: Msg | string, lang: Lang, params?: Msg['p']): string {
     const j = JOIN[lang];
     return parts.slice(0, -1).join(j.sep) + j.last + parts[parts.length - 1];
   }
+  if (msg.k === 'numberName') return numberName(Number(msg.p?.n), lang);
   const template = TABLES[lang][msg.k] ?? TABLES.en[msg.k];
   if (template === undefined) {
     if (import.meta.env?.DEV) console.warn('missing i18n key', msg.k);
@@ -71,7 +73,7 @@ function resolveParam(v: string | number | Msg, lang: Lang): string {
 
 /** Collect every key a message uses (for tests). */
 export function keysOf(m: Msg, out: string[] = []): string[] {
-  if (m.k !== 'join') out.push(m.k);
+  if (m.k !== 'join' && m.k !== 'numberName') out.push(m.k);
   for (const v of Object.values(m.p ?? {})) if (typeof v === 'object') keysOf(v, out);
   return out;
 }

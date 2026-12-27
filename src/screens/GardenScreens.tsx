@@ -3,7 +3,9 @@ import { store, useProfile } from '../app/store';
 import { launch, launchLevel, restoreItem } from '../app/actions';
 import { useLang, useT } from '../i18n/useT';
 import { narrationAvailable, speak } from '../audio/speech';
-import { CATEGORIES, CATEGORY_BY_ID, GARDEN_ITEMS, SUBSKILLS, ASSESSMENT_ORDER } from '../curriculum/curriculum';
+import { ALL_SUBSKILLS, CATEGORIES, CATEGORY_BY_ID, GARDEN_ITEMS } from '../curriculum/curriculum';
+import { tierOf } from '../curriculum/tiers';
+import { chapterRank } from '../learning/academy';
 import { evaluateAll, categoryBloom, isSecure, STATE_RANK } from '../learning/mastery';
 import { dueReviews } from '../learning/review';
 import { isUnlocked } from '../learning/planner';
@@ -162,7 +164,10 @@ export function GardenMapScreen() {
   const ev = useMemo(() => (profile ? evaluateAll(profile.attempts, profile.settings.mastery) : {}), [profile?.attempts, profile?.settings.mastery]);
   if (!profile) return null;
   const due = dueReviews(profile.reviews, todayStr()).length;
-  const unscreened = ASSESSMENT_ORDER.filter((c) => !profile.screened.includes(c));
+  const tier = tierOf(profile);
+  // the painted map and the 3D garden are laid out for the Class 1 places; Advance shows its chapters
+  const chapters = tier.id === 'advance';
+  const unscreened = tier.assessmentOrder.filter((c) => !profile.screened.includes(c));
   const mission = !profile.familiarised
     ? { label: t('ui.missionControls'), go: () => store.setRoute({ name: 'controls' }), id: 'controls' }
     : unscreened.length > 0
@@ -214,9 +219,9 @@ export function GardenMapScreen() {
           <div className="nectar" aria-label={t('ui.nectarCount', { n: profile.nectar })}>🍯 {profile.nectar}</div>
           <MusicToggle compact />
         </div>
-        <button type="button" className="btn small secondary" onClick={() => setListView((v) => !v)} aria-pressed={listView} data-testid="list-toggle">
+        {chapters ? <span /> : <button type="button" className="btn small secondary" onClick={() => setListView((v) => !v)} aria-pressed={listView} data-testid="list-toggle">
           {listView ? t('ui.mapView') : t('ui.listView')}
-        </button>
+        </button>}
       </header>
 
       <div className="progress-row">
@@ -246,7 +251,8 @@ export function GardenMapScreen() {
         </div>
       </section>
 
-      <FlightCard profile={profile} fallback={flightWorld} />
+      {/* Bee Flight's question bank is Class 1 only for now */}
+      {!chapters && <FlightCard profile={profile} fallback={flightWorld} />}
 
       <QuestCard profile={profile} />
       <GiftBox profile={profile} />
@@ -256,18 +262,20 @@ export function GardenMapScreen() {
         <button type="button" className="btn secondary" onClick={() => store.setRoute({ name: 'review-due' })} data-testid="review">{t('ui.review')} {due > 0 && <span className="count">{due}</span>}</button>
       </nav>
 
-      {listView ? (
+      {listView || chapters ? (
         <ul className="cat-list" data-testid="category-list">
-          {CATEGORIES.map((c) => {
+          {tier.categories.map((c) => {
             const bloom = categoryBloom(c.id, ev);
-            const tried = SUBSKILLS.some((s) => s.category === c.id && ev[s.id]?.attempts > 0);
+            const rank = chapters ? chapterRank(profile, ev, c.id) : null;
+            const tried = tier.subskills.some((s) => s.category === c.id && ev[s.id]?.attempts > 0);
             return (
               <li key={c.id}>
                 <button type="button" className="cat-row" onClick={() => store.setRoute({ name: 'category', category: c.id })} data-testid={`cat-${c.id}`}>
                   <Sprite id={c.icon.startsWith('bird:') ? c.icon : c.icon} size={48} decorative />
                   <span className="cat-name">{t(`cat.${c.id}`)}<small>{t(c.topicKey)}</small></span>
                   <Flowers n={bloom} label={t('ui.bloomLevel', { n: bloom })} />
-                  <span className="small muted">{tried ? '' : t('ui.notTriedYet')}</span>
+                  {rank?.earned ? <span className="chip rank" data-testid={`rank-${c.id}`}>🎓 {t(`rank.${c.id}`)}</span>
+                    : <span className="small muted">{!tried ? t('ui.notTriedYet') : rank ? t('rank.progress', { n: rank.secure, total: rank.total }) : ''}</span>}
                 </button>
               </li>
             );
@@ -315,7 +323,7 @@ export function CategoryScreen({ category }: { category: CategoryId }) {
       <p className="lead">{t(`catGoal.${category}`)}</p>
       <div className="stage-cards">
         {STAGES.map((stage) => {
-          const subs = SUBSKILLS.filter((s) => s.category === category && s.stage === stage);
+          const subs = ALL_SUBSKILLS.filter((s) => s.category === category && s.stage === stage);
           const open = subs.filter((s) => isUnlocked(s, ev, profile));
           const secure = subs.filter((s) => isSecure(ev[s.id])).length;
           const lessonTarget = open.find((s) => !isSecure(ev[s.id])) ?? open[0];

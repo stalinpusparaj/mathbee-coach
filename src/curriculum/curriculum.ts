@@ -1,5 +1,6 @@
 import type { CategoryId, Stage } from '../engine/types';
 import type { Source } from '../engine/template';
+import { ADVANCE_CATEGORIES, ADVANCE_SUBSKILLS } from './advance';
 
 export interface Category {
   id: CategoryId;
@@ -12,6 +13,7 @@ export interface Category {
   observed: boolean;
 }
 
+/** The Class 1 topics. Screens list a profile's topics through `tiers.ts`, never this list directly. */
 export const CATEGORIES: Category[] = [
   { id: 'C01', icon: 'flower_potted', map: { x: 14, y: 22 }, topicKey: 'topic.counting', observed: true },
   { id: 'C02', icon: 'boat', map: { x: 38, y: 16 }, topicKey: 'topic.mixed', observed: true },
@@ -28,7 +30,9 @@ export const CATEGORIES: Category[] = [
   { id: 'C13', icon: 'calendar_easel', map: { x: 30, y: 90 }, topicKey: 'topic.calendar', observed: true },
   { id: 'C14', icon: 'help_desk_stall', map: { x: 62, y: 90 }, topicKey: 'topic.word', observed: true },
 ];
-export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>;
+/** Every topic of every tier. */
+export const ALL_CATEGORIES: Category[] = [...CATEGORIES, ...ADVANCE_CATEGORIES];
+export const CATEGORY_BY_ID = Object.fromEntries(ALL_CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>;
 
 /** Order used by the starting assessment: worksheet topics most central to Grade 1 first. */
 export const ASSESSMENT_ORDER: CategoryId[] = ['C01', 'C08', 'C09', 'C10', 'C07', 'C02', 'C14', 'C06', 'C04', 'C05', 'C11', 'C03', 'C12', 'C13'];
@@ -100,7 +104,9 @@ export const SUBSKILLS: Subskill[] = [
   { id: 'C14.twoStep', category: 'C14', stage: 'apply', source: 'extension', prereq: ['C14.to20'] },
   { id: 'C14.missing', category: 'C14', stage: 'apply', source: 'extension', prereq: ['C14.to20'] },
 ];
-export const SUBSKILL_BY_ID = Object.fromEntries(SUBSKILLS.map((s) => [s.id, s])) as Record<string, Subskill>;
+/** Every subskill of every tier (evidence, reviews, imports). */
+export const ALL_SUBSKILLS: Subskill[] = [...SUBSKILLS, ...ADVANCE_SUBSKILLS];
+export const SUBSKILL_BY_ID = Object.fromEntries(ALL_SUBSKILLS.map((s) => [s.id, s])) as Record<string, Subskill>;
 
 /**
  * Worksheet coverage: what the six supplied photographs (pages 10–14) show.

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { store, useProfile } from '../app/store';
 import { useT } from '../i18n/useT';
 import { BackButton } from '../components/ui';
-import { STICKERS, LEVELS, earnedStickers, levelFor, lifetimeNectar, gardenVisits } from '../learning/gamification';
+import { stickersFor, LEVELS, earnedStickers, levelFor, lifetimeNectar, gardenVisits } from '../learning/gamification';
 import type { Profile } from '../learning/types';
 import { Collections } from '../components/Fun';
 import { HATS } from '../learning/fun';
@@ -29,7 +29,7 @@ export function LevelBadge({ profile, compact }: { profile: Profile; compact?: b
 
 /** Stickers earned on the adventure path (first bloom, each world's friend, all friends met). */
 export function isAdventureSticker(id: string): boolean {
-  return id === 'first-star' || id === 'adventurer' || id.startsWith('world-friend-');
+  return id === 'first-star' || id === 'adventurer' || id === 'academy-bee' || id.startsWith('world-friend-');
 }
 
 export function StickerBookScreen() {
@@ -37,6 +37,7 @@ export function StickerBookScreen() {
   const profile = useProfile();
   if (!profile) return null;
   const earned = new Set(earnedStickers(profile));
+  const book = stickersFor(profile);
   return (
     <div className="screen stickers" data-testid="sticker-book">
       <header className="topbar">
@@ -45,11 +46,11 @@ export function StickerBookScreen() {
         <span />
       </header>
       <LevelBadge profile={profile} />
-      <p className="lead center">{t('ui.stickerCount', { n: earned.size, total: STICKERS.length })} · {t('ui.gardenVisits', { n: gardenVisits(profile) })}</p>
+      <p className="lead center">{t('ui.stickerCount', { n: earned.size, total: book.length })} · {t('ui.gardenVisits', { n: gardenVisits(profile) })}</p>
       <Collections profile={profile} />
       {[
-        { id: 'garden', title: t('ui.stickers'), list: STICKERS.filter((s) => !isAdventureSticker(s.id)) },
-        { id: 'adventure', title: t('ui.adventure'), list: STICKERS.filter((s) => isAdventureSticker(s.id)) },
+        { id: 'garden', title: t('ui.stickers'), list: book.filter((s) => !isAdventureSticker(s.id)) },
+        { id: 'adventure', title: t('ui.adventure'), list: book.filter((s) => isAdventureSticker(s.id)) },
       ].map((group) => (
         <section key={group.id} className="sticker-group" data-testid={`stickers-${group.id}`}>
           <h2 className="center">{group.title}</h2>
@@ -130,7 +131,7 @@ export function RewardReveal() {
           <h2>{t('ui.newStickers', { n: snapshot.fresh.length })}</h2>
           <div className="sticker-row">
             {snapshot.fresh.map((id, i) => {
-              const s = STICKERS.find((x) => x.id === id)!;
+              const s = stickersFor(profile!).find((x) => x.id === id)!;
               return (
                 <div key={id} className="sticker on reveal" style={{ animationDelay: `${300 + i * 250}ms` }}>
                   <span className="sticker-face" aria-hidden>{s.icon}</span>

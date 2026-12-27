@@ -125,7 +125,10 @@ export interface SessionRecord {
 }
 
 // ---------- adventure ----------
-export type WorldId = 'w1' | 'w2' | 'w3' | 'w4' | 'w5' | 'w6' | 'w7' | 'bonus';
+export type WorldId = 'w1' | 'w2' | 'w3' | 'w4' | 'w5' | 'w6' | 'w7' | 'bonus' | 'a1' | 'a2' | 'a3' | 'a4';
+
+/** Which set of topics a profile plays (src/curriculum/tiers.ts). */
+export type TierId = 'class1' | 'advance';
 
 /** Best result for one adventure level. Stars never decrease. */
 export interface AdventureLevelProgress {
@@ -234,6 +237,8 @@ export interface Profile {
   avatar: string;
   nickname: string;
   grade: number;
+  /** optional: older saves have none and play Class 1 */
+  tier?: TierId;
   language: 'en' | 'ta';
   createdAt: DateStr;
   familiarised: boolean;

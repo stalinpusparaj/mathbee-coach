@@ -35,6 +35,8 @@ export interface TemplateDef {
 }
 
 export const num = (n: number): Msg => msg('num', { n });
+/** The number written in words, in the child's language. */
+export const numName = (n: number): Msg => msg('numberName', { n });
 export const items = (n: number, item: string): Msg => msg('nItems', { n, item: msg(n === 1 ? `item1.${item}` : `items.${item}`) });
 
 export function uniqueNumbers(values: number[]): number[] {

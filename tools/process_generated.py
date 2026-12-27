@@ -6,12 +6,14 @@
   remove magenta fringing, trim, resize to <=360 px, save transparent WebP.
 - backgrounds / banners: resize (<=1600 px wide) and save WebP.
 - writes src/assets/generated.json (id, file, size, kind, alt, provenance).
+- `--only id1,id2`: process just these and merge them into the manifest; other files stay byte for byte.
 
 Requires Python 3 with pillow, numpy, scipy (same as tools/extract_assets.py).
 """
 import glob
 import json
 import os
+import sys
 
 import numpy as np
 from PIL import Image
@@ -66,10 +68,13 @@ def key_sprite(img: Image.Image) -> Image.Image:
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    records = []
+    only = set(sys.argv[sys.argv.index("--only") + 1].split(",")) if "--only" in sys.argv else None
+    records = [r for r in json.load(open(MANIFEST)) if r["id"] not in only] if only else []
     for path in sorted(glob.glob(os.path.join(RAW, "*"))):
         stem, ext = os.path.splitext(os.path.basename(path))
         if ext.lower() not in (".png", ".jpg", ".jpeg", ".webp") or stem not in BY_ID:
+            continue
+        if only and stem not in only:
             continue
         a = BY_ID[stem]
         meta_path = os.path.join(RAW, stem + ".json")
@@ -96,6 +101,7 @@ def main():
             "sourceRect": [],
         })
         print(f"ok   {stem} ({a['kind']}, {img.width}x{img.height})")
+    records.sort(key=lambda r: r["id"])
     with open(MANIFEST, "w") as fh:
         json.dump(records, fh, indent=1)
     print(f"wrote {len(records)} assets to src/assets/generated.json")

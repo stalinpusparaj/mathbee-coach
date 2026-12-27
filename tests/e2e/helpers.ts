@@ -4,7 +4,7 @@ type Answer =
   | { kind: 'number'; value: number }
   | { kind: 'choice'; value: string; options: { id: string }[] }
   | { kind: 'order'; value: string[] }
-  | { kind: 'fields'; fields: { id: string; value: number }[] }
+  | { kind: 'fields'; fields: { id: string; value: number }[]; byScene?: boolean }
   | { kind: 'time'; h: number; m: number };
 
 export async function current(page: Page): Promise<{ answer: Answer; scene: { type: string; startH?: number; startM?: number; mode?: string }; templateId: string }> {
@@ -21,6 +21,8 @@ export async function answerCurrent(page: Page, correct = true) {
   const { answer: a, scene } = await current(page);
   switch (a.kind) {
     case 'number':
+      // hands-on scenes keep the keypad folded until it is asked for
+      if (await page.getByTestId('open-keypad').count()) await page.getByTestId('open-keypad').click();
       await page.getByRole('button', { name: /clear|அழி/i }).first().click().catch(() => undefined);
       await typeNumber(page, correct ? a.value : a.value + 1);
       break;
@@ -36,6 +38,11 @@ export async function answerCurrent(page: Page, correct = true) {
     }
     case 'fields':
       for (const f of a.fields) {
+        // the honey store is itself the input: tap its shelves
+        if (a.byScene && await page.getByTestId(`more-${f.id}`).count()) {
+          for (let i = 0; i < (correct ? f.value : f.value === 9 ? 8 : f.value + 1); i++) await page.getByTestId(`more-${f.id}`).click();
+          continue;
+        }
         await page.getByTestId(`field-${f.id}`).click();
         await typeNumber(page, correct ? f.value : f.value + 1);
       }

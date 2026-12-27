@@ -1,6 +1,6 @@
 import type { QuestionInstance } from './types';
 import { minSeparation } from './layout';
-import { monthGrid, daysInMonth, pairsOf, sequence } from './math';
+import { digitsOf, monthGrid, daysInMonth, pairsOf, sequence } from './math';
 
 /**
  * Constraint checks applied to every generated question before it is shown.
@@ -105,7 +105,9 @@ export function validateQuestion(q: QuestionInstance): string[] {
         const start = v0 - (s.rule.dir === 'forward' ? 1 : -1) * s.rule.step * i0;
         const full = sequence(start, s.rule.step, s.rule.dir, s.stones.length);
         known.forEach(([v, i]) => { if (full[i] !== v) errs.push('trail inconsistent with stated rule'); });
-        if (full.some((v) => v < 0 || v > 100)) errs.push('trail out of 0–100');
+        // Class 1 trails stay within 100; the Advance tier goes to 10,000
+        const top = q.category.startsWith('A') ? 10_000 : 100;
+        if (full.some((v) => v < 0 || v > top)) errs.push(`trail out of 0–${top}`);
         const gapsValues = s.stones.map((v, i) => (v === null ? full[i] : null)).filter((v) => v !== null);
         const expected = a.kind === 'number' ? [a.value] : a.kind === 'fields' ? a.fields.map((f) => f.value) : [];
         if (expected.join() !== gapsValues.join()) errs.push('trail answer does not match rule');
@@ -125,6 +127,33 @@ export function validateQuestion(q: QuestionInstance): string[] {
     }
     case 'story':
       if (s.op === '-' && s.change > s.start) errs.push('story would be negative');
+      break;
+    case 'honey': {
+      if (!isInt(s.n) || s.n >= 10 ** s.digits || s.n < 1) { errs.push('honey store out of range'); break; }
+      const d = digitsOf(s.n);
+      if (s.mode === 'build' && a.kind === 'fields' && a.fields.some((f) => f.value !== d[f.id as keyof typeof d])) errs.push('honey digits disagree');
+      break;
+    }
+    case 'columns': {
+      const total = s.op === '+' ? s.a + s.b : s.a - s.b;
+      if (!isInt(s.a) || !isInt(s.b) || total < 0) errs.push('columns out of range');
+      if (Math.max(s.a, s.b, total) >= 10 ** s.digits) errs.push('columns need more places');
+      if (!s.smudge && a.kind === 'number' && a.value !== total) errs.push('columns answer mismatch');
+      break;
+    }
+    case 'comb': {
+      if (!isInt(s.rows) || !isInt(s.cells) || s.rows < 1 || s.cells < 1) errs.push('empty comb');
+      if (s.grid !== 'area' && (s.rows > 10 || s.cells > 10)) errs.push('comb too big to draw');
+      if (s.split !== undefined && (s.split < 1 || s.split >= s.cells)) errs.push('bad split');
+      break;
+    }
+    case 'line':
+      if (new Set(s.values).size !== s.values.length) errs.push('two cards show the same number');
+      if (s.values.some((v) => v < s.min || v > s.max)) errs.push('card off the line');
+      break;
+    case 'strips':
+      if (!s.options.includes(s.fit) || new Set(s.options).size !== s.options.length) errs.push('strip pictures wrong');
+      if (s.unknown !== 'whole' && s.b > s.a) errs.push('strip part longer than the whole');
       break;
     default:
       break;

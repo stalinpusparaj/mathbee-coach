@@ -1,7 +1,8 @@
 import type { CategoryId, Msg } from '../engine/types';
 import { msg } from '../engine/types';
-import { CATEGORIES, SUBSKILLS, WORKSHEET_ITEMS } from '../curriculum/curriculum';
-import type { Attempt, DateStr, Profile, SkillState } from '../learning/types';
+import { WORKSHEET_ITEMS } from '../curriculum/curriculum';
+import { TIERS, tierOf } from '../curriculum/tiers';
+import type { Attempt, DateStr, Profile, SkillState, TierId } from '../learning/types';
 import { evaluateAll, isIndependentEvidence, isSecure, STATE_RANK, type SkillEvidence } from '../learning/mastery';
 import { observe, type Observation } from '../learning/diagnosis';
 import { dueReviews } from '../learning/review';
@@ -59,6 +60,7 @@ function median(xs: number[]): number {
 export function buildReport(profile: Profile, today: DateStr): Report {
   const atts = profile.attempts;
   const evidence = evaluateAll(atts, profile.settings.mastery);
+  const { categories: CATEGORIES, subskills: SUBSKILLS } = tierOf(profile);
   const totals = emptyStates();
   SUBSKILLS.forEach((s) => totals[evidence[s.id].state]++);
 
@@ -135,27 +137,28 @@ export function buildReport(profile: Profile, today: DateStr): Report {
     totals,
     attemptsTotal: atts.length,
     dueReviews: due,
-    home: homeIdeas(statements, observations),
+    home: homeIdeas(statements, observations, tierOf(profile).id),
   };
 }
 
 /** Topics suggested when there is no evidence yet: counting, pairs and the days of the week. */
-const STARTER_TOPICS: CategoryId[] = ['C01', 'C07', 'C11'];
+const STARTER_TOPICS: Record<TierId, CategoryId[]> = { class1: ['C01', 'C07', 'C11'], advance: ['A01', 'A02', 'A04'] };
 
 /**
  * Everyday ideas for the grown-up. "Try at home" targets what needs support first (then
  * recurring mistakes, then new topics); "Play together" builds on what the child can already
  * do, so playing together feels like success. Never more than 3 + 2 items.
  */
-export function homeIdeas(statements: Report['statements'], observations: Observation[]): Report['home'] {
+export function homeIdeas(statements: Report['statements'], observations: Observation[], tier: TierId = 'class1'): Report['home'] {
+  const starters = STARTER_TOPICS[tier];
   const cat = (subskill: string) => subskill.slice(0, 3) as CategoryId;
-  const uniq = (xs: CategoryId[]) => xs.filter((c, i) => xs.indexOf(c) === i && CATEGORIES.some((k) => k.id === c));
+  const uniq = (xs: CategoryId[]) => xs.filter((c, i) => xs.indexOf(c) === i && TIERS[tier].categories.some((k) => k.id === c));
   const support = statements.filter((s) => s.kind === 'support').map((s) => cat(s.subskill));
   const recurring = observations.filter((o) => o.confidence === 'recurring').map((o) => cat(o.subskill));
   const assess = statements.filter((s) => s.kind === 'assess').map((s) => cat(s.subskill));
   const can = statements.filter((s) => s.kind === 'can').map((s) => cat(s.subskill));
-  const tryCats = uniq([...support, ...recurring, ...assess, ...STARTER_TOPICS]).slice(0, 3);
-  const playCats = uniq([...can, ...support, ...STARTER_TOPICS]).slice(0, 2);
+  const tryCats = uniq([...support, ...recurring, ...assess, ...starters]).slice(0, 3);
+  const playCats = uniq([...can, ...support, ...starters]).slice(0, 2);
   return {
     tryAtHome: tryCats.map((c) => ({ key: `try:${c}`, category: c, msg: msg(`home.try.${c}`) })),
     playTogether: playCats.map((c) => ({ key: `play:${c}`, category: c, msg: msg(`home.play.${c}`) })),
@@ -163,6 +166,7 @@ export function homeIdeas(statements: Report['statements'], observations: Observ
 }
 
 function chooseNextActions(profile: Profile, ev: Record<string, SkillEvidence>, obs: Observation[], due: string[]): NextAction[] {
+  const { categories: CATEGORIES, subskills: SUBSKILLS } = tierOf(profile);
   const out: NextAction[] = [];
   const push = (a: NextAction) => { if (out.length < 3 && !out.some((o) => o.key === a.key)) out.push(a); };
   const gap = obs.find((o) => o.confidence === 'recurring');

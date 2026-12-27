@@ -3,8 +3,9 @@ import type { CategoryId } from '../engine/types';
 import { SUBSKILL_BY_ID } from '../curriculum/curriculum';
 import { isSecure, type SkillEvidence } from '../learning/mastery';
 import { isUnlocked } from '../learning/planner';
+import { chainOf, tierOf } from '../curriculum/tiers';
 import {
-  LEVEL_BY_ID, STORY_WORLDS, friendLevelOf, isSideBranch, levelsOf, mainPath, worldExploreSubskills, type LevelDef,
+  LEVEL_BY_ID, friendLevelOf, isSideBranch, levelsOf, mainPath, worldExploreSubskills, type LevelDef,
 } from './levels';
 
 /**
@@ -110,7 +111,7 @@ export function markFriendCelebrated(profile: Profile, world: WorldId): Profile 
 }
 
 // ---------- unlocking ----------
-type Ctx = Pick<Profile, 'adventure' | 'settings'>;
+type Ctx = Pick<Profile, 'adventure' | 'settings' | 'tier'>;
 
 export interface WorldStatus {
   open: boolean;
@@ -125,8 +126,9 @@ export interface WorldStatus {
  */
 export function worldStatus(world: WorldId, p: Ctx, ev: Record<string, SkillEvidence>): WorldStatus {
   if (world === 'bonus') return { open: p.settings.adventureOpenAll || levelsOf('bonus').some((l) => isLevelVisible(l, p, ev)), knowsPath: false };
-  const i = STORY_WORLDS.indexOf(world);
-  const prevFriend = i > 0 ? friendLevelOf(STORY_WORLDS[i - 1]) : undefined;
+  const chain = chainOf(world);
+  const i = chain.indexOf(world);
+  const prevFriend = i > 0 ? friendLevelOf(chain[i - 1]) : undefined;
   const byPath = i === 0 || (!!prevFriend && starsOf(p, prevFriend.id) >= 1) || levelsOf(world).some((l) => starsOf(p, l.id) >= 1);
   if (byPath || p.settings.adventureOpenAll) return { open: true, knowsPath: false };
   const explore = worldExploreSubskills(world, p.settings);
@@ -167,12 +169,13 @@ export function isLevelUnlocked(level: LevelDef, p: Ctx, ev: Record<string, Skil
  * main-path level not finished yet. Null when everything open is finished.
  */
 export function nextLevelId(p: Ctx, ev: Record<string, SkillEvidence>, afterId?: string): string | null {
-  const order = STORY_WORLDS.flatMap((w) => mainPath(w, p.settings));
+  const chain = tierOf(p).worlds;
+  const order = chain.flatMap((w) => mainPath(w, p.settings));
   const fresh = (l: LevelDef) => starsOf(p, l.id) === 0 && isLevelUnlocked(l, p, ev);
   const after = afterId ? LEVEL_BY_ID[afterId] : undefined;
-  if (after && after.world !== 'bonus') {
+  if (after && chain.includes(after.world)) {
     // path position (world, n): side-branch levels continue from the main-path level after them
-    const key = (l: LevelDef) => STORY_WORLDS.indexOf(l.world) * 100 + l.n;
+    const key = (l: LevelDef) => chain.indexOf(l.world) * 100 + l.n;
     const start = order.findIndex((l) => key(l) > key(after));
     const hit = start >= 0 ? order.slice(start).find(fresh) : undefined;
     if (hit) return hit.id;
@@ -199,7 +202,10 @@ export interface WorldSummary {
 export function worldSummaries(p: Ctx, ev: Record<string, SkillEvidence>): WorldSummary[] {
   const next = nextLevelId(p, ev);
   const currentWorld = next ? LEVEL_BY_ID[next].world : LEVEL_BY_ID[p.adventure?.lastLevelId ?? '']?.world ?? null;
-  return [...STORY_WORLDS, 'bonus' as const].map((w) => {
+  const tier = tierOf(p);
+  // the Secret Honeycomb belongs to Class 1
+  const worlds: WorldId[] = tier.id === 'class1' ? [...tier.worlds, 'bonus'] : tier.worlds;
+  return worlds.map((w) => {
     const st = worldStatus(w, p, ev);
     const shown = levelsOf(w).filter((l) => isLevelVisible(l, p, ev));
     const path = mainPath(w, p.settings).filter((l) => isLevelVisible(l, p, ev));

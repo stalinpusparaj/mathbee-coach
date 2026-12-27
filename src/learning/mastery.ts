@@ -1,5 +1,5 @@
 import type { Attempt, DateStr, Settings, SkillState } from './types';
-import { SUBSKILLS } from '../curriculum/curriculum';
+import { ALL_SUBSKILLS } from '../curriculum/curriculum';
 import type { CategoryId } from '../engine/types';
 
 /**
@@ -125,7 +125,7 @@ export function evaluateSkill(subskill: string, all: Attempt[], cfg: Settings['m
 }
 
 export function evaluateAll(attempts: Attempt[], cfg: Settings['mastery']): Record<string, SkillEvidence> {
-  return Object.fromEntries(SUBSKILLS.map((s) => [s.id, evaluateSkill(s.id, attempts, cfg)]));
+  return Object.fromEntries(ALL_SUBSKILLS.map((s) => [s.id, evaluateSkill(s.id, attempts, cfg)]));
 }
 
 export const STATE_RANK: Record<SkillState, number> = {
@@ -144,5 +144,5 @@ export function isSecure(e: SkillEvidence | undefined): boolean {
 /** A category's garden "bloom" level for the map: 0–3 (stages with secure evidence). */
 export function categoryBloom(cat: CategoryId, ev: Record<string, SkillEvidence>): number {
   const stages = ['explore', 'practise', 'apply'] as const;
-  return stages.filter((st) => SUBSKILLS.some((s) => s.category === cat && s.stage === st && isSecure(ev[s.id]))).length;
+  return stages.filter((st) => ALL_SUBSKILLS.some((s) => s.category === cat && s.stage === st && isSecure(ev[s.id]))).length;
 }

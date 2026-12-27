@@ -7,7 +7,7 @@ import type { ErrorTag, Response } from '../engine/types';
 import { checkCurrent, finishCurrent, setWork, showSolution, useHint as recordHint } from '../learning/session';
 import { ActiveTimer } from '../learning/activeTime';
 import { todayStr } from '../learning/dates';
-import { SceneView, needsPictureInPlain } from '../activities/SceneView';
+import { SceneView, handsBusy, needsPictureInPlain } from '../activities/SceneView';
 import { SOLUTION } from '../activities/sceneTypes';
 import { AnswerPanel } from '../components/AnswerPanel';
 import { useT, useLang } from '../i18n/useT';
@@ -345,7 +345,7 @@ export function SessionScreen() {
       ) : (
         <footer className="controls" ref={footerRef}>
           {!solved && !sawSolution && (
-            <AnswerPanel answer={q.answer} response={response} onChange={onResponse} disabled={locked} activeField={activeField} onActiveField={setActiveField} />
+            <AnswerPanel answer={q.answer} response={response} onChange={onResponse} disabled={locked} sceneInput={interactiveScene} foldKeypad={interactiveScene && handsBusy(q, st?.work ?? {}) ? q.id : null} activeField={activeField} onActiveField={setActiveField} />
           )}
           {feedback?.kind === 'correct' || sawSolution ? (
             <div ref={feedbackRef} className={`feedback ${sawSolution && !solved ? 'shown' : 'good'}`} role="status" data-testid="feedback">

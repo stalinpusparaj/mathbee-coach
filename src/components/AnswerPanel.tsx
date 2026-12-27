@@ -11,6 +11,10 @@ interface Props {
   disabled?: boolean;
   /** hide option pictures (e.g. mock/plain mode keeps them — only text) */
   compact?: boolean;
+  /** the scene above takes the answer for `byScene` questions: show the digits, hide the keypad */
+  sceneInput?: boolean;
+  /** question id while the hands-on scene needs the room: the keypad waits behind one button */
+  foldKeypad?: string | null;
   /** externally requested active field (e.g. tapping a gap stone) */
   activeField?: string | null;
   onActiveField?: (id: string) => void;
@@ -31,10 +35,10 @@ export function VisualView({ v, size = 44 }: { v: Visual; size?: number }) {
  * `data-pitch`, a tap haptic) comes from the session's `installTapJuice`; the panel only
  * marks each button's pitch. Its sticky placement is styled by `footer.controls` (app.css).
  */
-export function AnswerPanel({ answer, response, onChange, disabled, activeField, onActiveField }: Props) {
+export function AnswerPanel({ answer, response, onChange, disabled, sceneInput, foldKeypad, activeField, onActiveField }: Props) {
   switch (answer.kind) {
     case 'number':
-      return <NumberAnswer value={response?.kind === 'number' ? response.value : null} max={answer.max ?? 100} onChange={(v) => onChange({ kind: 'number', value: v })} disabled={disabled} />;
+      return <NumberAnswer value={response?.kind === 'number' ? response.value : null} max={answer.max ?? 100} onChange={(v) => onChange({ kind: 'number', value: v })} disabled={disabled} fold={foldKeypad} />;
     case 'choice':
       return <ChoiceAnswer options={answer.options} value={response?.kind === 'choice' ? response.value : null} onChange={(v) => onChange({ kind: 'choice', value: v })} disabled={disabled} />;
     case 'order':
@@ -48,6 +52,7 @@ export function AnswerPanel({ answer, response, onChange, disabled, activeField,
           disabled={disabled}
           activeField={activeField}
           onActiveField={onActiveField}
+          keypad={!(sceneInput && answer.byScene)}
         />
       );
     case 'time':
@@ -93,11 +98,20 @@ export function Keypad({ onDigit, onBack, onClear, disabled }: { onDigit: (d: nu
   );
 }
 
-function NumberAnswer({ value, max, onChange, disabled }: { value: number | null; max: number; onChange: (v: number | null) => void; disabled?: boolean }) {
+function NumberAnswer({ value, max, onChange, disabled, fold }: { value: number | null; max: number; onChange: (v: number | null) => void; disabled?: boolean; fold?: string | null }) {
   const t = useT();
+  const [openFor, setOpenFor] = useState<string | null>(null);
+  const folded = !!fold && openFor !== fold && value === null;
   const digit = (d: number) => onChange(append(value, d, max));
   const back = () => onChange(value === null || value < 10 ? null : Math.floor(value / 10));
   useDigitKeys(!disabled, digit, back);
+  if (folded) {
+    return (
+      <div className="number-answer">
+        <button type="button" className="btn secondary" onClick={() => setOpenFor(fold)} disabled={disabled} data-testid="open-keypad">✏️ {t('honey.writeAnswer')}</button>
+      </div>
+    );
+  }
   return (
     <div className="number-answer">
       <output className="answer-display" aria-live="polite" aria-label={t('ui.yourAnswer')} data-testid="answer-display">{value ?? ' '}</output>
@@ -155,13 +169,14 @@ function OrderAnswer({ items, value, onChange, disabled }: { items: ChoiceOption
   );
 }
 
-function FieldsAnswer({ fields, values, onChange, disabled, activeField, onActiveField }: {
+function FieldsAnswer({ fields, values, onChange, disabled, activeField, onActiveField, keypad }: {
   fields: { id: string; label: import('../engine/types').Msg; visual?: Visual }[];
   values: Record<string, number | null>;
   onChange: (v: Record<string, number | null>) => void;
   disabled?: boolean;
   activeField?: string | null;
   onActiveField?: (id: string) => void;
+  keypad: boolean;
 }) {
   const t = useT();
   const [localActive, setLocalActive] = useState(fields[0]?.id);
@@ -171,19 +186,19 @@ function FieldsAnswer({ fields, values, onChange, disabled, activeField, onActiv
   const set = (v: number | null) => onChange({ ...values, [active]: v });
   const digit = (d: number) => set(append(cur, d, 100));
   const back = () => set(cur === null || cur < 10 ? null : Math.floor(cur / 10));
-  useDigitKeys(!disabled, digit, back);
+  useDigitKeys(!disabled && keypad, digit, back);
   return (
     <div className="fields-answer">
       <div className="fields">
         {fields.map((f) => (
-          <button key={f.id} type="button" className={`field ${active === f.id ? 'active' : ''}`} onClick={() => setActive(f.id)} disabled={disabled} aria-pressed={active === f.id} data-testid={`field-${f.id}`}>
+          <button key={f.id} type="button" className={`field ${keypad && active === f.id ? 'active' : ''}`} onClick={() => setActive(f.id)} disabled={disabled || !keypad} aria-pressed={active === f.id} data-testid={`field-${f.id}`}>
             {f.visual && <VisualView v={f.visual} size={32} />}
             <span className="field-label">{t(f.label)}</span>
             <output className="field-value">{values[f.id] ?? ' '}</output>
           </button>
         ))}
       </div>
-      <Keypad onDigit={digit} onBack={back} onClear={() => set(null)} disabled={disabled} />
+      {keypad && <Keypad onDigit={digit} onBack={back} onClear={() => set(null)} disabled={disabled} />}
     </div>
   );
 }

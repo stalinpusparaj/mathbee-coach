@@ -1,7 +1,9 @@
 import { store, newId } from './store';
 import { createRng, freshSeed } from '../engine/rng';
 import type { CategoryId, Mode, Stage } from '../engine/types';
-import type { Profile, Slot, MockConfig } from '../learning/types';
+import type { Profile, Slot, MockConfig, TierId } from '../learning/types';
+import { ENABLED_TIERS } from '../curriculum/tiers';
+import { keepRanks } from '../learning/academy';
 import { todayStr } from '../learning/dates';
 import { planAssessment, planCategoryPractice, planDaily, planFluency, planLesson, planPractice, planReview, planWorksheet, questionCount } from '../learning/planner';
 import { endSession, startSession } from '../learning/session';
@@ -19,9 +21,9 @@ function active(): Profile | null {
   return s.app.profiles.find((p) => p.id === s.app.activeProfileId) ?? null;
 }
 
-export function createProfile(avatar: string, nickname: string, language: 'en' | 'ta') {
+export function createProfile(avatar: string, nickname: string, language: 'en' | 'ta', tier: TierId = ENABLED_TIERS[0]) {
   const id = newId('p');
-  const p = newProfile(id, avatar, nickname.trim(), language, todayStr());
+  const p = newProfile(id, avatar, nickname.trim(), language, todayStr(), tier);
   const app = store.get().app;
   store.setApp({ ...app, profiles: [...app.profiles, p], activeProfileId: id });
   // a new player hears the story first; the intro then leads to the controls practice
@@ -98,12 +100,15 @@ export function closeSession() {
   if (!p?.activeSession) return;
   const adv = p.activeSession.adventure;
   const today = todayStr();
-  const { profile, record } = endSession(p, today, Date.now());
+  const ended = endSession(p, today, Date.now());
+  const { record } = ended;
+  const withRanks = (pr: Profile) => keepRanks(pr, evaluateAll(pr.attempts, pr.settings.mastery));
+  const profile = withRanks(ended.profile);
   if (adv && record) {
     // adventure: keep the best result, pay each newly reached star once, show the blooms
     const prevStars = starsOf(p, adv.levelId);
     const { profile: withBonus, bonus } = awardStarBonus(recordLevelResult(profile, adv.levelId, record.id, today), adv.levelId);
-    store.updateProfile(() => withBonus);
+    store.updateProfile(() => withRanks(withBonus));
     if (record.completed) store.setRoute({ name: 'level-results', levelId: adv.levelId, record, newNectar: record.nectar + bonus, prevStars });
     else store.setRoute({ name: 'adventure-world', world: adv.world });
     return;

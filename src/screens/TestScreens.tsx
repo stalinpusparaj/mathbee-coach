@@ -3,7 +3,7 @@ import { store, useProfile } from '../app/store';
 import { launch, startMock, submitMock } from '../app/actions';
 import { useT, useLang } from '../i18n/useT';
 import { t as translate } from '../i18n/i18n';
-import { CATEGORIES } from '../curriculum/curriculum';
+import { tierOf } from '../curriculum/tiers';
 import type { CategoryId, Response } from '../engine/types';
 import { generateQuestion } from '../engine/registry';
 import { createRng } from '../engine/rng';
@@ -20,18 +20,18 @@ import { onShell } from '../app/shell';
 import { pushOverlay } from '../app/backNav';
 import type { MockResult } from '../learning/types';
 
-function CategoryPicker({ value, onChange }: { value: CategoryId[]; onChange: (v: CategoryId[]) => void }) {
+function CategoryPicker({ all, value, onChange }: { all: CategoryId[]; value: CategoryId[]; onChange: (v: CategoryId[]) => void }) {
   const t = useT();
   return (
     <div className="cat-picker">
-      {CATEGORIES.map((c) => (
-        <label key={c.id} className="check">
-          <input type="checkbox" checked={value.includes(c.id)} onChange={(e) => onChange(e.target.checked ? [...value, c.id] : value.filter((x) => x !== c.id))} />
-          {t(`cat.${c.id}`)}
+      {all.map((c) => (
+        <label key={c} className="check">
+          <input type="checkbox" checked={value.includes(c)} onChange={(e) => onChange(e.target.checked ? [...value, c] : value.filter((x) => x !== c))} />
+          {t(`cat.${c}`)}
         </label>
       ))}
       <div className="row">
-        <button type="button" className="btn tiny secondary" onClick={() => onChange(CATEGORIES.map((c) => c.id))}>{t('ui.all')}</button>
+        <button type="button" className="btn tiny secondary" onClick={() => onChange(all)}>{t('ui.all')}</button>
         <button type="button" className="btn tiny secondary" onClick={() => onChange([])}>{t('ui.none')}</button>
       </div>
     </div>
@@ -41,12 +41,13 @@ function CategoryPicker({ value, onChange }: { value: CategoryId[]; onChange: (v
 export function TestsScreen() {
   const t = useT();
   const profile = useProfile();
-  const [cats, setCats] = useState<CategoryId[]>(['C01', 'C08', 'C09', 'C10']);
+  const [cats, setCats] = useState<CategoryId[]>(() => (profile && tierOf(profile).id === 'advance' ? tierOf(profile).assessmentOrder : ['C01', 'C08', 'C09', 'C10']));
   const [count, setCount] = useState(10);
   const [testCount, setTestCount] = useState(15);
   const [confirmOfficial, setConfirmOfficial] = useState(false);
   if (!profile) return null;
-  const official = officialConfig(profile.competition, CATEGORIES.map((c) => c.id));
+  const all = tierOf(profile).categories.map((c) => c.id);
+  const official = officialConfig(profile.competition, all);
   return (
     <div className="screen tests">
       <header className="topbar"><BackButton onClick={() => store.setRoute({ name: 'map' })} label={t('ui.back')} /><h1>{t('ui.worksheetsTests')}</h1><span /></header>
@@ -54,7 +55,7 @@ export function TestsScreen() {
       <section className="card">
         <h2>{t('ui.worksheetPractice')}</h2>
         <p className="small">{t('ui.worksheetLead')}</p>
-        <CategoryPicker value={cats} onChange={setCats} />
+        <CategoryPicker all={all} value={cats} onChange={setCats} />
         <label className="field-row"><span>{t('ui.questions')}</span>
           <input type="number" min={4} max={30} value={count} onChange={(e) => setCount(Math.max(4, Math.min(30, Number(e.target.value) || 10)))} />
         </label>
@@ -76,7 +77,7 @@ export function TestsScreen() {
           <li>{t('ui.settingFreeNav')}</li>
           <li>{t('ui.settingAllTopics')}</li>
         </ul>
-        <button type="button" className="btn primary" onClick={() => startMock(genericConfig(CATEGORIES.map((c) => c.id), testCount))} data-testid="start-generic">{t('ui.startTest')}</button>
+        <button type="button" className="btn primary" onClick={() => startMock(genericConfig(all, testCount))} data-testid="start-generic">{t('ui.startTest')}</button>
       </section>
 
       <section className="card">

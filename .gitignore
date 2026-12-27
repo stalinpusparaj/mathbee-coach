@@ -2,12 +2,15 @@
 node_modules/
 dist/
 dist-artifact/
+dist-advance/
 test-results/
 playwright-report/
 art-generated/
 
 # private or large source material — never publish
 silabus/
+# analysis of the photographed workbook (mentions a child's written answers)
+docs/research/advance/curriculum-*
 download/
 ChatGPT Image *.png
 *.jpeg

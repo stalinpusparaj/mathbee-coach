@@ -129,3 +129,53 @@ export function needsRegroupAdd(a: number, b: number): boolean {
 export function needsRegroupSub(a: number, b: number): boolean {
   return a % 10 < b % 10;
 }
+
+// ---------- place value (Advance tier, whole numbers to 9,999) ----------
+/** The four honey units, biggest first: hive box, frame, strip, drop. */
+export const PLACES = ['th', 'h', 't', 'o'] as const;
+export type Place = (typeof PLACES)[number];
+export const PLACE_VALUE: Record<Place, number> = { th: 1000, h: 100, t: 10, o: 1 };
+
+export function digitsOf(n: number): Record<Place, number> {
+  if (!Number.isInteger(n) || n < 0 || n > 9999) throw new Error(`out of place-value range: ${n}`);
+  return { th: Math.floor(n / 1000), h: Math.floor(n / 100) % 10, t: Math.floor(n / 10) % 10, o: n % 10 };
+}
+export function fromDigits(d: Partial<Record<Place, number>>): number {
+  return PLACES.reduce((s, p) => s + (d[p] ?? 0) * PLACE_VALUE[p], 0);
+}
+/** The places a number of this many digits uses, biggest first. */
+export function placesFor(digits: number): Place[] {
+  return PLACES.slice(4 - digits);
+}
+/** Number of columns that carry when a and b are added in columns. */
+export function carries(a: number, b: number): number {
+  let c = 0;
+  let n = 0;
+  for (let k = 1; k <= 1000; k *= 10) {
+    c = (Math.floor(a / k) % 10) + (Math.floor(b / k) % 10) + c >= 10 ? 1 : 0;
+    n += c;
+  }
+  return n;
+}
+/** Number of columns that borrow when b is taken from a in columns (a ≥ b). */
+export function borrows(a: number, b: number): number {
+  let c = 0;
+  let n = 0;
+  for (let k = 1; k <= 1000; k *= 10) {
+    c = (Math.floor(a / k) % 10) - c < Math.floor(b / k) % 10 ? 1 : 0;
+    n += c;
+  }
+  return n;
+}
+/** The classic column slip: every column adds alone and the carried ten is dropped. */
+export function addWithoutCarry(a: number, b: number): number {
+  const x = digitsOf(a);
+  const y = digitsOf(b);
+  return fromDigits(Object.fromEntries(PLACES.map((p) => [p, (x[p] + y[p]) % 10])));
+}
+/** The classic borrowing slip: the smaller digit is taken from the bigger one in every column. */
+export function smallerFromLarger(a: number, b: number): number {
+  const x = digitsOf(a);
+  const y = digitsOf(b);
+  return fromDigits(Object.fromEntries(PLACES.map((p) => [p, Math.abs(x[p] - y[p])])));
+}

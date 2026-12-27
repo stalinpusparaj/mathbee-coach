@@ -282,4 +282,14 @@ export const EN_UI: Record<string, string> = {
   'fun.golden': 'Golden sunflowers', 'fun.goldenCount': '{n} golden {n?day|days}',
   'fun.wardrobe': 'Bee wardrobe', 'fun.noHat': 'No hat', 'fun.hatLocked': 'Level {n}', 'fun.wearing': 'The bee is wearing this',
   'fun.newFriend': 'New friend: {friend} came to live in your garden!', 'fun.newHat': 'New hat unlocked for the bee!',
+
+  // Advance tier: skill and slip names for the grown-up area (English only, like the ones above)
+  'sub.A01.tensOnes': 'tens and ones to 99', 'sub.A01.neighbours': 'numbers before, after and between, to 100', 'sub.A01.place3': 'place value to 999', 'sub.A01.compare': 'compare and order numbers to 999',
+  'sub.A01.names3': 'number names to 999', 'sub.A01.moreLess': '10 and 100 more or less', 'sub.A01.place4': 'place value to 9,999', 'sub.A02.carry2': 'two-digit addition with carrying',
+  'sub.A02.makeHundred': 'partners that make 100', 'sub.A02.carry3': 'three-digit addition with carrying', 'sub.A02.stories': 'addition word problems', 'sub.A02.smudge': 'missing digits in a sum',
+  'sub.A03.borrow2': 'two-digit subtraction with borrowing', 'sub.A03.borrow3': 'three-digit subtraction with borrowing', 'sub.A03.overZero': 'borrowing over a zero', 'sub.A03.stories': 'take-away and missing-part word problems',
+  'sub.A03.compareStories': 'comparison word problems (how many more or fewer)', 'sub.A04.groups': 'equal groups and repeated addition', 'sub.A04.tables': 'multiplication tables to 9', 'sub.A04.turn': 'turning a multiplication and missing numbers',
+  'sub.A04.byOne': 'multiplying by one digit, by 10 and by 100', 'sub.A04.stories': 'multiplication word problems',
+  'tag.digit-not-value': 'gave the digit, not its value', 'tag.zero-place': 'zero left out or misplaced', 'tag.smaller-from-larger': 'took the smaller digit from the larger',
+  'tag.one-group-off': 'one group too many or too few', 'tag.added-not-multiplied': 'added instead of multiplied', 'tag.compared-last-digit': 'compared the last digits first',
 };

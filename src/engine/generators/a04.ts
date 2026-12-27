@@ -1,0 +1,209 @@
+import type { TemplateDef, Generated } from '../template';
+import { choice, diagnoseNumber, numberChoice, opt, responseNumber } from '../template';
+import { sequence } from '../math';
+import { msg, type ErrorTag } from '../types';
+import type { Rng } from '../rng';
+import { story, type StoryDef } from './a02';
+
+/**
+ * A04 Multiplication (Advance): the comb is the product. Rows of equal cells are filled one row at a
+ * time (skip counting); a wax line splits every row at the same place (6 rows of 7 = 6 of 5 and 6 of 2).
+ * Turning uses a square seed tray, because a honeycomb's columns zigzag when it is turned.
+ */
+
+const times = (rows: number, cells: number) => ({ rows, cells, total: rows * cells });
+
+function comb(rows: number, cells: number, mode: 'fill' | 'build', split?: number): Generated {
+  const p = times(rows, cells);
+  return {
+    prompt: msg(mode === 'fill' ? 'a04.fill' : 'a04.build', p),
+    plain: msg('eq.mul', { a: rows, b: cells }),
+    scene: { type: 'comb', grid: 'hex', rows, cells, mode, ...(split ? { split } : {}) },
+    answer: { kind: 'number', value: p.total, min: 0, max: 100 },
+    hints: split
+      ? [msg('hint.a04.wax', { rows, split, rest: cells - split }), msg('hint.a04.waxAdd', { x: rows * split, y: rows * (cells - split) })]
+      : [msg(mode === 'build' ? 'hint.a04.meaning' : 'hint.a04.rowByRow', p), msg('hint.a04.skip', { cells, seq: sequence(cells, cells, 'forward', Math.min(3, rows)).join(', ') })],
+    explain: split
+      ? msg('a04.explainSplit', { ...p, split, rest: cells - split, x: rows * split, y: rows * (cells - split) })
+      : msg('a04.explain', p),
+  };
+}
+
+const mulTag = (rows: number, cells: number, got: number | null): ErrorTag | null => {
+  if (got === null) return 'no-answer';
+  if (got === rows * cells) return null;
+  if (got === rows + cells) return 'added-not-multiplied';
+  if (Math.abs(got - rows * cells) === cells || Math.abs(got - rows * cells) === rows) return 'one-group-off';
+  return Math.abs(got - rows * cells) === 1 ? 'off-by-one' : 'other';
+};
+const combDiag: TemplateDef['diagnose'] = (q, r) => (q.scene.type === 'comb' ? mulTag(q.scene.rows, q.scene.cells, responseNumber(r)) : null);
+
+const GROUP_STORIES: StoryDef[] = [
+  { key: 'a04.story.jars', fit: 'groups' },
+  { key: 'a04.story.petals', fit: 'groups' },
+  { key: 'a04.story.benches', fit: 'groups' },
+];
+const MONEY_STORIES: StoryDef[] = [
+  { key: 'a04.story.pens', fit: 'groups' },
+  { key: 'a04.story.tickets', fit: 'groups' },
+  { key: 'a04.story.weeks', fit: 'groups' },
+];
+/** a = the size of one group, b = how many groups */
+const groupsStory = (rng: Rng, defs: StoryDef[], a: number, b: number): Generated => story(rng, rng.pick(defs), a, b, 'whole', a * b, 'a04.explainStory', 'a04.storySum');
+const groupsDiag: TemplateDef['diagnose'] = (q, r) => (q.scene.type === 'strips' ? mulTag(q.scene.b, q.scene.a, responseNumber(r)) : null);
+
+export const A04: TemplateDef[] = [
+  {
+    id: 'a04-e-fill', category: 'A04', stage: 'explore', subskill: 'A04.groups', source: 'observed',
+    title: 'Fill the comb row by row (tables of 2, 3, 5 and 10)',
+    generate: (rng) => comb(rng.int(2, 5), rng.pick([2, 3, 5, 10]), 'fill'),
+    diagnose: combDiag,
+  },
+  {
+    id: 'a04-e-build', category: 'A04', stage: 'explore', subskill: 'A04.groups', source: 'observed',
+    title: 'Pull the comb into shape for 4 × 3, then count it',
+    generate: (rng) => comb(rng.int(2, 5), rng.int(2, 6), 'build'),
+    diagnose: combDiag,
+  },
+  {
+    id: 'a04-e-repeat', category: 'A04', stage: 'explore', subskill: 'A04.groups', source: 'observed',
+    title: 'Match equal rows to a repeated addition',
+    generate: (rng) => {
+      const rows = rng.int(3, 5);
+      const cells = rng.pick([2, 3, 4, 5, 6].filter((c) => c !== rows));
+      const rep = (k: number) => Array.from({ length: k }, () => cells).join(' + ');
+      const sum = (s: string) => msg('num', { n: s });
+      const options = [opt('ok', sum(rep(rows))), opt('short', sum(rep(rows - 1))), opt('long', sum(rep(rows + 1))), opt('sum', sum(`${rows} + ${cells}`))];
+      return {
+        prompt: msg('a04.repeat', times(rows, cells)),
+        scene: { type: 'comb', grid: 'hex', rows, cells, mode: 'fill' },
+        answer: choice(options, 'ok', rng),
+        hints: [msg('hint.a04.rowByRow', times(rows, cells)), msg('hint.a04.countRows')],
+        explain: msg('a04.explainRepeat', { ...times(rows, cells), rep: rep(rows) }),
+        plainPicture: true,
+      };
+    },
+    diagnose: (_q, r) => (r.kind === 'choice' ? (r.value === 'sum' ? 'added-not-multiplied' : 'one-group-off') : null),
+  },
+  {
+    id: 'a04-p-comb', category: 'A04', stage: 'practise', subskill: 'A04.tables', source: 'observed',
+    title: 'Tables of 2 to 6',
+    generate: (rng) => comb(rng.int(3, 10), rng.int(2, 6), 'fill'),
+    diagnose: combDiag,
+  },
+  {
+    id: 'a04-p-split', category: 'A04', stage: 'practise', subskill: 'A04.tables', source: 'observed',
+    title: 'Tables of 6 to 9 with the wax line (split at 5)',
+    generate: (rng) => comb(rng.int(3, 9), rng.int(6, 9), 'fill', 5),
+    diagnose: combDiag,
+  },
+  {
+    id: 'a04-p-skip', category: 'A04', stage: 'practise', subskill: 'A04.tables', source: 'observed',
+    title: 'Skip-count along a table (missing steps)',
+    generate: (rng) => {
+      const step = rng.int(3, 9);
+      const from = rng.int(1, 5);
+      const full = sequence(step * from, step, 'forward', 6);
+      const g = rng.int(2, 3);
+      const gaps = [g, g + 2];
+      return {
+        prompt: msg('a04.skip', { step }),
+        plain: msg('a01.trailPlain', { seq: full.map((v, i) => (gaps.includes(i) ? '__' : v)).join(', ') }),
+        scene: { type: 'trail', stones: full.map((v, i) => (gaps.includes(i) ? null : v)), rule: { step, dir: 'forward' }, gapIds: ['g0', 'g1'] },
+        answer: { kind: 'fields', fields: gaps.map((i, k) => ({ id: `g${k}`, label: msg('label.gap', { n: k + 1 }), value: full[i] })) },
+        hints: [msg('hint.a01.trail', { step }), msg('hint.a04.addStep', { step })],
+        explain: msg('a01.explainTrail', { step, seq: full.join(', ') }),
+      };
+    },
+  },
+  {
+    id: 'a04-p-turn', category: 'A04', stage: 'practise', subskill: 'A04.turn', source: 'prerequisite',
+    title: 'Turn the seed tray: 3 × 8 is the same as 8 × ?',
+    generate: (rng) => {
+      const [a, b] = rng.shuffle([2, 3, 4, 5, 6, 7, 8, 9]);
+      return {
+        prompt: msg('a04.turn', { a, b, total: a * b }),
+        plain: msg('a04.turnPlain', { a, b }),
+        scene: { type: 'comb', grid: 'tray', rows: a, cells: b, mode: 'fill' },
+        answer: { kind: 'number', value: a, min: 0, max: 100 },
+        hints: [msg('hint.a04.turn'), msg('hint.a04.sameSeeds', { total: a * b })],
+        explain: msg('a04.explainTurn', { a, b, total: a * b }),
+      };
+    },
+    diagnose: (q, r) => (q.answer.kind === 'number' ? diagnoseNumber(q.answer.value, r) : null),
+  },
+  {
+    id: 'a04-p-rows', category: 'A04', stage: 'practise', subskill: 'A04.turn', source: 'prerequisite',
+    title: 'Missing number: ? × 6 = 42 (how many rows?)',
+    generate: (rng) => {
+      const rows = rng.int(3, 9);
+      const cells = rng.int(2, 9);
+      return {
+        prompt: msg('a04.rows', times(rows, cells)),
+        plain: msg('a04.rowsPlain', times(rows, cells)),
+        scene: { type: 'comb', grid: 'tray', rows, cells, mode: 'find-rows' },
+        answer: { kind: 'number', value: rows, min: 0, max: 100 },
+        hints: [msg('hint.a04.addRows', { cells }), msg('hint.a04.skip', { cells, seq: sequence(cells, cells, 'forward', 3).join(', ') })],
+        explain: msg('a04.explain', times(rows, cells)),
+      };
+    },
+    diagnose: (q, r) => (q.answer.kind === 'number' ? diagnoseNumber(q.answer.value, r) : null),
+  },
+  {
+    id: 'a04-a-area', category: 'A04', stage: 'apply', subskill: 'A04.byOne', source: 'prerequisite',
+    title: 'Two digits by one digit in two parts (4 × 23 = 80 + 12)',
+    generate: (rng) => {
+      const n = rng.int(1, 4) * 10 + rng.int(2, 9);
+      const by = rng.int(2, 6);
+      const tens = n - (n % 10);
+      return {
+        prompt: msg('a04.area', { by, n, tens, ones: n % 10 }),
+        plain: msg('eq.mul', { a: by, b: n }),
+        scene: { type: 'comb', grid: 'area', rows: by, cells: n, mode: 'fill', split: tens },
+        answer: { kind: 'fields', fields: [
+          { id: 'tens', label: msg('a04.partTens', { by, tens }), value: by * tens },
+          { id: 'ones', label: msg('a04.partOnes', { by, ones: n % 10 }), value: by * (n % 10) },
+          { id: 'all', label: msg('a04.partAll'), value: by * n },
+        ] },
+        hints: [msg('hint.a04.areaTens', { by, t: tens / 10 }), msg('hint.a04.areaAdd')],
+        explain: msg('a04.explainArea', { by, n, x: by * tens, y: by * (n % 10), total: by * n }),
+      };
+    },
+    diagnose: (q, r) => {
+      if (q.scene.type !== 'comb' || r.kind !== 'fields') return null;
+      const { rows, cells, split = 0 } = q.scene;
+      if (r.values.tens === (rows * split) / 10) return 'zero-place';
+      if (r.values.tens === rows * split && r.values.ones === rows * (cells - split)) return 'intermediate-step';
+      return 'other';
+    },
+  },
+  {
+    id: 'a04-a-byten', category: 'A04', stage: 'apply', subskill: 'A04.byOne', source: 'prerequisite',
+    title: 'Ten times or a hundred times as much (every unit moves up a shelf)',
+    generate: (rng) => {
+      const by = rng.pick([10, 10, 100]);
+      const n = by === 10 ? rng.int(3, 99) : rng.int(2, 9);
+      return {
+        prompt: msg('a04.byten', { n, by }),
+        plain: msg('eq.mul', { a: n, b: by }),
+        scene: { type: 'honey', mode: 'read', n, digits: 2 },
+        answer: numberChoice(rng, n * by, [n + by, n * by * 10, by === 100 ? n * 10 : n * 100, n * (by + 1)]),
+        hints: [msg(by === 10 ? 'hint.a04.moveUp1' : 'hint.a04.moveUp2'), msg('hint.a04.emptyShelves')],
+        explain: msg('a04.explainByten', { n, by, total: n * by }),
+      };
+    },
+    diagnose: (q, r) => (responseNumber(r) === Number(q.prompt.p?.n) + Number(q.prompt.p?.by) ? 'added-not-multiplied' : 'zero-place'),
+  },
+  {
+    id: 'a04-a-groups', category: 'A04', stage: 'apply', subskill: 'A04.stories', source: 'observed',
+    title: 'Story: equal groups',
+    generate: (rng) => groupsStory(rng, GROUP_STORIES, rng.int(3, 9), rng.int(3, 9)),
+    diagnose: groupsDiag,
+  },
+  {
+    id: 'a04-a-money', category: 'A04', stage: 'apply', subskill: 'A04.stories', source: 'observed',
+    title: 'Story: the cost or amount of several equal things',
+    generate: (rng) => groupsStory(rng, MONEY_STORIES, rng.pick([5, 6, 7, 8, 10, 12, 15, 20]), rng.int(2, 7)),
+    diagnose: groupsDiag,
+  },
+];

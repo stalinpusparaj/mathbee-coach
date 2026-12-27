@@ -1,8 +1,26 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
-import { readdirSync, statSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, statSync, readFileSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
+
+/** Art used only by the Advance tier: builds that do not offer the tier leave it out. */
+const ADVANCE_ART = /^(world_a\d|adv_\w+|honey_\w+)\.webp$/;
+const withAdvance = () => (process.env.VITE_TIERS ?? '').split(',').includes('advance');
+
+function tierArtPlugin(): Plugin {
+  let out = '';
+  return {
+    name: 'number-garden-tier-art',
+    apply: 'build',
+    configResolved(c) { out = join(c.root, c.build.outDir); },
+    closeBundle() {
+      const dir = join(out, 'assets', 'generated');
+      if (withAdvance() || !existsSync(dir)) return;
+      for (const f of readdirSync(dir)) if (ADVANCE_ART.test(f)) rmSync(join(dir, f));
+    },
+  };
+}
 
 /**
  * Emits /sw.js after bundling with a precache list of every emitted file plus the
@@ -21,7 +39,7 @@ function serviceWorkerPlugin(): Plugin {
         for (const entry of readdirSync(dir)) {
           const full = join(dir, entry);
           if (statSync(full).isDirectory()) walk(full);
-          else if (!entry.startsWith('.')) files.add('/' + relative(publicDir, full).split('\\').join('/'));
+          else if (!entry.startsWith('.') && (withAdvance() || !ADVANCE_ART.test(entry))) files.add('/' + relative(publicDir, full).split('\\').join('/'));
         }
       };
       walk(publicDir);
@@ -67,7 +85,7 @@ export default defineConfig(({ mode }) => {
   const artifact = mode === 'artifact';
   return {
     base: artifact ? './' : android ? '/web/' : '/',
-    plugins: artifact ? [react()] : android ? [react(), androidHtmlPlugin()] : [react(), serviceWorkerPlugin()],
+    plugins: [react(), tierArtPlugin(), ...(artifact ? [] : android ? [androidHtmlPlugin()] : [serviceWorkerPlugin()])],
     build: { target: 'es2020', sourcemap: false, outDir: artifact ? 'dist-artifact' : android ? 'dist-android' : 'dist' },
   };
 });

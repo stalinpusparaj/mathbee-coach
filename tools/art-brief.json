@@ -299,6 +299,118 @@
       "aspect": "1:1",
       "alt": "Red-capped garden mushroom",
       "prompt": "A single cute garden mushroom with a red spotted cap, same painterly style as the characters."
+    },
+    {
+      "id": "world_a1",
+      "kind": "background",
+      "aspect": "16:9",
+      "alt": "Honey pantry under a tree (Advance world background)",
+      "prompt": "a cosy honey pantry under the roots of an old tree, wooden shelves with honey jars and pieces of honeycomb along the far left and far right edges, a small round window with morning light, a calm empty cream wall and wooden floor filling the whole middle."
+    },
+    {
+      "id": "world_a2",
+      "kind": "background",
+      "aspect": "16:9",
+      "alt": "Orchard at harvest time (Advance world background)",
+      "prompt": "an orchard at harvest time, two wooden carts with honey pots standing at the far left and far right edges, fruit trees framing the top corners, a calm open grassy path and pale sky filling the whole middle."
+    },
+    {
+      "id": "world_a3",
+      "kind": "background",
+      "aspect": "16:9",
+      "alt": "Riverside honey stall (Advance world background)",
+      "prompt": "a quiet riverside, a small wooden honey stall with a striped awning on a little dock at the far right edge, reeds, lily pads and lanterns at the far left edge, calm light-blue water and pale sky filling the whole middle."
+    },
+    {
+      "id": "world_a4",
+      "kind": "background",
+      "aspect": "16:9",
+      "alt": "Royal comb workshop (Advance world background)",
+      "prompt": "a royal bee workshop inside a golden hive, arching honeycomb walls and hanging lanterns along the far left and far right edges, a low wooden workbench at the bottom left corner, a calm open softly glowing cream space filling the whole middle."
+    },
+    {
+      "id": "adv_numbers",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Honey cabinet",
+      "prompt": "One small wooden honey cabinet with an open front, filled with honey jars and golden honeycomb."
+    },
+    {
+      "id": "adv_add",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Two honey pots poured into one jar",
+      "prompt": "Two round clay honey pots tipping towards each other and pouring golden honey into one big glass jar between them, drawn as one group."
+    },
+    {
+      "id": "adv_sub",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Delivery basket with a honey jar",
+      "prompt": "One wicker delivery basket with a big honey jar, a honey dipper and a green ribbon bow on the handle."
+    },
+    {
+      "id": "adv_mul",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Honeycomb frame and mallet",
+      "prompt": "One wooden beehive frame filled with golden honeycomb, with a small wooden mallet leaning against it."
+    },
+    {
+      "id": "honey_o_a",
+      "kind": "sprite",
+      "aspect": "render",
+      "alt": "Drop of honey: 1 cell",
+      "prompt": "Rendered from exact geometry by tools/render_honey_kit.py (never by an image model: the cells must be countable)."
+    },
+    {
+      "id": "honey_o_b",
+      "kind": "sprite",
+      "aspect": "render",
+      "alt": "Drop of honey: 1 cell",
+      "prompt": "Rendered from exact geometry by tools/render_honey_kit.py (never by an image model: the cells must be countable)."
+    },
+    {
+      "id": "honey_t_a",
+      "kind": "sprite",
+      "aspect": "render",
+      "alt": "Strip of honey: 10 cells",
+      "prompt": "Rendered from exact geometry by tools/render_honey_kit.py (never by an image model: the cells must be countable)."
+    },
+    {
+      "id": "honey_t_b",
+      "kind": "sprite",
+      "aspect": "render",
+      "alt": "Strip of honey: 10 cells",
+      "prompt": "Rendered from exact geometry by tools/render_honey_kit.py (never by an image model: the cells must be countable)."
+    },
+    {
+      "id": "honey_h_a",
+      "kind": "sprite",
+      "aspect": "render",
+      "alt": "Frame of honey: 100 cells",
+      "prompt": "Rendered from exact geometry by tools/render_honey_kit.py (never by an image model: the cells must be countable)."
+    },
+    {
+      "id": "honey_h_b",
+      "kind": "sprite",
+      "aspect": "render",
+      "alt": "Frame of honey: 100 cells",
+      "prompt": "Rendered from exact geometry by tools/render_honey_kit.py (never by an image model: the cells must be countable)."
+    },
+    {
+      "id": "honey_th_a",
+      "kind": "sprite",
+      "aspect": "render",
+      "alt": "Hive box: 10 frames",
+      "prompt": "Rendered from exact geometry by tools/render_honey_kit.py (never by an image model: the cells must be countable)."
+    },
+    {
+      "id": "honey_th_b",
+      "kind": "sprite",
+      "aspect": "render",
+      "alt": "Hive box: 10 frames",
+      "prompt": "Rendered from exact geometry by tools/render_honey_kit.py (never by an image model: the cells must be countable)."
     }
   ]
 }

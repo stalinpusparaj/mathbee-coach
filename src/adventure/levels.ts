@@ -52,8 +52,15 @@ export const WORLDS: WorldDef[] = [
   { id: 'w7', n: 7, theme: 'garden', friend: 'svg:hive', nameKey: 'adv.world.w7' },
   { id: 'bonus', n: 8, theme: 'garden', friend: '', nameKey: 'adv.world.bonus' },
 ];
-export const WORLD_BY_ID = Object.fromEntries(WORLDS.map((w) => [w.id, w])) as Record<WorldId, WorldDef>;
-/** The seven story worlds in order (bonus excluded). */
+/** Advance tier worlds (listed only for Advance profiles, see tiers.ts). */
+export const ADVANCE_WORLDS: WorldDef[] = [
+  { id: 'a1', n: 1, theme: 'trail', friend: 'hedgehog', nameKey: 'adv.world.a1' },
+  { id: 'a2', n: 2, theme: 'orchard', friend: 'squirrel_gardener', nameKey: 'adv.world.a2' },
+  { id: 'a3', n: 3, theme: 'river', friend: 'frog', nameKey: 'adv.world.a3' },
+  { id: 'a4', n: 4, theme: 'garden', friend: 'svg:hive', nameKey: 'adv.world.a4' },
+];
+export const WORLD_BY_ID = Object.fromEntries([...WORLDS, ...ADVANCE_WORLDS].map((w) => [w.id, w])) as Record<WorldId, WorldDef>;
+/** The seven Class 1 story worlds in order (bonus excluded). */
 export const STORY_WORLDS: WorldId[] = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7'];
 
 type Row = [id: string, kind: LevelKind, templates: string[], questions: number, extra?: Partial<LevelDef>];
@@ -158,15 +165,67 @@ const ROWS: Row[] = [
   ['bonus-02', 'bonus', ['c09-a-regroup', 'c09-a-tens'], 6, { gatedSubskill: 'C09.regroup' }],
 ];
 
-export const LEVELS: LevelDef[] = ROWS.map(([id, kind, templates, questions, extra]) => {
+/** Advance tier: each world goes from hands-on to written, then memory and the friend's party. */
+const ADVANCE_ROWS: Row[] = [
+  // ---- A1 Hedgehog's Honey Store (numbers) ----
+  ['a1-01', 'core', ['a01-e-read', 'a01-e-build'], 5],
+  ['a1-02', 'core', ['a01-e-between', 'a01-e-ones'], 5],
+  ['a1-03', 'core', ['a01-p-build', 'a01-p-read'], 6],
+  ['a1-04', 'core', ['a01-p-sign', 'a01-p-order'], 6],
+  ['a1-05', 'mini', ['a01-e-ones', 'a01-a-jump'], 6, { skin: 'lily-hop-stone' }],
+  ['a1-06', 'core', ['a01-p-value', 'a01-p-expand', 'a01-p-build'], 6],
+  ['a1-07', 'core', ['a01-a-name', 'a01-a-numeral'], 6],
+  ['a1-08', 'core', ['a01-a-more', 'a01-a-jump'], 6],
+  ['a1-09', 'core', ['a01-a-build4', 'a01-a-read4'], 5, { fallbackTemplates: ['a01-p-build', 'a01-p-read'] }],
+  ['a1-10', 'memory', ['a01-p-read', 'a01-p-sign', 'a01-p-expand', 'a01-e-between', 'a01-a-numeral'], 6],
+  ['a1-11', 'friend', ['a01-p-build', 'a01-p-order', 'a01-p-value', 'a01-a-more', 'a01-a-name'], 8],
+  // ---- A2 Squirrel's Two Harvests (addition) ----
+  ['a2-01', 'core', ['a02-e-pour', 'a02-e-choose'], 5],
+  ['a2-02', 'core', ['a02-e-hundred', 'a02-e-partner'], 5],
+  ['a2-03', 'core', ['a02-p-plain3', 'a02-e-pour'], 6],
+  ['a2-04', 'core', ['a02-p-carry3', 'a02-p-choose3'], 6],
+  ['a2-05', 'core', ['a02-a-join', 'a02-p-carry3'], 6],
+  ['a2-06', 'core', ['a02-a-start', 'a02-a-join'], 6],
+  ['a2-07', 'core', ['a02-a-smudge', 'a02-a-smudgeSum'], 5, { fallbackTemplates: ['a02-p-carry3', 'a02-p-choose3'] }],
+  ['a2-08', 'memory', ['a02-e-choose', 'a02-p-carry3', 'a02-e-partner', 'a01-p-value', 'a02-a-join'], 6],
+  ['a2-09', 'friend', ['a02-p-carry3', 'a02-a-start', 'a02-p-choose3', 'a02-e-hundred', 'a02-a-join'], 8],
+  // ---- A3 Frog's Honey Orders (subtraction) ----
+  ['a3-01', 'core', ['a03-e-plain', 'a03-e-borrow'], 5],
+  ['a3-02', 'core', ['a03-e-borrow', 'a03-e-choose'], 6],
+  ['a3-03', 'core', ['a03-a-gap', 'a03-e-plain'], 6],
+  ['a3-04', 'core', ['a03-p-borrow3', 'a03-p-choose3'], 6],
+  ['a3-05', 'core', ['a03-a-left', 'a03-a-part'], 6],
+  ['a3-06', 'core', ['a03-p-round', 'a03-p-zero'], 6],
+  ['a3-07', 'core', ['a03-a-compare', 'a03-a-gap'], 6],
+  ['a3-08', 'memory', ['a03-e-choose', 'a03-p-borrow3', 'a02-p-carry3', 'a03-a-part', 'a01-p-sign'], 6],
+  ['a3-09', 'friend', ['a03-p-borrow3', 'a03-a-left', 'a03-p-zero', 'a03-a-compare', 'a02-a-start'], 8],
+  // ---- A4 The Queen's Comb Workshop (multiplication) ----
+  ['a4-01', 'core', ['a04-e-fill', 'a04-e-repeat'], 5],
+  ['a4-02', 'core', ['a04-e-build', 'a04-e-fill'], 5],
+  ['a4-03', 'mini', ['a04-p-skip'], 6, { skin: 'lily-hop' }],
+  ['a4-04', 'core', ['a04-p-comb', 'a04-p-turn'], 6],
+  ['a4-05', 'core', ['a04-p-split', 'a04-p-comb'], 6],
+  ['a4-06', 'core', ['a04-p-rows', 'a04-p-turn'], 6],
+  ['a4-07', 'core', ['a04-a-groups', 'a04-p-split'], 6],
+  ['a4-08', 'core', ['a04-a-byten', 'a04-a-area'], 6],
+  ['a4-09', 'core', ['a04-a-money', 'a04-a-groups'], 6],
+  ['a4-10', 'memory', ['a04-p-comb', 'a03-p-choose3', 'a04-p-rows', 'a02-p-choose3', 'a04-p-split'], 6],
+  ['a4-11', 'finale', ['a04-p-split', 'a02-a-start', 'a04-a-area', 'a03-a-left', 'a04-a-money', 'a01-p-order'], 8],
+];
+
+const toLevel = ([id, kind, templates, questions, extra]: Row): LevelDef => {
   const world = (id.startsWith('bonus') ? 'bonus' : id.slice(0, 2)) as WorldId;
   return { id, world, n: Number(id.split('-')[1]), titleKey: `adv.level.${id}`, kind, templates, questions, ...extra };
-});
-export const LEVEL_BY_ID: Record<string, LevelDef> = Object.fromEntries(LEVELS.map((l) => [l.id, l]));
+};
+/** The Class 1 levels. */
+export const LEVELS: LevelDef[] = ROWS.map(toLevel);
+export const ADVANCE_LEVELS: LevelDef[] = ADVANCE_ROWS.map(toLevel);
+const ALL_LEVELS = [...LEVELS, ...ADVANCE_LEVELS];
+export const LEVEL_BY_ID: Record<string, LevelDef> = Object.fromEntries(ALL_LEVELS.map((l) => [l.id, l]));
 
 /** Levels of one world, in path order. */
 export function levelsOf(world: WorldId): LevelDef[] {
-  return LEVELS.filter((l) => l.world === world);
+  return ALL_LEVELS.filter((l) => l.world === world);
 }
 
 /** The friend (or finale) level that ends a story world. */

@@ -1,5 +1,45 @@
 [
  {
+  "id": "adv_add",
+  "file": "assets/generated/adv_add.webp",
+  "width": 360,
+  "height": 340,
+  "kind": "sprite",
+  "alt": "Two honey pots poured into one jar",
+  "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "adv_mul",
+  "file": "assets/generated/adv_mul.webp",
+  "width": 360,
+  "height": 322,
+  "kind": "sprite",
+  "alt": "Honeycomb frame and mallet",
+  "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "adv_numbers",
+  "file": "assets/generated/adv_numbers.webp",
+  "width": 269,
+  "height": 360,
+  "kind": "sprite",
+  "alt": "Honey cabinet",
+  "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "adv_sub",
+  "file": "assets/generated/adv_sub.webp",
+  "width": 278,
+  "height": 360,
+  "kind": "sprite",
+  "alt": "Delivery basket with a honey jar",
+  "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
   "id": "bee_celebrate",
   "file": "assets/generated/bee_celebrate.webp",
   "width": 325,
@@ -60,6 +100,86 @@
   "sourceRect": []
  },
  {
+  "id": "honey_h_a",
+  "file": "assets/generated/honey_h_a.webp",
+  "width": 348,
+  "height": 299,
+  "kind": "sprite",
+  "alt": "Frame of honey: 100 cells",
+  "source": "generated: Blender 5.2, tools/render_honey_kit.py (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "honey_h_b",
+  "file": "assets/generated/honey_h_b.webp",
+  "width": 348,
+  "height": 299,
+  "kind": "sprite",
+  "alt": "Frame of honey: 100 cells",
+  "source": "generated: Blender 5.2, tools/render_honey_kit.py (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "honey_o_a",
+  "file": "assets/generated/honey_o_a.webp",
+  "width": 128,
+  "height": 149,
+  "kind": "sprite",
+  "alt": "Drop of honey: 1 cell",
+  "source": "generated: Blender 5.2, tools/render_honey_kit.py (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "honey_o_b",
+  "file": "assets/generated/honey_o_b.webp",
+  "width": 128,
+  "height": 149,
+  "kind": "sprite",
+  "alt": "Drop of honey: 1 cell",
+  "source": "generated: Blender 5.2, tools/render_honey_kit.py (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "honey_t_a",
+  "file": "assets/generated/honey_t_a.webp",
+  "width": 360,
+  "height": 49,
+  "kind": "sprite",
+  "alt": "Strip of honey: 10 cells",
+  "source": "generated: Blender 5.2, tools/render_honey_kit.py (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "honey_t_b",
+  "file": "assets/generated/honey_t_b.webp",
+  "width": 360,
+  "height": 49,
+  "kind": "sprite",
+  "alt": "Strip of honey: 10 cells",
+  "source": "generated: Blender 5.2, tools/render_honey_kit.py (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "honey_th_a",
+  "file": "assets/generated/honey_th_a.webp",
+  "width": 354,
+  "height": 360,
+  "kind": "sprite",
+  "alt": "Hive box: 10 frames",
+  "source": "generated: Blender 5.2, tools/render_honey_kit.py (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "honey_th_b",
+  "file": "assets/generated/honey_th_b.webp",
+  "width": 354,
+  "height": 360,
+  "kind": "sprite",
+  "alt": "Hive box: 10 frames",
+  "source": "generated: Blender 5.2, tools/render_honey_kit.py (2026-12-27)",
+  "sourceRect": []
+ },
+ {
   "id": "mushroom",
   "file": "assets/generated/mushroom.webp",
   "width": 321,
@@ -67,6 +187,46 @@
   "kind": "sprite",
   "alt": "Red-capped garden mushroom",
   "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-10-31)",
+  "sourceRect": []
+ },
+ {
+  "id": "world_a1",
+  "file": "assets/generated/world_a1.webp",
+  "width": 1344,
+  "height": 756,
+  "kind": "background",
+  "alt": "Honey pantry under a tree (Advance world background)",
+  "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "world_a2",
+  "file": "assets/generated/world_a2.webp",
+  "width": 1344,
+  "height": 756,
+  "kind": "background",
+  "alt": "Orchard at harvest time (Advance world background)",
+  "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "world_a3",
+  "file": "assets/generated/world_a3.webp",
+  "width": 1344,
+  "height": 756,
+  "kind": "background",
+  "alt": "Riverside honey stall (Advance world background)",
+  "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "world_a4",
+  "file": "assets/generated/world_a4.webp",
+  "width": 1344,
+  "height": 756,
+  "kind": "background",
+  "alt": "Royal comb workshop (Advance world background)",
+  "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
   "sourceRect": []
  },
  {

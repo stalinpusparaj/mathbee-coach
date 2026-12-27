@@ -8,6 +8,13 @@
 - Extensions (ordering sizes, measured constraints, pentagons/hexagons, regrouping, skip counting, elapsed time, month transitions, two-step and missing-part stories) go beyond the photographed worksheets and are labelled as extensions.
 - No claims are made about learning outcomes; the app has not been trialled with children.
 
+## Honey Academy (Advance tier)
+- Built: numbers, addition, subtraction, multiplication. Not built: division, measurement, fractions, data, the practice paper (see `ADVANCE_PLAN.md`). Production builds do not show the tier.
+- The multiplication scope is inferred: that chapter of the reference workbook was not available.
+- Bee Flight and the 3D garden have no Advance content yet, so an Advance profile shows a chapter list and no flight card.
+- Number names and all other Advance Tamil are a developer draft. How a device voice reads 3- and 4-digit numbers has not been checked.
+- Not yet tried with children of 7–9.
+
 ## Language and audio
 - Tamil is a developer draft, not reviewed by a native-speaking teacher. This includes every 1.0 string pack (`src/i18n/packs/*.ts`: adventure, adventure UI, juice, parent, shell), the 81 level titles, the friends' lines, `public/privacy.html` and the Android app's native strings. The parent report and the worksheet/test screens are English-first (they fall back to English in Tamil mode); the parent gate is always shown in both languages.
 - Narration depends on the device's speech voices. In the Android app it uses the phone's own offline text-to-speech; many phones have no offline Tamil voice, so the app then shows text only and the grown-up area offers "Install Tamil voice". The recorded-voice pipeline (`src/audio/voice.ts`) ships with an empty clip list, so 1.0 has no recorded audio.

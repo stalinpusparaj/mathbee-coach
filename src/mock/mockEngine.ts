@@ -1,6 +1,6 @@
 import type { CategoryId, Response } from '../engine/types';
 import type { Rng } from '../engine/rng';
-import { SUBSKILLS } from '../curriculum/curriculum';
+import { ALL_SUBSKILLS, SUBSKILLS } from '../curriculum/curriculum';
 import { templatesForSubskill, generateQuestion } from '../engine/registry';
 import { checkAnswer } from '../engine/check';
 import type { Attempt, Competition, MockConfig, MockResult, MockState } from '../learning/types';
@@ -11,7 +11,9 @@ export function paperFriendly(templateId: string): boolean {
 }
 
 /** Subskills drawn directly from the worksheets (not extensions) — what a mock samples. */
-export const MOCK_SUBSKILLS = SUBSKILLS.filter((s) => s.source === 'observed').map((s) => s.id);
+export const MOCK_SUBSKILLS = ALL_SUBSKILLS.filter((s) => s.source === 'observed').map((s) => s.id);
+/** used when no topic matches: Class 1 topics only */
+const FALLBACK_SUBSKILLS = SUBSKILLS.filter((s) => s.source === 'observed').map((s) => s.id);
 
 export function genericConfig(categories: CategoryId[], questionCount = 15): MockConfig {
   return { kind: 'generic', questionCount, durationMin: null, navigation: 'free', categories, marksPerQuestion: 1 };
@@ -32,7 +34,7 @@ export function officialConfig(c: Competition, categories: CategoryId[]): MockCo
 
 export function createMock(rng: Rng, id: string, config: MockConfig, now: number): MockState {
   const subs = MOCK_SUBSKILLS.filter((s) => config.categories.includes(s.slice(0, 3) as CategoryId));
-  const pool = subs.length ? subs : MOCK_SUBSKILLS;
+  const pool = subs.length ? subs : FALLBACK_SUBSKILLS;
   const order = rng.shuffle(pool);
   const questions = Array.from({ length: config.questionCount }, (_, i) => {
     const sub = order[i % order.length];

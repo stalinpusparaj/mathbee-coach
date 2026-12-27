@@ -15,6 +15,8 @@ import { prefersReduced } from '../fx/juice';
 import { use3D } from '../three/support';
 import { Home3D, With3D } from '../three/Lazy3D';
 import { homeFlightWorld } from './GardenScreens';
+import { ENABLED_TIERS, TIERS } from '../curriculum/tiers';
+import type { TierId } from '../learning/types';
 
 export const AVATARS = ['bee', 'rabbit_helper', 'squirrel_gardener', 'penguin', 'frog', 'hedgehog', 'owl_keeper', 'beaver'];
 
@@ -100,6 +102,7 @@ export function ProfileNewScreen() {
   const [avatar, setAvatar] = useState('bee');
   const [nick, setNick] = useState('');
   const [lang, setLang] = useState<'en' | 'ta'>('en');
+  const [tier, setTier] = useState<TierId>(ENABLED_TIERS[0]);
   const t = (k: string, p?: Record<string, string | number>) => translate(k, lang, p);
   return (
     <div className="screen profile-new">
@@ -107,7 +110,7 @@ export function ProfileNewScreen() {
       <form className="card form" onSubmit={(e) => {
         e.preventDefault();
         // a new player first hears Buzzy's story (createProfile routes to the intro); the story then leads to the button practice
-        createProfile(avatar, nick, lang);
+        createProfile(avatar, nick, lang, tier);
       }}>
         <fieldset>
           <legend>{t('ui.pickAvatar')}</legend>
@@ -131,7 +134,17 @@ export function ProfileNewScreen() {
             <button type="button" className={`choice ${lang === 'ta' ? 'on' : ''}`} onClick={() => setLang('ta')} aria-pressed={lang === 'ta'} data-testid="lang-ta">தமிழ்</button>
           </div>
         </fieldset>
-        <p className="small muted">{t('ui.gradeDefault')}</p>
+        {ENABLED_TIERS.length > 1 ? (
+          <fieldset>
+            <legend>{t('tier.pick')}</legend>
+            <div className="row wrap">
+              {ENABLED_TIERS.map((id) => (
+                <button key={id} type="button" className={`choice ${tier === id ? 'on' : ''}`} onClick={() => setTier(id)} aria-pressed={tier === id} data-testid={`tier-${id}`}>{t(TIERS[id].nameKey)}</button>
+              ))}
+            </div>
+            <p className="small muted">{t('tier.pickNote')}</p>
+          </fieldset>
+        ) : <p className="small muted">{t('ui.gradeDefault')}</p>}
         <button type="submit" className="btn primary big" data-testid="create-profile">{t('ui.letsGo')}</button>
       </form>
     </div>

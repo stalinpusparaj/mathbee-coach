@@ -5,9 +5,9 @@ import { useT } from '../i18n/useT';
 import { TRANSLATION_STATUS } from '../i18n/i18n';
 import { buildReport } from '../report/parentReport';
 import { todayStr } from '../learning/dates';
-import { SUBSKILLS } from '../curriculum/curriculum';
+import { ENABLED_TIERS, TIERS, tierOf } from '../curriculum/tiers';
 import { STATE_RANK } from '../learning/mastery';
-import type { Competition, Settings } from '../learning/types';
+import type { Competition, Settings, TierId } from '../learning/types';
 import { exportPayload, validateImport } from '../persistence/schema';
 import { BackButton, Modal } from '../components/ui';
 import { narrationAvailable } from '../audio/speech';
@@ -31,7 +31,8 @@ export function ParentDashboard() {
   const profile = useProfile();
   const report = useMemo(() => (profile ? buildReport(profile, todayStr()) : null), [profile]);
   if (!profile || !report) return null;
-  const evidenced = SUBSKILLS.length - report.totals['not-assessed'];
+  const tier = tierOf(profile);
+  const evidenced = tier.subskills.length - report.totals['not-assessed'];
   const go = (a: (typeof report.nextActions)[number]['action']) => {
     if (a.kind === 'lesson' || a.kind === 'practice') launch(a.kind, { subskill: a.subskill });
     else if (a.kind === 'review') launch('review');
@@ -55,7 +56,7 @@ export function ParentDashboard() {
 
       <section className="card disclosure">
         <h2>{t('p.scope')}</h2>
-        <p>{t('p.scopeText', { attempts: report.attemptsTotal, evidenced, total: SUBSKILLS.length, notAssessed: report.totals['not-assessed'] })}</p>
+        <p>{t('p.scopeText', { attempts: report.attemptsTotal, evidenced, total: tier.subskills.length, notAssessed: report.totals['not-assessed'] })}</p>
         <p className="small muted">{t('p.noReadiness')}</p>
       </section>
 
@@ -94,7 +95,8 @@ export function ParentDashboard() {
         )}
       </section>
 
-      <section className="card">
+      {/* the worksheet table lists the Class 1 photographs */}
+      {tier.id === 'class1' && <section className="card">
         <h2>{t('p.coverage')}</h2>
         <table className="data">
           <thead><tr><th>{t('p.ref')}</th><th>{t('p.worksheetItem')}</th><th>{t('p.status')}</th></tr></thead>
@@ -104,7 +106,7 @@ export function ParentDashboard() {
             ))}
           </tbody>
         </table>
-      </section>
+      </section>}
 
       <section className="card">
         <h2>{t('p.byTopic')}</h2>
@@ -184,7 +186,7 @@ export function ParentDashboard() {
         <table className="data">
           <thead><tr><th>{t('p.skill')}</th><th>{t('p.state')}</th><th>{t('p.latest')}</th><th>{t('p.missing')}</th></tr></thead>
           <tbody>
-            {SUBSKILLS.map((s) => {
+            {tier.subskills.map((s) => {
               const e = report.evidence[s.id];
               return (
                 <tr key={s.id}>
@@ -246,8 +248,8 @@ function FluencyOffers() {
   const t = useT();
   const profile = useProfile();
   const report = useMemo(() => (profile ? buildReport(profile, todayStr()) : null), [profile]);
-  if (!report) return null;
-  const ready = SUBSKILLS.filter((s) => STATE_RANK[report.evidence[s.id].state] >= STATE_RANK['practising-independently'] && report.evidence[s.id].meetsAccuracy);
+  if (!profile || !report) return null;
+  const ready = tierOf(profile).subskills.filter((s) => STATE_RANK[report.evidence[s.id].state] >= STATE_RANK['practising-independently'] && report.evidence[s.id].meetsAccuracy);
   if (!ready.length) return <p className="small muted">{t('p.fluencyLocked')}</p>;
   return (
     <div className="row wrap">
@@ -408,6 +410,14 @@ export function SettingsScreen() {
           </select>
         </label>
         <p className="small muted">{t('pp.limitNote')}</p>
+        {ENABLED_TIERS.length > 1 && (
+          <label className="field-row"><span>{t('tier.pick')}</span>
+            <select value={tierOf(profile).id} onChange={(e) => store.updateProfile((p) => ({ ...p, tier: e.target.value as TierId }))} data-testid="tier-setting">
+              {ENABLED_TIERS.map((id) => <option key={id} value={id}>{t(TIERS[id].nameKey)}</option>)}
+            </select>
+            <small className="muted">{t('tier.keepNote')}</small>
+          </label>
+        )}
         <label className="check"><input type="checkbox" checked={openAll} onChange={(e) => set({ adventureOpenAll: e.target.checked })} data-testid="open-all" /> {t('pp.openAll')}</label>
         <label className="check"><input type="checkbox" checked={haptics} onChange={(e) => set({ haptics: e.target.checked })} data-testid="haptics-setting" /> {t('pp.haptics')}</label>
       </section>

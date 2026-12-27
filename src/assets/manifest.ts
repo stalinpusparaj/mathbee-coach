@@ -14,7 +14,8 @@ export interface SpriteAsset {
 /**
  * Raster sprites cut from the supplied asset sheets (tools/extract_assets.py), plus optional
  * art generated with tools/generate_art.mjs → tools/process_generated.py. Generated entries
- * are decorative or identify object kinds only; they never carry quantities or answers.
+ * are decorative or identify object kinds only; they never carry quantities or answers. The one
+ * exception is the honey kit (`honey_*`), rendered from exact geometry, not by an image model.
  */
 export const SPRITES: Record<string, SpriteAsset> = Object.fromEntries(
   [...(extracted as SpriteAsset[]), ...(generated as SpriteAsset[])].map((s) => [s.id, s]),

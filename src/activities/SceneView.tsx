@@ -8,6 +8,8 @@ import { LengthsScene } from './scenes/LengthsScene';
 import { ShapesScene } from './scenes/ShapesScene';
 import { PairsScene } from './scenes/PairsScene';
 import { AddScene, SubScene } from './scenes/ArithmeticScenes';
+import { HoneyScene, ColumnsScene } from './scenes/HoneyScenes';
+import { CombScene, ScalesScene, LineScene, StripsScene } from './scenes/AdvanceScenes';
 import { TrailScene, WeekScene, ClockScene, CalendarScene, StoryScene } from './scenes/TimeScenes';
 
 /**
@@ -30,7 +32,23 @@ export function SceneView(props: SkinnedSceneProps) {
     case 'clock': return <ClockScene {...props} />;
     case 'calendar': return <CalendarScene {...props} />;
     case 'story': return <StoryScene {...props} />;
+    case 'honey': return <HoneyScene {...props} />;
+    case 'columns': return <ColumnsScene {...props} />;
+    case 'comb': return <CombScene {...props} />;
+    case 'scales': return <ScalesScene {...props} />;
+    case 'line': return <LineScene {...props} />;
+    case 'strips': return <StripsScene {...props} />;
   }
+}
+
+/** The child is still busy with the honey shelves or the comb, so the keypad can wait. */
+export function handsBusy(q: SceneProps['q'], work: Record<string, unknown>): boolean {
+  const s = q.scene;
+  const done = (k: string) => (typeof work[k] === 'number' ? (work[k] as number) : 0);
+  if (s.type === 'columns') return !s.smudge && done('step') < s.digits;
+  if (s.type !== 'comb' || s.grid === 'area') return false;
+  if (s.mode === 'fill') return s.grid === 'hex' ? done('filled') < s.rows : !work.turned;
+  return s.mode === 'build' ? done('rows') !== s.rows || done('cells') !== s.cells : false;
 }
 
 /** Plain worksheet questions whose picture is not needed (text says it all). */

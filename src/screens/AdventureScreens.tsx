@@ -38,7 +38,8 @@ function useEvidence(profile: Profile | null): Ev {
 
 /** World colours, plus the painted world backdrop when that art is bundled (falls back to colour only). */
 const worldStyle = (w: WorldDef) => {
-  const art = spriteUrl(`world_${w.theme}`);
+  // Advance worlds have their own painting; the others use their theme's
+  const art = spriteUrl(`world_${w.id}`) ?? spriteUrl(`world_${w.theme}`);
   return { ...worldVars(w.theme), ...(art ? { '--world-art': `url(${art})` } : {}) } as CSSProperties;
 };
 
@@ -268,10 +269,11 @@ export function WorldMapScreen({ world }: { world: string }) {
           {listView ? t('advui.mapView') : t('advui.listView')}
         </button>
       </header>
-      <button type="button" className="btn primary flight-entry" onClick={() => store.setRoute({ name: 'flight', world: def.id })} data-testid={`flight-${def.id}`}>
+      {/* the flight question bank is Class 1 only for now */}
+      {!def.id.startsWith('a') && <button type="button" className="btn primary flight-entry" onClick={() => store.setRoute({ name: 'flight', world: def.id })} data-testid={`flight-${def.id}`}>
         <span className="fe-title">🐝 {t('flight.title')}</span>
         <span className="fe-hint">{t('flightui.enterHint')}</span>
-      </button>
+      </button>}
       {status.knowsPath && <p className="adv-note knows">🐝 {t('advui.knowsPath')}</p>}
       {hasSide && <p className="adv-note small">{t('advui.extraNote')}</p>}
 
