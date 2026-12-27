@@ -28,7 +28,9 @@ export async function answerCurrent(page: Page, correct = true) {
       break;
     case 'choice': {
       const id = correct ? a.value : a.options.find((o) => o.id !== a.value)!.id;
-      await page.getByTestId(`choice-${id}`).click();
+      // number stones are their own buttons
+      const stone = page.getByTestId(`stone-${id.slice(1)}`);
+      await (await page.getByTestId(`choice-${id}`).count() ? page.getByTestId(`choice-${id}`) : stone).click();
       break;
     }
     case 'order': {
@@ -37,6 +39,13 @@ export async function answerCurrent(page: Page, correct = true) {
       break;
     }
     case 'fields':
+      // Pollen Pairs: tap the two flowers (a wrong pair is any other two)
+      if (a.byScene && scene.type === 'pollen' && await page.getByTestId('pollen').count() && await page.locator('[data-testid^="flower-"]:not([disabled])').count()) {
+        const right = a.fields.map((f) => f.value);
+        const flowers = (scene as unknown as { flowers: number[] }).flowers;
+        for (const v of correct ? right : flowers.filter((x) => !right.includes(x)).slice(0, 2)) await page.getByTestId(`flower-${v}`).click();
+        break;
+      }
       for (const f of a.fields) {
         // the honey store is itself the input: tap its shelves
         if (a.byScene && await page.getByTestId(`more-${f.id}`).count()) {

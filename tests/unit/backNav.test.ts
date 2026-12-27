@@ -47,6 +47,12 @@ async function load() {
 const record = { id: 's', date: '2026-01-01' } as never;
 const ALL: { [K in Route['name']]: Extract<Route, { name: K }> } = {
   welcome: { name: 'welcome' },
+  comb: { name: 'comb' },
+  seedlings: { name: 'seedlings' },
+  honeys: { name: 'honeys' },
+  challenge: { name: 'challenge' },
+  'challenge-paper': { name: 'challenge-paper' },
+  'challenge-results': { name: 'challenge-results', result: { id: 'm' } as never },
   'profile-new': { name: 'profile-new' },
   profiles: { name: 'profiles' },
   controls: { name: 'controls' },
@@ -76,7 +82,7 @@ describe('parentOf', () => {
   it('covers every route: only the roots and the screens with their own sheets have no parent', async () => {
     const { nav } = await load();
     const noParent = Object.values(ALL).filter((r) => nav.parentOf(r) === null).map((r) => r.name).sort();
-    expect(noParent).toEqual(['map', 'mock', 'session', 'welcome']);
+    expect(noParent).toEqual(['challenge-paper', 'map', 'mock', 'session', 'welcome']);
   });
 
   it('Bee Flight goes back to its world map, or the garden map for a theme name', async () => {

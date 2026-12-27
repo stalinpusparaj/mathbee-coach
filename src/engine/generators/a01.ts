@@ -105,7 +105,169 @@ function closePair(rng: Rng, digits: 2 | 3): [number, number] {
   return [a, fromDigits({ ...d, t: d.t === 9 ? 8 : d.t + 1, o: rng.int(0, 9) })];
 }
 
+/** Ascending run of `n` numbers in equal steps with one of them pushed off by a little. */
+function brokenRun(rng: Rng): { shown: number[]; bad: number; right: number; step: number } {
+  const step = rng.pick([1, 2, 2, 5, 10]);
+  const start = step === 1 ? rng.int(11, 80) : rng.int(1, 9) * step + (step === 2 ? rng.int(0, 20) * 2 : 0);
+  const full = sequence(start, step, 'forward', 6);
+  const i = rng.int(1, 4);
+  const off = step === 1 ? rng.pick([10, -10]) : rng.pick([1, -1]);
+  return { shown: full.map((v, k) => (k === i ? v + off : v)), bad: full[i] + off, right: full[i], step };
+}
+
+const stones = (rng: Rng, n: number, lo: number, hi: number, keep: (v: number) => boolean = () => true): number[] => {
+  const out = new Set<number>();
+  for (let i = 0; out.size < n && i < 400; i++) { const v = rng.int(lo, hi); if (keep(v)) out.add(v); }
+  return [...out];
+};
+const stoneChoice = (values: number[], value: number): Generated['answer'] => ({ kind: 'choice', byScene: true, options: values.map((v) => opt(`n${v}`, num(v))), value: `n${value}` });
+
 export const A01: TemplateDef[] = [
+  {
+    id: 'a01-e-ordinal', category: 'A01', stage: 'explore', subskill: 'A01.ordinals', source: 'observed',
+    title: 'The 4th stone from the left or from the right',
+    generate: (rng) => {
+      const values = stones(rng, 6, 11, 99);
+      const right = rng.bool(0.4);
+      const k = rng.int(2, 5);
+      const value = right ? values[values.length - k] : values[k - 1];
+      return {
+        prompt: msg(right ? 'a01.ordinalRight' : 'a01.ordinalLeft', { k }),
+        plain: msg(right ? 'a01.ordinalRightPlain' : 'a01.ordinalLeftPlain', { k, list: values.join(', ') }),
+        scene: { type: 'run', values, ask: 'ordinal' },
+        answer: stoneChoice(values, value),
+        hints: [msg(right ? 'hint.a01.fromRight' : 'hint.a01.fromLeft'), msg('hint.a01.countTo', { k })],
+        explain: msg(right ? 'a01.explainOrdinalRight' : 'a01.explainOrdinalLeft', { k, value }),
+      };
+    },
+    diagnose: (q, r) => {
+      if (q.scene.type !== 'run' || q.answer.kind !== 'choice') return null;
+      const v = q.scene.values;
+      const at = v.indexOf(responseNumber(r) ?? -1);
+      const want = v.indexOf(Number(q.answer.value.slice(1)));
+      return at === v.length - 1 - want ? 'reversed-order' : Math.abs(at - want) === 1 ? 'off-by-one' : 'other';
+    },
+  },
+  {
+    id: 'a01-e-line', category: 'A01', stage: 'explore', subskill: 'A01.ordinals', source: 'observed',
+    title: 'Places in a line: how many behind, how many altogether',
+    generate: (rng) => {
+      const front = rng.int(3, 9);
+      const back = rng.int(3, 9);
+      if (rng.bool()) {
+        const total = front + rng.int(3, 20);
+        return {
+          prompt: msg('a01.behind', { total, k: front }),
+          scene: { type: 'steps', start: total, steps: [{ op: '−', n: front }], story: true },
+          answer: { kind: 'number', value: total - front, min: 0, max: 99 },
+          hints: [msg('hint.a01.behind', { k: front })],
+          explain: msg('a03.explainStory', { a: total, b: front, s: total - front }),
+        };
+      }
+      // Buzzy is counted from both ends, so one place is taken off again
+      return {
+        prompt: msg('a01.bothEnds', { a: front, b: back }),
+        scene: { type: 'steps', start: front, steps: [{ op: '+', n: back }, { op: '−', n: 1 }], story: true },
+        answer: { kind: 'number', value: front + back - 1, min: 0, max: 99 },
+        hints: [msg('hint.a01.bothEnds'), msg('hint.a01.takeOne')],
+        explain: msg('a01.explainBothEnds', { a: front, b: back, s: front + back - 1 }),
+      };
+    },
+    diagnose: (q, r) => (q.answer.kind === 'number' ? diagnoseNumber(q.answer.value, r) : null),
+  },
+  {
+    id: 'a01-p-even', category: 'A01', stage: 'practise', subskill: 'A01.oddEven', source: 'observed',
+    title: 'Find the even (or odd) number',
+    generate: (rng) => {
+      const even = rng.bool();
+      const others = stones(rng, 3, 11, 99, (v) => (v % 2 === 0) !== even);
+      const [value] = stones(rng, 1, 11, 99, (v) => (v % 2 === 0) === even);
+      const values = rng.shuffle([value, ...others]);
+      return {
+        prompt: msg(even ? 'a01.even' : 'a01.odd'), plain: msg(even ? 'a01.evenPlain' : 'a01.oddPlain'),
+        scene: { type: 'run', values, ask: even ? 'even' : 'odd' },
+        answer: stoneChoice(values, value),
+        hints: [msg('hint.a01.even'), msg('hint.a01.lastDigit')],
+        explain: msg(even ? 'a01.explainEven' : 'a01.explainOdd', { n: value, o: value % 10 }),
+      };
+    },
+    diagnose: () => 'other',
+  },
+  {
+    id: 'a01-p-nextEven', category: 'A01', stage: 'practise', subskill: 'A01.oddEven', source: 'observed',
+    title: 'The next even or odd number',
+    generate: (rng) => {
+      const n = rng.int(14, 96);
+      const even = n % 2 === 0;
+      return {
+        prompt: msg(even ? 'a01.nextEven' : 'a01.nextOdd', { n }),
+        scene: { type: 'trail', stones: [n - 2, n, null], rule: { step: 2, dir: 'forward' }, gapIds: ['g0'] },
+        answer: { kind: 'number', value: n + 2, min: 0, max: 100 },
+        hints: [msg('hint.a01.skipOne', { n: n + 1 }), msg('hint.a01.trail', { step: 2 })],
+        explain: msg('a01.explainMore', { k: 2, n, value: n + 2 }),
+      };
+    },
+    diagnose: (q, r) => (q.answer.kind === 'number' ? diagnoseNumber(q.answer.value, r) : null),
+  },
+  {
+    id: 'a01-p-intruder', category: 'A01', stage: 'practise', subskill: 'A01.patterns', source: 'observed',
+    title: 'The stone that breaks the run',
+    generate: (rng) => {
+      const { shown, bad, right, step } = brokenRun(rng);
+      return {
+        prompt: msg('a01.intruder'), plain: msg('a01.intruderPlain', { list: shown.join(', ') }),
+        scene: { type: 'run', values: shown, ask: 'intruder' },
+        answer: stoneChoice(shown, bad),
+        hints: [msg('hint.a01.stepBetween'), msg('hint.a01.stepIs', { step })],
+        explain: msg('a01.explainIntruder', { bad, right, step }),
+      };
+    },
+    diagnose: () => 'other',
+  },
+  {
+    id: 'a01-p-run', category: 'A01', stage: 'practise', subskill: 'A01.patterns', source: 'observed',
+    title: 'Carry a pattern on: steps of 2, 3, 5, 9 and 10',
+    generate: (rng) => {
+      const step = rng.pick([2, 3, 5, 9, 10]);
+      return trail(step === 5 || step === 10 ? rng.int(1, 6) * step : rng.int(1, 5) * step + (step === 2 ? rng.int(0, 10) * 2 : 0), step, 6, [rng.pick([2, 3]), 5]);
+    },
+  },
+  {
+    id: 'a01-a-extreme', category: 'A01', stage: 'apply', subskill: 'A01.digits', source: 'observed',
+    title: 'Greatest and smallest numbers with 1, 2 or 3 digits',
+    generate: (rng) => {
+      const digits = rng.pick([1, 2, 2, 3]);
+      const great = digits === 1 ? true : rng.bool();
+      const value = great ? 10 ** digits - 1 : 10 ** (digits - 1);
+      const values = rng.shuffle([value, ...[9, 10, 99, 100, 999].filter((v) => v !== value).sort((x, y) => Math.abs(Math.log(x / value)) - Math.abs(Math.log(y / value))).slice(0, 3)]);
+      return {
+        prompt: msg(great ? 'a01.greatestN' : 'a01.smallestN', { d: digits }),
+        scene: { type: 'run', values, ask: 'extreme' },
+        answer: stoneChoice(values, value),
+        hints: [msg('hint.a01.howManyDigits', { d: digits }), msg(great ? 'hint.a01.oneMoreBreaks' : 'hint.a01.oneLessBreaks')],
+        explain: msg(great ? 'a01.explainGreatest' : 'a01.explainSmallest', { d: digits, value }),
+      };
+    },
+    diagnose: () => 'other',
+  },
+  {
+    id: 'a01-a-form', category: 'A01', stage: 'apply', subskill: 'A01.digits', source: 'observed',
+    title: 'Make the greatest or smallest number from three digits',
+    generate: (rng) => {
+      const d = rng.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
+      const great = rng.bool();
+      const s = [...d].sort((x, y) => (great ? y - x : x - y));
+      const n = s[0] * 100 + s[1] * 10 + s[2];
+      return {
+        prompt: msg(great ? 'a01.formGreatest' : 'a01.formSmallest', { a: d[0], b: d[1], c: d[2] }),
+        scene: { type: 'honey', mode: 'build', n, digits: 3 },
+        answer: { kind: 'number', value: n, min: 0, max: 999 },
+        hints: [msg(great ? 'hint.a01.bigFirst' : 'hint.a01.smallFirst'), msg('hint.a01.eachOnce')],
+        explain: msg(great ? 'a01.explainFormGreatest' : 'a01.explainFormSmallest', { n }),
+      };
+    },
+    diagnose: storeDiag,
+  },
   {
     id: 'a01-e-build', category: 'A01', stage: 'explore', subskill: 'A01.tensOnes', source: 'observed',
     title: 'Hear a number to 99 and fill the honey store (tens and ones)',

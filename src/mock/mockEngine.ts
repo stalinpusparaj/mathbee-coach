@@ -61,6 +61,7 @@ export function scoreMock(m: MockState, date: string): { result: MockResult; att
   const result: MockResult = {
     id: m.id,
     kind: m.config.kind,
+    ...(m.config.challenge ? { challenge: m.config.challenge } : {}),
     date,
     total: items.length,
     correct,

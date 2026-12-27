@@ -4,6 +4,9 @@ import { GARDEN_ITEMS } from '../curriculum/curriculum';
 import { isIndependentEvidence } from './mastery';
 import { ADVANCE_WORLDS, STORY_WORLDS, friendLevelOf } from '../adventure/levels';
 import { tierOf } from '../curriculum/tiers';
+import { FACT_KEYS, litCount } from './facts';
+import { mistakeGarden } from './seedlings';
+import { RECIPES } from './honey';
 
 /**
  * Gamification that only ever goes up: garden levels from lifetime nectar and a sticker
@@ -88,6 +91,10 @@ export const STICKERS: Sticker[] = [
 /** Stickers of the Advance tier: each world's friend, and all of them. */
 export const ADVANCE_STICKERS: Sticker[] = [
   ...ADVANCE_WORLDS.map(({ id }) => ({ id: `world-friend-${id}`, icon: ICON_FRIEND[id], earned: (p: Profile) => bloomed(p, friendLevelOf(id)?.id) })),
+  { id: 'half-comb', icon: '🔶', earned: (p) => litCount(p) >= 18 },
+  { id: 'full-comb', icon: '🏵️', earned: (p) => litCount(p) >= FACT_KEYS.length },
+  { id: 'seed-bloomer', icon: '🌺', earned: (p) => mistakeGarden(p.attempts).blooms >= 5 },
+  { id: 'honey-cook', icon: '🍯', earned: (p) => (p.honeys?.length ?? 0) >= RECIPES.length },
   { id: 'academy-bee', icon: '🎓', earned: (p) => ADVANCE_WORLDS.every((w) => bloomed(p, friendLevelOf(w.id)?.id)) },
 ];
 const ALL_STICKERS = [...STICKERS, ...ADVANCE_STICKERS];

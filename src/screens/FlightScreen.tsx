@@ -15,12 +15,14 @@ import { Sprite } from '../components/art';
 import { ComboChip, FriendFace, HatBee } from '../components/Fun';
 import { pickSprite, spriteUrl } from '../assets/manifest';
 import { worldVars } from '../activities/journey';
-import { STORY_WORLDS, WORLD_BY_ID, type WorldDef } from '../adventure/levels';
+import { ADVANCE_WORLDS, STORY_WORLDS, WORLD_BY_ID, type WorldDef } from '../adventure/levels';
 import { COMBO_MILESTONES, currentHat } from '../learning/fun';
 import { displayName } from '../learning/gamification';
 import { todayStr } from '../learning/dates';
+import { factOf, factsToLight, recordFact } from '../learning/facts';
 import type { WorldId } from '../learning/types';
-import { GATES_PER_RUN, type FlightQuestion, type FlightSkill, type FlightWorld, type GateVisual } from '../flight/types';
+import { GATES_PER_RUN, type AnyFlightQuestion, type FlightQuestion, type FlightWorld, type GateVisual } from '../flight/types';
+import { advanceFlightQuestion, isAdvanceWorld } from '../flight/advance';
 import { correctLane, flightQuestion, gateAria, pictureAria, visualKey, visualLabel } from '../flight/questions';
 import { awardGate, canEarnFlightNectar, flightStars, flightWorldSummary, recordRun, type FlightWorldSummary } from '../flight/rewards';
 import { drawGateVisual, visualAspect } from '../three/gateArt';
@@ -131,7 +133,7 @@ const advance = (s: RunState): RunState => (s.index + 1 >= GATES_PER_RUN
  * The bee flew through gate `lane`. The right gate pays 'first' and moves on (or to the
  * finish); a different gate opens the "Let's look" sheet. Ignored unless flying.
  */
-export function flyThrough(s: RunState, q: FlightQuestion, lane: number): { state: RunState; paid: 'first' | null } {
+export function flyThrough(s: RunState, q: Pick<FlightQuestion, 'choices'>, lane: number): { state: RunState; paid: 'first' | null } {
   if (s.phase !== 'fly') return { state: s, paid: null };
   const l = clampLane(lane);
   const choice = q.choices[l];
@@ -140,7 +142,7 @@ export function flyThrough(s: RunState, q: FlightQuestion, lane: number): { stat
 }
 
 /** A pick in the "Let's look" sheet: the right one pays 'helped' and flies on; others are simply set aside. */
-export function lookPick(s: RunState, q: FlightQuestion, i: number): { state: RunState; paid: 'helped' | null } {
+export function lookPick(s: RunState, q: Pick<FlightQuestion, 'choices'>, i: number): { state: RunState; paid: 'helped' | null } {
   if (s.phase !== 'look') return { state: s, paid: null };
   const choice = q.choices[clampLane(i)];
   if (choice.correct) return { state: advance({ ...s, lane: clampLane(i), helped: s.helped + 1 }), paid: 'helped' };
@@ -150,14 +152,14 @@ export function lookPick(s: RunState, q: FlightQuestion, i: number): { state: Ru
 const newSeed = () => Math.floor(Math.random() * 1_000_000_000);
 
 /** Skills whose gates are read by looking (clocks, groups, shapes): their names in words would give the answer away. */
-const LOOK_SKILLS: readonly FlightSkill[] = ['compare', 'clock', 'shape2d', 'shape3d', 'odd'];
+const LOOK_SKILLS: readonly string[] = ['compare', 'clock', 'shape2d', 'shape3d', 'odd'];
 
 /**
  * Whether Buzzy's lane may be said in words (the chip under the steering row, and spoken while
  * steering): only for gates that already show words or numerals (numbers, day cards, pattern
  * emoji), never for clocks, groups or shapes, where the words would do the looking for the child.
  */
-export function laneWordsOk(skill: FlightSkill, v: GateVisual): boolean {
+export function laneWordsOk(skill: string, v: GateVisual): boolean {
   // gates that are words or sums ("half", "March", "half past 3", "3 + 4") are read aloud for pre-readers
   if (v.kind === 'word' || v.kind === 'expr') return true;
   if (LOOK_SKILLS.includes(skill)) return false;
@@ -221,6 +223,8 @@ function FlightRun({ world }: { world: string }) {
   const t = useT();
   const lang = useLang();
   const theme = flightTheme(world);
+  // an Advance world flies its own question bank, aimed at the Table Comb cells still to light
+  const advance = isAdvanceWorld(world) ? world : null;
   const show3d = use3D();
   const [run, setRun] = useState<RunState>(() => runStart(newSeed()));
   const runRef = useRef(run);
@@ -256,10 +260,15 @@ function FlightRun({ world }: { world: string }) {
   const accent = worldVars(theme)['--world-accent'];
 
   const { phase } = run;
+  // chosen once per flight, so a gate never changes while it is being flown
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const focus = useMemo(() => (advance && profile ? factsToLight(profile, today).slice(0, 6).map(factOf) : []), [advance, run.seed]);
   const active = phase === 'fly' || phase === 'look' || phase === 'finish';
   const q = useMemo(
-    () => (phase === 'intro' || phase === 'fly' || phase === 'look' ? flightQuestion(theme, run.seed, run.index) : null),
-    [theme, run.seed, run.index, phase],
+    () => (phase === 'intro' || phase === 'fly' || phase === 'look'
+      ? advance ? advanceFlightQuestion(advance, run.seed, run.index, focus) : flightQuestion(theme, run.seed, run.index)
+      : null),
+    [theme, advance, run.seed, run.index, phase, focus],
   );
   const running = !paused && (phase === 'fly' || phase === 'finish');
   const three = show3d && live3d;
@@ -297,7 +306,7 @@ function FlightRun({ world }: { world: string }) {
 
   // ---- narration ----
   const say = useCallback((text: string) => { if (narrationOn) speak(text, lang); }, [narrationOn, lang]);
-  const introLine = t(`flight.intro.${theme}`, { name: name || t('ui.friend') });
+  const introLine = t(advance ? `aflight.intro.${advance}` : `flight.intro.${theme}`, { name: name || t('ui.friend') });
   useEffect(() => {
     if (phase === 'intro') say(introLine);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -347,6 +356,7 @@ function FlightRun({ world }: { world: string }) {
     setRun(out.state);
     if (out.paid) {
       pay(out.paid, q.id);
+      if (q.fact) { const [a, b] = q.fact; store.updateProfile((p) => recordFact(p, a, b, today)); }
       rejoice(from, out.state.combo, false);
     }
     // a different gate: Buzzy simply lands and the sheet opens — no sound, no wobble, no haptic
@@ -409,11 +419,11 @@ function FlightRun({ world }: { world: string }) {
   const recordFinished = () => {
     const s = runRef.current;
     if (s.phase !== 'finish' && s.phase !== 'results') return;
-    const runId = `${theme}:${s.seed}`;
+    const runId = `${advance ?? theme}:${s.seed}`;
     store.updateProfile((p) => {
       if (p.flight?.lastRunId === runId) return p;
-      before.current = flightWorldSummary(p, theme);
-      return recordRun(p, { world: theme, date: today, gates: GATES_PER_RUN, firstTry: s.firstTry, helped: s.helped, bestCombo: s.bestCombo }, runId);
+      before.current = flightWorldSummary(p, advance ?? theme);
+      return recordRun(p, { world: theme, ...(advance ? { advance } : {}), date: today, gates: GATES_PER_RUN, firstTry: s.firstTry, helped: s.helped, bestCombo: s.bestCombo }, runId);
     });
   };
   useEffect(() => {
@@ -422,7 +432,7 @@ function FlightRun({ world }: { world: string }) {
     recordFinished();
     if (sound) sfx.fanfare();
     haptic('celebrate');
-    say(t(`flight.finish.${theme}`, { name: name || t('ui.friend') }));
+    say(t(advance ? `aflight.finish.${advance}` : `flight.finish.${theme}`, { name: name || t('ui.friend') }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, run.seed]);
 
@@ -520,6 +530,14 @@ function FlightRun({ world }: { world: string }) {
     // garden map (a theme name) stay with theme names, so Stop / back still lead to the garden map
     store.setRoute({ name: 'flight', world: world in WORLD_BY_ID ? worldIdForTheme(w) : w });
   };
+  const goAdvance = (id: WorldId) => {
+    stopSpeaking();
+    if (id === world) { resume(); return; }
+    recordFinished();
+    setPicking(false);
+    setPaused(false);
+    store.setRoute({ name: 'flight', world: id });
+  };
   const toGarden = () => {
     stopSpeaking();
     recordFinished();
@@ -531,7 +549,7 @@ function FlightRun({ world }: { world: string }) {
 
   if (!profile) return <div className="screen center"><p>{t('ui.loading')}</p></div>;
 
-  const art = spriteUrl(`world_${theme}`);
+  const art = (advance && spriteUrl(`world_${advance}`)) || spriteUrl(`world_${theme}`);
   const style = { ...worldVars(theme), ...(art ? { '--world-art': `url(${art})` } : {}) } as CSSProperties;
   const gateNo = Math.min(run.index + 1, GATES_PER_RUN);
   const choiceText = (v: GateVisual) => t(visualLabel(v));
@@ -539,8 +557,9 @@ function FlightRun({ world }: { world: string }) {
   const runStars = flightStars(run.firstTry, true);
   const newBest = phase === 'results' && isNewBest(before.current, runStars, run.bestCombo);
   const goal = nextGoal(runStars, theme);
+  const nextAdvance = advance ? ADVANCE_WORLDS[(ADVANCE_WORLDS.findIndex((w) => w.id === advance) + 1) % ADVANCE_WORLDS.length] : null;
   const goalText = goal.key === 'flightui.goal.world'
-    ? t(goal.key, { world: t(WORLD_BY_ID[worldIdForTheme(goal.p.world as FlightWorld)].nameKey) })
+    ? t(goal.key, { world: t(nextAdvance?.nameKey ?? WORLD_BY_ID[worldIdForTheme(goal.p.world as FlightWorld)].nameKey) })
     : t(goal.key, goal.p);
   const flat = (
     <Flight2D
@@ -688,7 +707,7 @@ function FlightRun({ world }: { world: string }) {
           <div className="fc-col">
           <div className="fr-friend"><FriendFace theme={theme} size={84} /><HatBee hat={hat} size={60} /></div>
           <h2>{name ? t('flight.results.title', { name }) : t('flight.results.titlePlain')}</h2>
-          <p>{t(`flight.finish.${theme}`, { name: name || t('ui.friend') })}</p>
+          <p>{t(advance ? `aflight.finish.${advance}` : `flight.finish.${theme}`, { name: name || t('ui.friend') })}</p>
           <p className="fr-line">{t('flight.results.gates', { n: GATES_PER_RUN })}</p>
           </div>
           <div className="fc-col">
@@ -742,7 +761,14 @@ function FlightRun({ world }: { world: string }) {
       {paused && picking && (
         <Modal title={t('flightui.pickWorld')} onClose={() => setPicking(false)}>
           <div className="f-worlds" role="list">
-            {FLIGHT_THEMES.map((w) => {
+            {advance ? ADVANCE_WORLDS.map((w) => (
+              <button key={w.id} type="button" role="listitem" className={`f-world ${w.id === advance ? 'here' : ''}`} style={worldVars(w.theme) as CSSProperties}
+                onClick={() => goAdvance(w.id)} aria-current={w.id === advance || undefined} data-testid={`flight-world-${w.id}`}>
+                <FriendFace theme={w.theme} size={44} />
+                <span className="f-world-name">{t(w.nameKey)}</span>
+                {w.id === advance && <span className="small f-world-here">{t('flightui.here')}</span>}
+              </button>
+            )) : FLIGHT_THEMES.map((w) => {
               const id = worldIdForTheme(w);
               const here = w === theme;
               return (
@@ -767,7 +793,7 @@ function FlightRun({ world }: { world: string }) {
  * big gate buttons on the world's painting; Buzzy hops between them (still under reduced motion).
  */
 export function Flight2D({ q, lane, theme, hat, accent, enabled, onPick, onFocusLane }: {
-  q: FlightQuestion | null; lane: number; theme: FlightWorld; hat: string | null; accent: string; enabled: boolean;
+  q: AnyFlightQuestion | null; lane: number; theme: FlightWorld; hat: string | null; accent: string; enabled: boolean;
   onPick: (i: number, el: HTMLElement) => void; onFocusLane: (i: number) => void;
 }) {
   const t = useT();

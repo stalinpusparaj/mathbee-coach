@@ -6,6 +6,7 @@ import { narrationAvailable, speak } from '../audio/speech';
 import { ALL_SUBSKILLS, CATEGORIES, CATEGORY_BY_ID, GARDEN_ITEMS } from '../curriculum/curriculum';
 import { tierOf } from '../curriculum/tiers';
 import { chapterRank } from '../learning/academy';
+import { AcademyCorner } from './AcademyScreens';
 import { evaluateAll, categoryBloom, isSecure, STATE_RANK } from '../learning/mastery';
 import { dueReviews } from '../learning/review';
 import { isUnlocked } from '../learning/planner';
@@ -251,8 +252,7 @@ export function GardenMapScreen() {
         </div>
       </section>
 
-      {/* Bee Flight's question bank is Class 1 only for now */}
-      {!chapters && <FlightCard profile={profile} fallback={flightWorld} />}
+      {chapters ? <AcademyCorner profile={profile} /> : <FlightCard profile={profile} fallback={flightWorld} />}
 
       <QuestCard profile={profile} />
       <GiftBox profile={profile} />

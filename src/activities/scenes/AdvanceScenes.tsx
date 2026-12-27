@@ -1,4 +1,4 @@
-import { num, SOLUTION } from '../sceneTypes';
+import { arr, num, SOLUTION } from '../sceneTypes';
 import type { SkinnedSceneProps } from './skins';
 import type { StripKind } from '../../engine/types';
 import { PLACES, digitsOf } from '../../engine/math';
@@ -260,6 +260,113 @@ export function StripsScene({ q, work, setWork, interactive, reveal, bw }: Skinn
           {picked && <p className="scene-note" role="status">{t('strips.again')}</p>}
         </>
       )}
+    </div>
+  );
+}
+
+// ---------- mini-games ----------
+
+/** A row of number stones: tap the one the question asks for. */
+export function RunScene({ q, response, setResponse, interactive, reveal, bw }: SkinnedSceneProps) {
+  const t = useT();
+  if (q.scene.type !== 'run' || q.answer.kind !== 'choice') return null;
+  const solved = reveal >= SOLUTION;
+  const picked = solved ? q.answer.value : response?.kind === 'choice' ? response.value : null;
+  const { values, ask } = q.scene;
+  return (
+    <div className={`scene run ask-${ask} ${bw ? 'bw' : ''}`} data-testid="run">
+      {ask === 'ordinal' && <p className="run-ends" aria-hidden><span>← {t('run.left')}</span><span>{t('run.right')} →</span></p>}
+      <ol className="stones">
+        {values.map((v, i) => (
+          <li key={v} className={`stone pick ${picked === `n${v}` ? 'on' : ''}`}>
+            <button type="button" onClick={() => setResponse({ kind: 'choice', value: `n${v}` })} disabled={!interactive} aria-pressed={picked === `n${v}`} data-pitch={i} data-testid={`stone-${v}`}>{v}</button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** Pollen Pairs: tap two flowers; Buzzy carries their pollen together. Tapping a chosen flower lets it go. */
+export function PollenScene({ q, work, setWork, setResponse, interactive, reveal, bw }: SkinnedSceneProps) {
+  const t = useT();
+  if (q.scene.type !== 'pollen' || q.answer.kind !== 'fields') return null;
+  const { flowers, goal, op } = q.scene;
+  const solved = reveal >= SOLUTION;
+  const chosen = solved ? q.answer.fields.map((f) => f.value) : arr<number>(work.chosen);
+  const tap = (v: number) => {
+    const next = chosen.includes(v) ? chosen.filter((x) => x !== v) : [...chosen.slice(-1), v];
+    setWork({ ...work, chosen: next });
+    const [a, b] = [...next].sort((x, y) => x - y);
+    setResponse({ kind: 'fields', values: { lo: a ?? null, hi: b ?? null } });
+  };
+  return (
+    <div className={`scene pollen ${bw ? 'bw' : ''}`} data-testid="pollen">
+      <p className="pollen-goal" aria-live="polite"><span>{chosen[0] ?? '?'}</span> {op} <span>{chosen[1] ?? '?'}</span> = <strong>{goal}</strong></p>
+      <div className="flowers" role="group" aria-label={t('pollen.flowers')}>
+        {flowers.map((v, i) => (
+          <button key={v} type="button" className={`flower f${i % 3} ${chosen.includes(v) ? 'on' : ''}`} onClick={() => tap(v)} disabled={!interactive} aria-pressed={chosen.includes(v)} data-pitch={i} data-testid={`flower-${v}`}>
+            <svg viewBox="-12 -12 24 24" aria-hidden>{Array.from({ length: 6 }, (_, k) => <ellipse key={k} cx="0" cy="-7" rx="4.4" ry="5" transform={`rotate(${k * 60})`} />)}<circle r="6.6" /></svg>
+            <span>{v}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const HOPS = [100, 10, 1];
+/** Frog Hops: travel along the line; the hops stay drawn, and their sum is the distance. */
+export function HopsScene({ q, work, setWork, interactive, reveal, bw }: SkinnedSceneProps) {
+  const t = useT();
+  if (q.scene.type !== 'hops') return null;
+  const { from, to } = q.scene;
+  const solved = reveal >= SOLUTION;
+  const best: number[] = [];
+  for (let left = to - from; left > 0;) { const h = HOPS.find((x) => x <= left)!; best.push(h); left -= h; }
+  const hops = solved ? best : arr<number>(work.hops);
+  const at = from + hops.reduce((s, h) => s + h, 0);
+  const X = (v: number) => 14 + ((v - from) / (to - from)) * 292;
+  let x = from;
+  return (
+    <div className={`scene line hops ${bw ? 'bw' : ''}`} data-testid="hops" data-at={at}>
+      <svg viewBox="0 0 320 96" role="img" aria-label={t('line.gap', { a: from, b: to })}>
+        <line x1="8" x2="312" y1="70" y2="70" className="axis" />
+        {[from, to].map((v) => <g key={v}><circle cx={X(v)} cy="70" r="6" className="stop" /><text x={X(v)} y="90" className="card-text">{v}</text></g>)}
+        {hops.map((h, i) => { const a = X(x); x += h; const b = X(x); return <path key={i} d={`M${a} 66 Q${(a + b) / 2} ${60 - Math.min(44, 10 + (b - a) / 2)} ${b} 66`} className={`hop h${h}`} />; })}
+        <text x={X(at)} y="60" className="frog" aria-hidden>🐸</text>
+      </svg>
+      <p className="hop-now" aria-live="polite">{t('hops.at', { n: at })}</p>
+      {interactive && !solved && (
+        <div className="scene-tools center">
+          {HOPS.map((h) => <button key={h} type="button" className="btn small" onClick={() => setWork({ ...work, hops: [...hops, h] })} disabled={at + h > to} data-testid={`hop-${h}`}>+{h}</button>)}
+          <button type="button" className="btn small secondary" onClick={() => setWork({ ...work, hops: hops.slice(0, -1) })} disabled={!hops.length}>{t('ui.undo')}</button>
+        </div>
+      )}
+      {(at === to || reveal >= 2) && <p className="hop-list">{HOPS.filter((h) => hops.includes(h)).map((h) => `${hops.filter((x2) => x2 === h).length} × ${h}`).join('  +  ')}</p>}
+    </div>
+  );
+}
+
+/** A chain of changes: what is known is shown, the results in between come with help. */
+export function StepsScene({ q, reveal, bw }: SkinnedSceneProps) {
+  if (q.scene.type !== 'steps') return null;
+  const { start, steps, story } = q.scene;
+  const solved = reveal >= SOLUTION;
+  let v = start;
+  return (
+    <div className={`scene steps ${bw ? 'bw' : ''}`} data-testid="steps">
+      <span className="step-box">{start}</span>
+      {steps.map((s, i) => {
+        v = s.op === '+' ? v + s.n : s.op === '−' ? v - s.n : v * s.n;
+        const last = i === steps.length - 1;
+        return (
+          <span key={i} className="step-pair">
+            <span className="step-arrow">{story && reveal < 1 ? '?' : `${s.op} ${s.n}`}</span>
+            <span className={`step-box ${solved || (!last && reveal >= 2) ? '' : 'ask'}`}>{solved || (!last && reveal >= 2) ? v : '?'}</span>
+          </span>
+        );
+      })}
     </div>
   );
 }

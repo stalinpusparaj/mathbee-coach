@@ -23,6 +23,13 @@ export type FlightSkill =
   | 'grow' | 'riddle' // trail
   | 'countShape' | 'fraction' | 'faces' | 'later' | 'month' | 'timeFact' | 'longHand' | 'duration'; // town
 
+/** The Advance worlds' own bank (src/flight/advance.ts). */
+export type AdvanceFlightSkill =
+  | 'worth' | 'jump' | 'middle' | 'biggest' | 'even' // a1
+  | 'sum2' | 'to100' | 'three' | 'roundAdd' // a2
+  | 'take2' | 'gapTo' | 'roundTake' | 'missingTake' // a3
+  | 'table' | 'tableGap' | 'inTable'; // a4
+
 export type ShapeId = 'triangle' | 'square' | 'rectangle' | 'circle' | 'pentagon' | 'hexagon' | 'octagon' | 'cube' | 'sphere' | 'cone' | 'cylinder';
 
 /** What a gate (or a prompt picture) shows. Drawn from data, never from generated art. */
@@ -40,21 +47,28 @@ export type GateVisual =
 
 export interface FlightChoice { id: string; visual: GateVisual; correct: boolean }
 
-export interface FlightQuestion {
+export interface FlightQuestion<S extends string = FlightSkill> {
   id: string; // stable: `${world}:${seed}:${index}`
   world: FlightWorld;
-  skill: FlightSkill;
+  skill: S;
   prompt: Msg; // spoken and shown in the HUD; must not reveal the answer
   picture?: GateVisual[]; // shown above the path (things to count, the pattern so far, the clock…)
   choices: [FlightChoice, FlightChoice, FlightChoice]; // exactly one correct, all visually distinct
+  /** Advance table gates: the multiplication fact, for the Table Comb */
+  fact?: [number, number];
   help: Msg; // "Let's look with Buzzy" tip after a wrong gate (never says "wrong")
 }
+
+/** A question from either bank. */
+export type AnyFlightQuestion = FlightQuestion<FlightSkill | AdvanceFlightSkill>;
 
 /** One finite run: 8 gates, then the world's friend waits at the finish. */
 export const GATES_PER_RUN = 8;
 
 export interface FlightRunResult {
   world: FlightWorld;
+  /** set for flights in an Advance world: kept apart from the Class 1 world bests */
+  advance?: string;
   date: string;
   gates: number;
   firstTry: number; // gates flown through right on the first choice

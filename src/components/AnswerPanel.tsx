@@ -40,6 +40,7 @@ export function AnswerPanel({ answer, response, onChange, disabled, sceneInput, 
     case 'number':
       return <NumberAnswer value={response?.kind === 'number' ? response.value : null} max={answer.max ?? 100} onChange={(v) => onChange({ kind: 'number', value: v })} disabled={disabled} fold={foldKeypad} />;
     case 'choice':
+      if (sceneInput && answer.byScene) return null;
       return <ChoiceAnswer options={answer.options} value={response?.kind === 'choice' ? response.value : null} onChange={(v) => onChange({ kind: 'choice', value: v })} disabled={disabled} />;
     case 'order':
       return <OrderAnswer items={answer.items} value={response?.kind === 'order' ? response.value : []} onChange={(v) => onChange({ kind: 'order', value: v })} disabled={disabled} />;

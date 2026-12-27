@@ -9,7 +9,7 @@ import { ShapesScene } from './scenes/ShapesScene';
 import { PairsScene } from './scenes/PairsScene';
 import { AddScene, SubScene } from './scenes/ArithmeticScenes';
 import { HoneyScene, ColumnsScene } from './scenes/HoneyScenes';
-import { CombScene, ScalesScene, LineScene, StripsScene } from './scenes/AdvanceScenes';
+import { CombScene, ScalesScene, LineScene, StripsScene, RunScene, PollenScene, HopsScene, StepsScene } from './scenes/AdvanceScenes';
 import { TrailScene, WeekScene, ClockScene, CalendarScene, StoryScene } from './scenes/TimeScenes';
 
 /**
@@ -38,6 +38,10 @@ export function SceneView(props: SkinnedSceneProps) {
     case 'scales': return <ScalesScene {...props} />;
     case 'line': return <LineScene {...props} />;
     case 'strips': return <StripsScene {...props} />;
+    case 'run': return <RunScene {...props} />;
+    case 'pollen': return <PollenScene {...props} />;
+    case 'hops': return <HopsScene {...props} />;
+    case 'steps': return <StepsScene {...props} />;
   }
 }
 
@@ -46,6 +50,7 @@ export function handsBusy(q: SceneProps['q'], work: Record<string, unknown>): bo
   const s = q.scene;
   const done = (k: string) => (typeof work[k] === 'number' ? (work[k] as number) : 0);
   if (s.type === 'columns') return !s.smudge && done('step') < s.digits;
+  if (s.type === 'hops') return s.from + (Array.isArray(work.hops) ? (work.hops as number[]).reduce((a, h) => a + h, 0) : 0) !== s.to;
   if (s.type !== 'comb' || s.grid === 'area') return false;
   if (s.mode === 'fill') return s.grid === 'hex' ? done('filled') < s.rows : !work.turned;
   return s.mode === 'build' ? done('rows') !== s.rows || done('cells') !== s.cells : false;

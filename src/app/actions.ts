@@ -4,6 +4,9 @@ import type { CategoryId, Mode, Stage } from '../engine/types';
 import type { Profile, Slot, MockConfig, TierId } from '../learning/types';
 import { ENABLED_TIERS } from '../curriculum/tiers';
 import { keepRanks } from '../learning/academy';
+import { planFacts, recordSessionFacts } from '../learning/facts';
+import { planSeedlings } from '../learning/seedlings';
+import { createChallenge, type ChallengeSize } from '../mock/challenge';
 import { todayStr } from '../learning/dates';
 import { planAssessment, planCategoryPractice, planDaily, planFluency, planLesson, planPractice, planReview, planWorksheet, questionCount } from '../learning/planner';
 import { endSession, startSession } from '../learning/session';
@@ -34,7 +37,7 @@ export function selectProfile(id: string) {
   const app = store.get().app;
   store.setApp({ ...app, activeProfileId: id });
   const p = app.profiles.find((x) => x.id === id);
-  store.setRoute(p?.activeSession ? { name: 'session' } : p?.activeMock && !p.activeMock.submitted ? { name: 'mock' } : { name: 'map' });
+  store.setRoute(p?.activeSession ? { name: 'session' } : p?.activeMock && !p.activeMock.submitted && !p.activeMock.config.challenge ? { name: 'mock' } : { name: 'map' });
 }
 
 export interface LaunchOpts { category?: CategoryId; stage?: Stage; subskill?: string; categories?: CategoryId[] }
@@ -71,6 +74,28 @@ export function launch(mode: Mode, opts: LaunchOpts = {}): boolean {
   return true;
 }
 
+/** Start a short practice from a ready plan (Table Comb, Mistake Garden). */
+function launchPlan(make: (p: Profile) => Slot[]): boolean {
+  const p = active();
+  if (!p) return false;
+  if (sessionEndDue(p, todayStr())) { store.setRoute({ name: 'session-end' }); return false; }
+  const plan = make(p);
+  if (!plan.length) return false;
+  store.updateProfile((pr) => startSession(pr, newId('s'), 'practice', plan, Date.now()));
+  store.setRoute({ name: 'session' });
+  return true;
+}
+export const launchFacts = (first?: string) => launchPlan((p) => planFacts(createRng(freshSeed()), p, todayStr(), first));
+export const launchSeedlings = () => launchPlan((p) => planSeedlings(createRng(freshSeed()), p, todayStr()));
+
+export function startChallenge(size: ChallengeSize) {
+  const p = active();
+  if (!p) return;
+  const m = createChallenge(createRng(freshSeed()), newId('m'), size, Date.now(), !!p.settings.challengeClock);
+  store.updateProfile((pr) => ({ ...pr, activeMock: m }));
+  store.setRoute({ name: 'challenge-paper' });
+}
+
 /**
  * Start an adventure level. Returns false when the level is unknown or still a closed bud,
  * or when the parent's daily limit is reached (checked between levels only — then the
@@ -102,8 +127,9 @@ export function closeSession() {
   const today = todayStr();
   const ended = endSession(p, today, Date.now());
   const { record } = ended;
+  const sid = p.activeSession.id;
   const withRanks = (pr: Profile) => keepRanks(pr, evaluateAll(pr.attempts, pr.settings.mastery));
-  const profile = withRanks(ended.profile);
+  const profile = withRanks(recordSessionFacts(ended.profile, sid));
   if (adv && record) {
     // adventure: keep the best result, pay each newly reached star once, show the blooms
     const prevStars = starsOf(p, adv.levelId);
@@ -147,5 +173,5 @@ export function submitMock() {
     mockHistory: [...pr.mockHistory.filter((r) => r.id !== result.id), result],
     attempts: [...pr.attempts.filter((a) => a.sessionId !== m.id), ...attempts],
   }));
-  store.setRoute({ name: 'mock-results', result });
+  store.setRoute(result.challenge ? { name: 'challenge-results', result } : { name: 'mock-results', result });
 }

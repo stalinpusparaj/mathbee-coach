@@ -177,7 +177,7 @@ export function MockScreen() {
   return (
     <div className="screen mock" data-testid="mock">
       <header className="topbar">
-        <span className="chip">{t(m.config.kind === 'official' ? 'ui.officialShort' : 'ui.genericShort')}</span>
+        <span className="chip">{t(m.config.challenge ? 'chal.title' : m.config.kind === 'official' ? 'ui.officialShort' : 'ui.genericShort')}</span>
         <span>{t('ui.questionOf', { n: m.current + 1, total: m.questions.length })}</span>
         <span className={timeUp ? 'warn' : ''}>{limit !== null ? t('ui.minutesLeft', { n: Math.max(0, limit - elapsedMin) }) : t('ui.noTimeLimit')}</span>
       </header>
@@ -206,6 +206,8 @@ export function MockScreen() {
           <div className="row">
             <button type="button" className="btn primary" onClick={() => { setConfirm(false); submitMock(); }} data-testid="confirm-submit">{t('ui.yesSubmit')}</button>
             <button type="button" className="btn secondary" onClick={() => setConfirm(false)}>{t('ui.keepWorking')}</button>
+            {/* a Bee Challenge can be put down and finished another day */}
+            {m.config.challenge && <button type="button" className="btn secondary" onClick={() => store.setRoute({ name: 'map' })} data-testid="challenge-later">{t('chal.later')}</button>}
           </div>
         </Modal>
       )}

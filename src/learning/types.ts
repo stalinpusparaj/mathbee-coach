@@ -167,6 +167,8 @@ export interface FlightStats {
   best?: Partial<Record<JourneyTheme, { combo: number; firstTry: number }>>;
   /** world chosen on the garden card or flown last (the garden map's "current flight world" and the home scene) */
   lastWorld?: JourneyTheme;
+  /** Advance worlds (a1–a4): finished runs and bests, apart from the Class 1 worlds */
+  advance?: Record<string, { runs: number; combo: number; firstTry: number }>;
 }
 
 export interface MockConfig {
@@ -176,6 +178,8 @@ export interface MockConfig {
   navigation: 'free' | 'forward';
   categories: CategoryId[];
   marksPerQuestion: number;
+  /** a Bee Challenge paper (Advance tier) */
+  challenge?: 'sprint' | 'half' | 'full';
 }
 
 export interface MockState {
@@ -192,6 +196,7 @@ export interface MockState {
 export interface MockResult {
   id: string;
   kind: 'generic' | 'official';
+  challenge?: MockConfig['challenge'];
   date: DateStr;
   total: number;
   correct: number;
@@ -218,6 +223,8 @@ export interface Settings {
   /** daily play limit in minutes (0 = off); checked only between levels and sessions */
   dailyLimitMin: 0 | 15 | 20 | 30;
   haptics: boolean;
+  /** grown-up choice: show the minutes left in a Bee Challenge (off by default) */
+  challengeClock?: boolean;
 }
 
 export interface Competition {
@@ -259,6 +266,10 @@ export interface Profile {
   /** hat chosen for the bee (unlocked by garden level) */
   beeHat?: string | null;
   screened: CategoryId[];
+  /** Table Comb: days (at most two) each fact was answered right first try, keys '3x8' */
+  facts?: Record<string, DateStr[]>;
+  /** honeys made from the recipe book */
+  honeys?: string[];
   /** adventure map progress (optional: older saves are filled in on load) */
   adventure?: AdventureProgress;
   /** Bee Flight totals (optional: absent until the first finished flight) */

@@ -5,6 +5,8 @@ import { emptyAdventure } from '../adventure/progress';
 import { isValidDateStr } from '../learning/dates';
 import { getTemplate } from '../engine/registry';
 import { cleanFlightStats } from '../flight/rewards';
+import { cleanFacts } from '../learning/facts';
+import { cleanHoneys } from '../learning/honey';
 import { SUBSKILL_BY_ID } from '../curriculum/curriculum';
 import { TIERS } from '../curriculum/tiers';
 
@@ -74,6 +76,9 @@ function fillDefaults(p: Profile): Profile {
     adventure: cleanAdventure(p.adventure),
     // Bee Flight totals stay optional: absent until the first finished flight
     flight: cleanFlightStats(p.flight),
+    // Honey Academy extras stay optional too
+    facts: cleanFacts(p.facts, isValidDateStr),
+    honeys: cleanHoneys(p.honeys),
   };
 }
 
@@ -85,6 +90,7 @@ function cleanSettings(s: Settings): Settings {
     ...s,
     adventureOpenAll: typeof s.adventureOpenAll === 'boolean' ? s.adventureOpenAll : DEFAULT_SETTINGS.adventureOpenAll,
     dailyLimitMin: DAILY_LIMITS.includes(s.dailyLimitMin) ? s.dailyLimitMin : DEFAULT_SETTINGS.dailyLimitMin,
+    challengeClock: s.challengeClock === true,
     haptics: typeof s.haptics === 'boolean' ? s.haptics : DEFAULT_SETTINGS.haptics,
   };
 }

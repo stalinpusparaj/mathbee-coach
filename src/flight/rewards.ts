@@ -66,6 +66,12 @@ export function recordRun(profile: Profile, result: FlightRunResult, runId?: str
   const gates = int(result.gates, GATES_PER_RUN);
   const firstTry = int(result.firstTry, gates);
   const helped = int(result.helped, gates - firstTry);
+  if (result.advance) {
+    const combo = int(result.bestCombo, firstTry);
+    const was = prev.advance?.[result.advance];
+    const now = { runs: (was?.runs ?? 0) + 1, combo: Math.max(was?.combo ?? 0, combo), firstTry: Math.max(was?.firstTry ?? 0, firstTry) };
+    return { ...profile, flight: { ...prev, runs: prev.runs + 1, gates: prev.gates + gates, firstTry: prev.firstTry + firstTry, helped: (prev.helped ?? 0) + helped, advance: { ...prev.advance, [result.advance]: now }, ...(runId !== undefined ? { lastRunId: runId.slice(0, 80) } : {}) } };
+  }
   const byWorld = { ...emptyFlightStats().byWorld, ...prev.byWorld };
   byWorld[result.world] = (byWorld[result.world] ?? 0) + 1;
   // a streak is a run of first-try gates, so it can never be longer than the first tries
@@ -113,6 +119,14 @@ export function cleanFlightStats(raw: unknown): FlightStats | undefined {
     }
     if (Object.keys(best).length) out.best = best;
   }
+  if (f.advance && typeof f.advance === 'object' && !Array.isArray(f.advance)) {
+    const adv: NonNullable<FlightStats['advance']> = {};
+    for (const w of ['a1', 'a2', 'a3', 'a4']) {
+      const b = (f.advance as Record<string, unknown>)[w] as { runs?: unknown; combo?: unknown; firstTry?: unknown } | undefined;
+      if (b && typeof b === 'object') adv[w] = { runs: int(b.runs, MAX), combo: int(b.combo, GATES_PER_RUN), firstTry: int(b.firstTry, GATES_PER_RUN) };
+    }
+    if (Object.keys(adv).length) out.advance = adv;
+  }
   if (typeof f.lastWorld === 'string' && (WORLDS as string[]).includes(f.lastWorld)) out.lastWorld = f.lastWorld;
   return out;
 }
@@ -135,10 +149,13 @@ export function flightStars(bestFirstTry: number, finished: boolean): 0 | 1 | 2 
 }
 
 /** One flight world at a glance (the garden map card, the parent dashboard). */
-export function flightWorldSummary(p: Profile, world: FlightWorld): FlightWorldSummary {
+export function flightWorldSummary(p: Profile, world: FlightWorld | string): FlightWorldSummary {
   const f = p.flight;
-  if (!f || !WORLDS.includes(world)) return { stars: 0, bestCombo: 0, runs: 0 };
-  const runs = f.byWorld?.[world] ?? 0;
-  const best = f.best?.[world];
+  const adv = f?.advance?.[world];
+  if (adv) return { stars: flightStars(adv.firstTry, adv.runs > 0), bestCombo: adv.combo, runs: adv.runs };
+  if (!f || !(WORLDS as string[]).includes(world)) return { stars: 0, bestCombo: 0, runs: 0 };
+  const w = world as FlightWorld;
+  const runs = f.byWorld?.[w] ?? 0;
+  const best = f.best?.[w];
   return { stars: flightStars(best?.firstTry ?? 0, runs > 0 || !!best), bestCombo: best?.combo ?? 0, runs };
 }

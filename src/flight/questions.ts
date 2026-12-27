@@ -1069,6 +1069,6 @@ export function flightRun(world: FlightWorld, seed: number): FlightQuestion[] {
 }
 
 /** Lane (0–2) of the correct gate. */
-export function correctLane(q: FlightQuestion): number {
+export function correctLane(q: Pick<FlightQuestion, 'choices'>): number {
   return q.choices.findIndex((c) => c.correct);
 }

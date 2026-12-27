@@ -108,7 +108,86 @@ const storyDiag: TemplateDef['diagnose'] = (q, r) => {
 };
 export { storyDiag };
 
+/** Everyday stories with small numbers (sums within 100): most of a real paper's story questions. */
+const SMALL_ADD: StoryDef[] = [{ key: 'a02.small.kites', fit: 'join' }, { key: 'a02.small.bus', fit: 'join' }, { key: 'a02.small.bangles', fit: 'join' }];
+const SMALL_START: StoryDef[] = [{ key: 'a02.small.marbles', fit: 'take' }, { key: 'a02.small.age', fit: 'compare' }, { key: 'a02.small.bananas', fit: 'take' }];
+
+type PollenOp = '+' | '×' | '−';
+const POLLEN_KEY: Record<PollenOp, string> = { '+': 'add', '×': 'times', '−': 'apart' };
+const reach = (op: PollenOp, x: number, y: number) => (op === '+' ? x + y : op === '×' ? x * y : Math.abs(x - y));
+
+/** Pollen Pairs: six flowers, exactly one pair makes the goal. */
+export function pollen(rng: Rng, pair: [number, number], goal: number, op: PollenOp, lo: number, hi: number): Generated {
+  const f = new Set<number>(pair);
+  for (let i = 0; f.size < 6 && i < 300; i++) {
+    const v = rng.int(lo, hi);
+    if (![...f].some((x) => reach(op, x, v) === goal)) f.add(v);
+  }
+  if (f.size < 6) throw new Error('no flowers'); // the registry re-rolls
+  const flowers = rng.shuffle([...f]);
+  const [a, b] = [...pair].sort((x, y) => x - y);
+  const k = POLLEN_KEY[op];
+  return {
+    prompt: msg(`pollen.${k}`, { goal }),
+    plain: msg(`pollen.${k}Plain`, { goal, list: flowers.join(', ') }),
+    scene: { type: 'pollen', flowers, goal, op },
+    answer: { kind: 'fields', byScene: true, fields: [{ id: 'lo', label: msg('pollen.first'), value: a }, { id: 'hi', label: msg('pollen.second'), value: b }] },
+    hints: [msg(op === '+' ? 'hint.pollen.ones' : op === '×' ? 'hint.pollen.table' : 'hint.pollen.apart', { goal, o: goal % 10 }), msg('hint.pollen.try', { a })],
+    explain: op === '+' ? msg('a02.explain', { a, b, s: goal }) : op === '×' ? msg('pollen.explainTimes', { a, b, s: goal }) : msg('a03.explainStory', { a: b, b: a, s: goal }),
+  };
+}
+
 export const A02: TemplateDef[] = [
+  {
+    id: 'a02-e-pollen', category: 'A02', stage: 'explore', subskill: 'A02.makeHundred', source: 'prerequisite',
+    title: 'Pollen Pairs: tap the two flowers that make 100',
+    generate: (rng) => { const goal = rng.pick([50, 100, 100]); const a = rng.int(6, goal - 6); return pollen(rng, [a, goal - a], goal, '+', 5, goal - 5); },
+    diagnose: (q, r) => (q.scene.type === 'pollen' && r.kind === 'fields' && (r.values.lo ?? 0) + (r.values.hi ?? 0) === q.scene.goal + 10 ? 'regroup-missed' : 'other'),
+  },
+  {
+    id: 'a02-e-story', category: 'A02', stage: 'explore', subskill: 'A02.words100', source: 'observed',
+    title: 'Small stories: two parts together (within 100)',
+    generate: (rng) => { const a = rng.int(8, 48); const b = rng.int(6, 45); return story(rng, rng.pick(SMALL_ADD), a, b, 'whole', a + b, 'a02.explainStory', 'eq.add'); },
+    diagnose: (q, r) => storyDiag!(q, r),
+  },
+  {
+    id: 'a02-e-storyStart', category: 'A02', stage: 'explore', subskill: 'A02.words100', source: 'observed',
+    title: 'Small stories: how many at first, or the bigger amount (within 100)',
+    generate: (rng) => { const a = rng.int(6, 40); const b = rng.int(5, 45); return story(rng, rng.pick(SMALL_START), a, b, 'whole', a + b, 'a02.explainStory', 'eq.add'); },
+    diagnose: (q, r) => storyDiag!(q, r),
+  },
+  {
+    id: 'a02-p-three', category: 'A02', stage: 'practise', subskill: 'A02.three', source: 'observed',
+    title: 'Add three numbers: look for a ten first',
+    generate: (rng) => {
+      const x = rng.int(2, 8);
+      const [a, b, c] = rng.shuffle(rng.bool(0.7) ? [x, 10 - x, rng.int(2, 9)] : [rng.int(3, 9), rng.int(3, 9), rng.int(3, 9)]);
+      return {
+        prompt: msg('a02.three', { a, b, c }), plain: msg('eq.add3', { a, b, c }),
+        scene: { type: 'steps', start: a, steps: [{ op: '+', n: b }, { op: '+', n: c }] },
+        answer: { kind: 'number', value: a + b + c, min: 0, max: 100 },
+        hints: [msg('hint.a02.findTen'), msg('hint.a02.thenThird')],
+        explain: msg('a02.explainThree', { a, b, c, s: a + b + c }),
+      };
+    },
+    diagnose: (q, r) => (q.answer.kind === 'number' ? diagnoseNumber(q.answer.value, r) : null),
+  },
+  {
+    id: 'a02-p-threeBig', category: 'A02', stage: 'practise', subskill: 'A02.three', source: 'observed',
+    title: 'Add three numbers with tens (30 + 8 + 20)',
+    generate: (rng) => {
+      const [a, b, c] = rng.shuffle([rng.int(1, 4) * 10, rng.int(1, 3) * 10, rng.int(3, 19)]);
+      const s = a + b + c;
+      return {
+        prompt: msg('a02.three', { a, b, c }), plain: msg('eq.add3', { a, b, c }),
+        scene: { type: 'steps', start: a, steps: [{ op: '+', n: b }, { op: '+', n: c }] },
+        answer: numberChoice(rng, s, [s + 10, s - 10, a + b, s + 1]),
+        hints: [msg('hint.a02.tensTogether'), msg('hint.a02.thenThird')],
+        explain: msg('a02.explainThree', { a, b, c, s }),
+      };
+    },
+    diagnose: (q, r) => (q.scene.type === 'steps' && responseNumber(r) === q.scene.start + q.scene.steps[0].n ? 'intermediate-step' : 'other'),
+  },
   {
     id: 'a02-e-pour', category: 'A02', stage: 'explore', subskill: 'A02.carry2', source: 'observed',
     title: 'Merge two harvests: two-digit addition, one carry',

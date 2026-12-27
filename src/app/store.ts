@@ -30,7 +30,14 @@ export type Route =
   | { name: 'level-results'; levelId: string; record: SessionRecord; newNectar: number; prevStars: number }
   | { name: 'session-end' }
   // ---- Bee Flight mini-game ----
-  | { name: 'flight'; world: string };
+  | { name: 'flight'; world: string }
+  // ---- Honey Academy places ----
+  | { name: 'comb' }
+  | { name: 'seedlings' }
+  | { name: 'honeys' }
+  | { name: 'challenge' }
+  | { name: 'challenge-paper' }
+  | { name: 'challenge-results'; result: MockResult };
 
 /** Grown-up areas: reaching them always goes through the parent gate (App.tsx route guard). */
 export const GATED_ROUTES: Route['name'][] = ['parent', 'setup', 'settings', 'tests', 'mock', 'mock-results', 'print'];

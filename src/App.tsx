@@ -18,6 +18,7 @@ import { ParentGate } from './components/ParentGate';
 import { AdventureWorldsScreen, WorldMapScreen, LevelResultsScreen } from './screens/AdventureScreens';
 import { IntroStory } from './screens/IntroStory';
 import { SessionEndScreen } from './components/SessionEnd';
+import { ChallengeResultsScreen, ChallengeScreen, HoneysScreen, SeedlingsScreen, TableCombScreen } from './screens/AcademyScreens';
 import { FlightScreen } from './screens/FlightScreen';
 
 export function App() {
@@ -148,6 +149,12 @@ export function App() {
     case 'level-results': screen = <LevelResultsScreen levelId={route.levelId} record={route.record} newNectar={route.newNectar} prevStars={route.prevStars} />; break;
     case 'session-end': screen = <SessionEndScreen />; break;
     case 'flight': screen = <FlightScreen world={route.world} />; break;
+    case 'comb': screen = <TableCombScreen />; break;
+    case 'seedlings': screen = <SeedlingsScreen />; break;
+    case 'honeys': screen = <HoneysScreen />; break;
+    case 'challenge': screen = <ChallengeScreen />; break;
+    case 'challenge-paper': screen = <MockScreen />; break;
+    case 'challenge-results': screen = <ChallengeResultsScreen result={route.result} />; break;
   }
   // grown-up areas always go through the parent gate first
   if (GATED_ROUTES.includes(route.name) && !gateOpen) {

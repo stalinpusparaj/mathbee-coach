@@ -3,7 +3,7 @@ import { diagnoseNumber, numberChoice, responseNumber } from '../template';
 import { borrows, digitsOf, smallerFromLarger } from '../math';
 import { msg } from '../types';
 import type { Rng } from '../rng';
-import { story, storyDiag, type StoryDef } from './a02';
+import { pollen, story, storyDiag, type StoryDef } from './a02';
 
 /**
  * A03 Subtraction (Advance): a friend orders honey from the store. When a shelf runs short the
@@ -68,7 +68,91 @@ const COMPARE_STORIES: StoryDef[] = [
   { key: 'a03.story.saved', fit: 'compare' },
 ];
 
+const SMALL_LEFT: StoryDef[] = [{ key: 'a03.small.birds', fit: 'take' }, { key: 'a03.small.idlis', fit: 'take' }, { key: 'a03.small.chalk', fit: 'take' }];
+const SMALL_PART: StoryDef[] = [{ key: 'a03.small.class', fit: 'join' }, { key: 'a03.small.shelf', fit: 'join' }, { key: 'a03.small.runs', fit: 'compare' }];
+/** Two changes in one story: `down` first (or up) and then the other way. */
+const TWO_STEP = ['a03.two.tank', 'a03.two.bus', 'a03.two.purse'];
+const TWO_AWAY = ['a03.twoAway.pencils', 'a03.twoAway.eggs', 'a03.twoAway.money'];
+
+function twoSteps(key: string, start: number, steps: { op: '+' | '−'; n: number }[]): Generated {
+  const mid = steps[0].op === '+' ? start + steps[0].n : start - steps[0].n;
+  const end = steps[1].op === '+' ? mid + steps[1].n : mid - steps[1].n;
+  return {
+    prompt: msg(key, { a: start, b: steps[0].n, c: steps[1].n }),
+    scene: { type: 'steps', start, steps, story: true },
+    answer: { kind: 'number', value: end, min: 0, max: 200 },
+    hints: [msg('hint.a03.firstStep'), msg('hint.a03.afterFirst', { mid })],
+    explain: msg('a03.explainTwo', { a: start, o1: steps[0].op, b: steps[0].n, mid, o2: steps[1].op, c: steps[1].n, end }),
+  };
+}
+const twoDiag: TemplateDef['diagnose'] = (q, r) => {
+  if (q.scene.type !== 'steps' || q.answer.kind !== 'number') return null;
+  const { start, steps } = q.scene;
+  const mid = steps[0].op === '+' ? start + steps[0].n : start - steps[0].n;
+  return responseNumber(r) === mid ? 'intermediate-step' : diagnoseNumber(q.answer.value, r);
+};
+
 export const A03: TemplateDef[] = [
+  {
+    id: 'a03-e-story', category: 'A03', stage: 'explore', subskill: 'A03.words100', source: 'observed',
+    title: 'Small stories: how many are left (within 100)',
+    generate: (rng) => { const a = rng.int(18, 95); const b = rng.int(5, a - 4); return story(rng, rng.pick(SMALL_LEFT), a, b, 'part', a - b, 'a03.explainStory', 'eq.sub'); },
+    diagnose: storyDiag,
+  },
+  {
+    id: 'a03-e-storyPart', category: 'A03', stage: 'explore', subskill: 'A03.words100', source: 'observed',
+    title: 'Small stories: the other part, or how many more (within 100)',
+    generate: (rng) => {
+      const a = rng.int(18, 90);
+      const b = rng.int(6, a - 4);
+      const def = rng.pick(SMALL_PART);
+      return story(rng, def, a, b, def.fit === 'compare' ? 'difference' : 'part', a - b, 'a03.explainStory', 'eq.sub');
+    },
+    diagnose: storyDiag,
+  },
+  {
+    id: 'a03-a-two', category: 'A03', stage: 'apply', subskill: 'A03.twoStep', source: 'observed',
+    title: 'Two-step story: some come, some go',
+    generate: (rng) => {
+      const a = rng.int(15, 50);
+      const b = rng.int(6, 30);
+      const c = rng.int(5, Math.min(40, a + b - 4));
+      return twoSteps(rng.pick(TWO_STEP), a, [{ op: '+', n: b }, { op: '−', n: c }]);
+    },
+    diagnose: twoDiag,
+  },
+  {
+    id: 'a03-a-twoAway', category: 'A03', stage: 'apply', subskill: 'A03.twoStep', source: 'observed',
+    title: 'Two-step story: some go, then some more go',
+    generate: (rng) => {
+      const a = rng.int(35, 95);
+      const b = rng.int(6, 20);
+      return twoSteps(rng.pick(TWO_AWAY), a, [{ op: '−', n: b }, { op: '−', n: rng.int(4, Math.min(30, a - b - 3)) }]);
+    },
+    diagnose: twoDiag,
+  },
+  {
+    id: 'a03-a-pollen', category: 'A03', stage: 'apply', subskill: 'A03.compareStories', source: 'observed',
+    title: 'Pollen Pairs: tap the two flowers that are 12 apart',
+    generate: (rng) => { const goal = rng.int(6, 25); const a = rng.int(5, 60); return pollen(rng, [a, a + goal], goal, '−', 4, 88); },
+    diagnose: () => 'other',
+  },
+  {
+    id: 'a03-a-hops', category: 'A03', stage: 'apply', subskill: 'A03.compareStories', source: 'observed',
+    title: 'Frog Hops: travel from one number to another in hops of 100, 10 and 1',
+    generate: (rng) => {
+      const from = rng.int(105, 640);
+      const to = from + rng.int(1, 3) * 100 + rng.int(0, 5) * 10 + rng.int(0, 5);
+      return {
+        prompt: msg('a03.hops', { a: from, b: to }), plain: msg('a03.gapPlain', { a: to, b: from }),
+        scene: { type: 'hops', from, to },
+        answer: { kind: 'number', value: to - from, min: 0, max: 999 },
+        hints: [msg('hint.a03.bigHops'), msg('hint.a03.addHops')],
+        explain: msg('a03.explain', { a: to, b: from, d: to - from }),
+      };
+    },
+    diagnose: (q, r) => (q.answer.kind === 'number' ? diagnoseNumber(q.answer.value, r) : null),
+  },
   {
     id: 'a03-e-plain', category: 'A03', stage: 'explore', subskill: 'A03.borrow2', source: 'observed',
     title: 'Fill an order: two-digit subtraction without borrowing',

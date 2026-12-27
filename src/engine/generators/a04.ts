@@ -3,7 +3,7 @@ import { choice, diagnoseNumber, numberChoice, opt, responseNumber } from '../te
 import { sequence } from '../math';
 import { msg, type ErrorTag } from '../types';
 import type { Rng } from '../rng';
-import { story, type StoryDef } from './a02';
+import { pollen, story, type StoryDef } from './a02';
 
 /**
  * A04 Multiplication (Advance): the comb is the product. Rows of equal cells are filled one row at a
@@ -53,6 +53,47 @@ const groupsStory = (rng: Rng, defs: StoryDef[], a: number, b: number): Generate
 const groupsDiag: TemplateDef['diagnose'] = (q, r) => (q.scene.type === 'strips' ? mulTag(q.scene.b, q.scene.a, responseNumber(r)) : null);
 
 export const A04: TemplateDef[] = [
+  {
+    id: 'a04-p-pollen', category: 'A04', stage: 'practise', subskill: 'A04.tables', source: 'observed',
+    title: 'Pollen Pairs: tap the two flowers that multiply to 24',
+    generate: (rng) => { const a = rng.int(2, 8); const b = rng.int(a + 1, 9); return pollen(rng, [a, b], a * b, '×', 2, 12); },
+    diagnose: (q, r) => (q.scene.type === 'pollen' && r.kind === 'fields' && (r.values.lo ?? 0) + (r.values.hi ?? 0) === q.scene.goal ? 'added-not-multiplied' : 'other'),
+  },
+  {
+    id: 'a04-p-rules', category: 'A04', stage: 'practise', subskill: 'A04.rules', source: 'observed',
+    title: 'The rules of 0 and 1: 47 + 0, 47 − 47, 47 × 1, 47 × 0',
+    generate: (rng) => {
+      const n = rng.int(3, 98);
+      const [op, k] = rng.pick([['+', 0], ['−', 0], ['−', n], ['×', 1], ['×', 0]] as ['+' | '−' | '×', number][]);
+      const value = op === '+' ? n + k : op === '−' ? n - k : n * k;
+      return {
+        prompt: msg('a04.rules', { n, op, k }), plain: msg('a04.rulesPlain', { n, op, k }),
+        scene: { type: 'steps', start: n, steps: [{ op, n: k }] },
+        answer: { kind: 'number', value, min: 0, max: 100 },
+        hints: [msg(op === '×' ? 'hint.a04.groupsOf' : 'hint.a04.whatHappens', { n, k })],
+        explain: msg('a04.explainRules', { n, op, k, value }),
+      };
+    },
+    diagnose: (q, r) => (q.answer.kind === 'number' && q.scene.type === 'steps' && q.scene.steps[0].op === '×' && responseNumber(r) === q.scene.start + q.scene.steps[0].n ? 'added-not-multiplied' : 'other'),
+  },
+  {
+    id: 'a04-p-rulesPick', category: 'A04', stage: 'practise', subskill: 'A04.rules', source: 'observed',
+    title: 'Which one leaves the number the same?',
+    generate: (rng) => {
+      const n = rng.int(3, 98);
+      const same = rng.pick([['+', 0], ['−', 0], ['×', 1]] as [string, number][]);
+      const label = ([op, k]: [string, number]) => msg('num', { n: `${n} ${op} ${k}` });
+      const options = [opt('same', label(same)), opt('zero', label(['×', 0])), opt('one', label(['+', 1])), opt('self', label(['−', n]))];
+      return {
+        prompt: msg('a04.rulesSame', { n }),
+        scene: { type: 'steps', start: n, steps: [] },
+        answer: choice(options, 'same', rng),
+        hints: [msg('hint.a04.tryEach'), msg('hint.a04.nothingChanges')],
+        explain: msg('a04.explainSame', { n, op: same[0], k: same[1] }),
+      };
+    },
+    diagnose: () => 'other',
+  },
   {
     id: 'a04-e-fill', category: 'A04', stage: 'explore', subskill: 'A04.groups', source: 'observed',
     title: 'Fill the comb row by row (tables of 2, 3, 5 and 10)',

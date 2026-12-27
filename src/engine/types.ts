@@ -37,7 +37,8 @@ export type Visual =
 
 export type AnswerSpec =
   | { kind: 'number'; value: number; min?: number; max?: number }
-  | { kind: 'choice'; options: ChoiceOption[]; value: string }
+  /** `byScene`: the scene shows the options itself (number stones), so the buttons stay away */
+  | { kind: 'choice'; options: ChoiceOption[]; value: string; byScene?: boolean }
   | { kind: 'order'; items: ChoiceOption[]; value: string[] }
   /** `byScene`: the interactive scene is the input (the digits still show, the keypad does not) */
   | { kind: 'fields'; fields: { id: string; label: Msg; value: number; visual?: Visual }[]; byScene?: boolean }
@@ -93,6 +94,14 @@ export type Scene =
   | { type: 'comb'; grid: 'hex' | 'tray' | 'area'; rows: number; cells: number; mode: 'fill' | 'build' | 'find-rows'; split?: number }
   /** two honey stores on a balance */
   | { type: 'scales'; a: number; b: number }
+  /** a row of number stones to choose from: the one that breaks the run, an even one, the 4th … */
+  | { type: 'run'; values: number[]; ask: 'intruder' | 'even' | 'odd' | 'ordinal' | 'extreme' }
+  /** flowers with numbers: tap the two that make the goal */
+  | { type: 'pollen'; flowers: number[]; goal: number; op: '+' | '×' | '−' }
+  /** hop along a line from one number to another with hops of 1, 10 and 100 */
+  | { type: 'hops'; from: number; to: number }
+  /** a chain of changes: start, then + or − or × one after the other */
+  | { type: 'steps'; start: number; steps: { op: '+' | '−' | '×'; n: number }[]; /** from a story: the changes stay hidden until a hint */ story?: boolean }
   /** number cards that land on a line at their true place */
   | { type: 'line'; min: number; max: number; values: number[] }
   /** a word problem as leaf strips: the child picks the picture that fits, then works it out */

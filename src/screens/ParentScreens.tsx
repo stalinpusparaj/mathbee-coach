@@ -418,6 +418,7 @@ export function SettingsScreen() {
             <small className="muted">{t('tier.keepNote')}</small>
           </label>
         )}
+        {tierOf(profile).id === 'advance' && <label className="check"><input type="checkbox" checked={!!s.challengeClock} onChange={(e) => set({ challengeClock: e.target.checked })} data-testid="challenge-clock" /> {t('chal.clockSetting')}</label>}
         <label className="check"><input type="checkbox" checked={openAll} onChange={(e) => set({ adventureOpenAll: e.target.checked })} data-testid="open-all" /> {t('pp.openAll')}</label>
         <label className="check"><input type="checkbox" checked={haptics} onChange={(e) => set({ haptics: e.target.checked })} data-testid="haptics-setting" /> {t('pp.haptics')}</label>
       </section>

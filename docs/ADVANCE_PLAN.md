@@ -2,7 +2,7 @@
 
 A second garden for children of about 7–9, after Class 1. It covers the eight topics of a CAT 1 & 2 competition workbook (numbers, the four operations, measurement, fractions, data) and ends in a calm practice paper. All games, stories and questions are original; the workbook is used only to learn which skills, number ranges and formats matter.
 
-Status: **Phase 1 is built** (tier layer, chapters 1–4, four adventure worlds, ranks). It is switched off in production builds.
+Status: **chapters 1–4 and all the games around them are built** (50 levels in four worlds, Bee Flight, Table Comb, Mistake Garden, Honey Kitchen, Bee Challenge). It is switched off in production builds.
 
 ## 1. What the research says, and what we do about it
 
@@ -52,10 +52,11 @@ Each world goes: hands-on → picture → written → memory level → the frien
 | Worlds with blooms and friend parties | a clear path and a reason to finish | replays only improve; hints cost nothing | built |
 | Bee Academy ranks (Store Keeper, Harvester, Messenger, Builder) | shows real skill | every main skill secure on two different days, plus the party level; never for time or speed; never lost | built |
 | New stickers for the four friends and the Academy | keepsakes | for finishing, not for perfect scores | built |
-| Mistake Garden | turns each slip into a seedling that blooms after two correct tries on two days | at most five at a time; no count of mistakes | phase 3 |
-| Honey recipes | mixes chapters: a recipe needs ingredients from three of them | fixed recipes, nothing spoils, no chance | phase 3 |
-| Table comb | a honeycomb of times-table facts that light up as they stick | a cell never goes dark | phase 3 |
-| Bee Flight for tables | the favourite mini-game, with its own question bank | no speed reward | phase 4 |
+| Bee Flight with its own question bank | the favourite mini-game: big numbers, adding, taking away, times tables | aimed at the Table Comb cells still dark; no speed reward; bests kept per world | built |
+| Table Comb | 36 times-table facts as honey cells: glowing after one right answer, lit after a second day | a cell never goes dark | built |
+| Mistake Garden | a slip plants a seedling; right twins on two days make it bloom | at most five at a time; no count of mistakes; blooms are never taken back | built |
+| Honey Kitchen | a recipe needs flowers from two to four worlds, so mixing topics is the way to finish one | fixed recipes, nothing spoils, no chance, one flower a day per world | built |
+| Mini-games: Pollen Pairs, Break the Pattern, Frog Hops, Lily-Pad Tables, Who Is Fourth, Smudged Sums | the maths is the move | no timer, no lives | built |
 
 Never: leaderboards, breakable streaks, lives, loot, ads, "come back" messages, sad characters.
 
@@ -63,7 +64,9 @@ Never: leaderboards, breakable streaks, lives, loot, ads, "come back" messages, 
 
 The workbook's two model papers have 50 questions in 60 minutes. One mixes written answers with four-option questions; the other is all four-option. Topic weights over both papers, out of 100: numbers 27, subtraction 17, addition 12, time and calendar 11, patterns 9, money 6, multiplication 5, mixed plus and minus 4, measurement 4, shapes 4, fractions 1, division 0, data 0. The papers are easier than the chapters: their sums stay within 100.
 
-- Sizes: 10, 25 or 50 questions, one at a time, in the same proportions as the papers.
+Built for the topics of chapters 1–4 (`src/mock/challenge.ts`); the other topics join as their chapters are built.
+
+- Sizes: 10, 25 or 50 questions, one at a time, in the same proportions as the papers. At most one of the bigger two a day. A paper can be put down and finished later.
 - No hints during a 25 or 50 paper. The review of every missed question follows in the same sitting.
 - The end shows "41 of 50", chapter petals and seedlings to tend. No grade, no rank, no percentage.
 - Each wrong option stands for one real mistake, so the review reopens the right game.
@@ -75,24 +78,16 @@ The workbook's two model papers have 50 questions in 60 minutes. One mixes writt
 - Ids are the save format: categories `A01`–`A08`, worlds `a1`–`a8`. Never rename them.
 - `tests/unit/class1-snapshot.test.ts` freezes the 126 released Class 1 templates. `tests/unit/advance.test.ts` guards the tier. `npm run test:e2e:advance` plays it in a browser.
 
-### Still to add in chapters 1–4
-
-Found by comparing the build with the workbook's skill map. The number is how many of the 100 model-paper questions use it.
-
-- Find the number that breaks a run (5), odd and even (2), ordinals (3), greatest and smallest numbers (1).
-- Adding three numbers (4), stories with small numbers within 100 (12 across adding and subtracting), two-step stories (3).
-- Rules of zero and one in all three operations (6).
-
 ## 7. Phases
 
-1. **Done.** Tier layer, honey kit, chapters 1–4, four worlds, ranks.
-2. Fill the gaps in chapters 1–4 (list above), then division, fractions and data handling.
-3. Measurement, money, shapes and patterns. Mistake Garden, honey recipes, table comb.
-4. Bee Challenge papers, printable papers, Bee Flight tables.
+1. **Done.** Tier layer, honey kit, chapters 1–4 with every skill the model papers use from them, four worlds, ranks.
+2. **Done.** Bee Flight, Table Comb, Mistake Garden, Honey Kitchen, mini-games, Bee Challenge.
+3. Division, fractions and data handling, each with a world, a flight and a flower.
+4. Measurement, money, shapes and patterns.
 5. Tamil review by a teacher, tests with real children, store release.
 
 ## 8. Decisions for the owner
 
 1. **One app or two?** Recommended: a second app, `com.gemmyapps.<appname>`, from the same code. It leaves the released app's listing, age rating and saves alone. One app with both gardens needs new store text and new target-age answers.
-2. **An exam clock?** Recommended: off by default, parent-only, inside the full practice paper. This is the one exception to "nothing timed".
+2. **An exam clock?** Built as recommended: off by default, a switch in the grown-up settings, only inside the Bee Challenge.
 3. **Missing pages.** Photos IMG_1840–1879 (the end of Subtraction, all of Multiplication, most of Division) were not in the folder. Chapter 4's scope is inferred from the division answers and the model papers, and should be checked once the pages are found.

@@ -18,16 +18,32 @@ async function practise(page: Page, cat: string, stage: string) {
   await expect(page.getByTestId('session')).toBeVisible();
 }
 
-/** Answer until a question of this template shows (or the practice ends). */
-async function until(page: Page, templateId: string): Promise<boolean> {
-  for (let i = 0; i < 8; i++) {
-    if (await page.getByTestId('results').count()) return false;
-    if ((await current(page)).templateId === templateId && !(await page.locator('.chip.plain').count())) return true;
+const home = async (page: Page) => { await page.goto('/?e2e'); await page.getByTestId('continue').click(); await expect(page.getByTestId('academy')).toBeVisible(); };
+
+async function openAllLevels(page: Page) {
+  await openParent(page);
+  await page.getByTestId('to-settings').click();
+  await page.getByTestId('open-all').check();
+}
+
+async function startLevel(page: Page, level: string) {
+  await home(page);
+  await page.getByTestId('adventure-btn').click();
+  await page.getByTestId(`adv-world-${level.slice(0, 2)}`).click();
+  await page.getByTestId(`level-${level}`).click();
+  await page.getByTestId('level-go').click();
+  await expect(page.getByTestId('session')).toBeVisible();
+}
+
+/** Answer until a hands-on question of this template shows. The level must contain it: never skipped. */
+async function until(page: Page, templateId: string) {
+  for (let i = 0; i < 4; i++) {
+    if ((await current(page)).templateId === templateId && await page.locator('.session.interactive').count()) return;
     await answerCurrent(page);
     await page.getByTestId('next').click();
     await page.waitForTimeout(150);
   }
-  return false;
+  throw new Error(`${templateId} never came up`);
 }
 
 const noSideScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -53,8 +69,9 @@ test('the first level plays from the garden to its blooms, and only Advance worl
 
 test('carrying is an action: pour, get a gentle word, seal ten, then write the total', async ({ page }) => {
   await advanceProfile(page);
-  await practise(page, 'A02', 'explore');
-  test.skip(!(await until(page, 'a02-e-pour')), 'this practice drew no pouring question');
+  await openAllLevels(page);
+  await startLevel(page, 'a2-01');
+  await until(page, 'a02-e-pour');
   await page.getByTestId('pour').click();
   await page.getByTestId('next-shelf').click();
   await expect(page.getByText('Seal ten first')).toBeVisible();
@@ -68,8 +85,9 @@ test('carrying is an action: pour, get a gentle word, seal ten, then write the t
 
 test('borrowing is an action: a short shelf opens a bigger unit', async ({ page }) => {
   await advanceProfile(page);
-  await practise(page, 'A03', 'explore');
-  test.skip(!(await until(page, 'a03-e-borrow')), 'this practice drew no borrowing question');
+  await openAllLevels(page);
+  await startLevel(page, 'a3-01');
+  await until(page, 'a03-e-borrow');
   await page.getByTestId('give').click();
   await expect(page.getByText('Open one bigger unit')).toBeVisible();
   await page.getByTestId('uncap-t').click();
@@ -103,4 +121,110 @@ test('a grown-up can switch gardens and nothing is lost', async ({ page }) => {
   await page.goto('/?e2e');
   await page.getByTestId('continue').click();
   await expect(page.getByTestId('flight-card')).toBeVisible();
+});
+
+// ---------- Honey Academy places ----------
+
+async function finishSession(page: Page, correct = true) {
+  for (let i = 0; i < 12 && !(await page.getByTestId('results').count()); i++) {
+    await answerCurrent(page, correct || i > 0);
+    if (!correct && i === 0) { await page.getByTestId('try-again').click(); await answerCurrent(page); }
+    await expect(page.getByTestId('feedback')).toHaveClass(/good/);
+    await page.getByTestId('next').click();
+    await page.waitForTimeout(80);
+  }
+  await page.getByTestId('to-map').click();
+}
+
+test('Table Comb: choosing a dark cell practises that fact and makes it glow', async ({ page }) => {
+  await advanceProfile(page);
+  await page.getByTestId('academy-comb').click();
+  await page.getByTestId('fact-7x8').click();
+  await expect(page.getByTestId('fact-7x8')).toHaveClass(/s0/);
+  await page.getByTestId('light-this').click();
+  const { scene } = await current(page);
+  expect([(scene as unknown as { rows: number }).rows, (scene as unknown as { cells: number }).cells].sort()).toEqual([7, 8]);
+  await finishSession(page);
+  await page.getByTestId('academy-comb').click();
+  await expect(page.getByTestId('fact-7x8')).toHaveClass(/s1/);
+  await noSideScroll(page);
+});
+
+test('Mistake Garden: a slip plants a seedling, watering it makes a bud', async ({ page }) => {
+  await advanceProfile(page);
+  await practise(page, 'A02', 'explore');
+  await finishSession(page, false);
+  await page.getByTestId('academy-seedlings').click();
+  await expect(page.locator('.seed-bed.st0, .seed-bed.st1').first()).toBeVisible();
+  if (await page.getByTestId('tend').count()) {
+    await page.getByTestId('tend').click();
+    await finishSession(page);
+    await page.getByTestId('academy-seedlings').click();
+  }
+  await expect(page.locator('.seed-bed.st1').first()).toBeVisible();
+});
+
+test('Honey Kitchen: flowers from two worlds make a honey that stays on the shelf', async ({ page }) => {
+  await advanceProfile(page);
+  for (const cat of ['A01', 'A02']) { await practise(page, cat, 'explore'); await finishSession(page); }
+  await page.getByTestId('academy-honeys').click();
+  await page.getByTestId('make-meadow').click();
+  await expect(page.getByTestId('recipe-meadow')).toHaveClass(/done/);
+  await home(page);
+  await page.getByTestId('academy-honeys').click();
+  await expect(page.getByTestId('recipe-meadow')).toHaveClass(/done/);
+  await expect(page.getByTestId('flower-A01')).toHaveText('0');
+});
+
+test('Bee Challenge: put down, picked up again, handed in: a count, no percentage, and seedlings to water', async ({ page }) => {
+  await advanceProfile(page);
+  await page.getByTestId('academy-challenge').click();
+  await page.getByTestId('challenge-sprint').click();
+  await expect(page.getByTestId('mock')).toBeVisible();
+  await page.locator('.choice, .key').first().click();
+  await page.getByTestId('mock-submit').click();
+  await page.getByTestId('challenge-later').click();
+  await page.getByTestId('academy-challenge').click();
+  await page.getByTestId('challenge-resume').click();
+  for (let i = 0; i < 9; i++) await page.getByTestId('mock-next').click();
+  await page.getByTestId('mock-submit').click();
+  await page.getByTestId('confirm-submit').click();
+  await expect(page.getByTestId('challenge-score')).toContainText('of 10');
+  await expect(page.getByTestId('challenge-results')).not.toContainText('%');
+  await noSideScroll(page);
+  await page.getByTestId('challenge-tend').click();
+  await expect(page.getByTestId('session')).toBeVisible();
+});
+
+test('Bee Flight with times tables: a whole flight, its own best, and cells that glow', async ({ page }) => {
+  await advanceProfile(page);
+  await page.getByTestId('academy-fly').click();
+  await page.getByTestId('academy-fly-a4').click();
+  await page.getByTestId('flight-go').click();
+  type H = { phase: string; gate: number; correctLane: number; pass: (l: number) => void };
+  for (let g = 0; g < 8; g++) {
+    await page.waitForFunction((n) => { const h = (window as unknown as { __mathbeeFlight?: H }).__mathbeeFlight; return !!h && h.phase === 'fly' && h.gate === n && h.correctLane >= 0; }, g);
+    await expect(page.getByTestId('flight-prompt')).toContainText(/×|times/);
+    await page.evaluate(() => { const h = (window as unknown as { __mathbeeFlight: H }).__mathbeeFlight; h.pass(h.correctLane); });
+  }
+  await expect(page.getByTestId('flight-results')).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByTestId('flight-stars')).toHaveAttribute('data-n', '3');
+  await home(page);
+  await page.getByTestId('academy-comb').click();
+  expect(await page.locator('.fact-cell.s1').count()).toBeGreaterThan(2);
+});
+
+test('mini-games play to the end: Pollen Pairs, the broken pattern and Frog Hops', async ({ page }) => {
+  await advanceProfile(page);
+  await openAllLevels(page);
+  for (const level of ['a2-03', 'a1-07', 'a3-04', 'a4-07']) {
+    await startLevel(page, level);
+    for (let i = 0; i < 6; i++) {
+      await noSideScroll(page);
+      await answerCurrent(page);
+      await expect(page.getByTestId('feedback'), level).toHaveClass(/good/);
+      await page.getByTestId('next').click();
+    }
+    await expect(page.getByTestId('level-results')).toBeVisible();
+  }
 });

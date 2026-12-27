@@ -9,9 +9,9 @@
 - No claims are made about learning outcomes; the app has not been trialled with children.
 
 ## Honey Academy (Advance tier)
-- Built: numbers, addition, subtraction, multiplication. Not built: division, measurement, fractions, data, the practice paper (see `ADVANCE_PLAN.md`). Production builds do not show the tier.
+- Built: numbers, addition, subtraction, multiplication and the games around them. Not built: division, measurement, fractions, data (see `ADVANCE_PLAN.md`). The Bee Challenge paper covers only the built topics. Production builds do not show the tier.
 - The multiplication scope is inferred: that chapter of the reference workbook was not available.
-- Bee Flight and the 3D garden have no Advance content yet, so an Advance profile shows a chapter list and no flight card.
+- The 3D garden has no Advance places, so an Advance profile shows a chapter list.
 - Number names and all other Advance Tamil are a developer draft. How a device voice reads 3- and 4-digit numbers has not been checked.
 - Not yet tried with children of 7–9.
 

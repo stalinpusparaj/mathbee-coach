@@ -147,6 +147,26 @@ export function validateQuestion(q: QuestionInstance): string[] {
       if (s.split !== undefined && (s.split < 1 || s.split >= s.cells)) errs.push('bad split');
       break;
     }
+    case 'run':
+      if (new Set(s.values).size !== s.values.length) errs.push('two stones show the same number');
+      if (a.kind === 'choice' && !s.values.map((v) => `n${v}`).includes(a.value)) errs.push('answer is not on a stone');
+      break;
+    case 'pollen': {
+      if (new Set(s.flowers).size !== s.flowers.length) errs.push('two flowers show the same number');
+      // exactly one pair may reach the goal, or a right pair could be marked wrong
+      const pairs = s.flowers.flatMap((x, i) => s.flowers.slice(i + 1).filter((y) => (s.op === '+' ? x + y : s.op === '×' ? x * y : Math.abs(x - y)) === s.goal));
+      if (pairs.length !== 1) errs.push(`${pairs.length} pairs make the goal`);
+      break;
+    }
+    case 'hops':
+      if (!isInt(s.from) || s.to <= s.from || s.to > 1000) errs.push('bad hop line');
+      break;
+    case 'steps': {
+      let v = s.start;
+      for (const st of s.steps) { v = st.op === '+' ? v + st.n : st.op === '−' ? v - st.n : v * st.n; if (!isInt(v)) errs.push('a step goes below zero'); }
+      if (a.kind === 'number' && a.value !== v) errs.push('steps answer mismatch');
+      break;
+    }
     case 'line':
       if (new Set(s.values).size !== s.values.length) errs.push('two cards show the same number');
       if (s.values.some((v) => v < s.min || v > s.max)) errs.push('card off the line');

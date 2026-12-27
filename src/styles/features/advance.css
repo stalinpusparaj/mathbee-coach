@@ -128,3 +128,82 @@
 .strip.groups .brace { border: 2px solid var(--ink); border-top: none; border-radius: 0 0 6px 6px; }
 .strip-option .brace { font-size: 0; height: 8px; }
 @media (max-width: 430px) { .strip-option { font-size: 0.78rem; padding: 8px 5px; } }
+
+/* ---------- mini-games ---------- */
+.stone.pick { cursor: pointer; }
+.stone.pick button { width: 100%; height: 100%; border: none; background: transparent; font: inherit; font-weight: 900; cursor: pointer; border-radius: 50%; }
+.stone.pick.on { background: #ffe1a0; border-color: var(--honey-dark); transform: translateY(-3px); }
+/* "from the left" needs one single row */
+.run.ask-ordinal .stones { flex-wrap: nowrap; gap: 4px; }
+.run.ask-ordinal .stone { width: auto; flex: 0 1 62px; min-width: 0; height: 52px; font-size: 1.15rem; }
+.run-ends { display: flex; justify-content: space-between; margin: 0 0 6px; font-weight: 800; color: var(--ink-soft); font-size: 0.9rem; }
+.pollen-goal { margin: 0 0 8px; text-align: center; font-size: 1.5rem; font-weight: 900; }
+.pollen-goal span { display: inline-block; min-width: 46px; padding: 2px 8px; border: 3px dashed var(--honey-dark); border-radius: 12px; background: #fffbe6; }
+.flowers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 420px; margin: 0 auto; }
+.flower { position: relative; display: grid; place-items: center; min-height: 84px; border: 3px solid transparent; border-radius: 18px; background: transparent; cursor: pointer; font-weight: 900; font-size: 1.3rem; touch-action: manipulation; }
+.flower svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flower ellipse { fill: #f6b7cd; stroke: #b9547c; stroke-width: 0.5; }
+.flower.f1 ellipse { fill: #cdbdf2; stroke: #7a5fc0; }
+.flower.f2 ellipse { fill: #a9dcf0; stroke: #2b7f9f; }
+.flower circle { fill: #ffe9a8; stroke: #b7830d; stroke-width: 0.6; }
+.flower span { position: relative; }
+.flower.on { border-color: var(--honey-dark); background: #fff4cf; }
+.flower.on circle { fill: #ffd257; }
+.hops .hop { stroke-width: 2.5; }
+.hops .h10 { stroke: #2b8fbf; } .hops .h1 { stroke: #c2577d; }
+.hops .frog { font-size: 20px; }
+.hop-now, .hop-list { text-align: center; margin: 4px 0; font-weight: 800; }
+.hops .scene-tools { flex-wrap: wrap; }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.step-pair { display: inline-flex; align-items: center; gap: 8px; }
+.step-box { min-width: 62px; padding: 10px 12px; text-align: center; font-size: 1.5rem; font-weight: 900; border: 3px solid var(--ink); border-radius: 14px; background: #fff; }
+.step-box.ask { background: #ffe1a0; border-style: dashed; }
+.step-arrow { position: relative; padding: 4px 22px 4px 10px; font-weight: 900; font-size: 1.15rem; background: var(--leaf-light); clip-path: polygon(0 0, 82% 0, 100% 50%, 82% 100%, 0 100%); }
+
+/* ---------- Honey Academy places ---------- */
+.academy { display: grid; gap: 10px; }
+.academy-flight { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 14px; border: 3px solid var(--ink); border-radius: var(--radius); background: linear-gradient(90deg, rgba(255, 253, 248, 0.94) 0 45%, rgba(255, 253, 248, 0.55)), var(--world-art) center / cover; }
+.academy-flight h2, .academy-flight p { margin: 0; }
+.academy-worlds { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.academy-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.academy-tile { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; text-align: left; min-height: 74px; padding: 8px 10px; border: 3px solid var(--ink); border-radius: 16px; background: var(--white); box-shadow: var(--shadow); cursor: pointer; }
+.academy-tile .at-icon { grid-row: span 2; font-size: 1.7rem; }
+.academy-tile strong { line-height: 1.15; font-size: 0.94rem; overflow-wrap: anywhere; }
+:lang(ta) .academy-tile strong { font-size: 0.8rem; }
+.academy-worlds .gx-world-name { font-size: 0.9rem; hyphens: none; overflow-wrap: normal; }
+.academy-tile small { color: var(--ink-soft); line-height: 1.2; }
+@media (min-width: 760px) { .academy-tiles, .academy-worlds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.fact-comb { display: grid; justify-items: center; margin: 6px auto; --cell: min(50px, 10.6vw); }
+.fact-row { display: flex; margin-top: calc(var(--cell) * -0.2); }
+.fact-row:first-child { margin-top: 0; }
+.fact-cell { width: var(--cell); height: calc(var(--cell) * 1.13); padding: 0; border: none; font-size: calc(var(--cell) * 0.33); font-weight: 900; color: var(--ink); clip-path: polygon(50% 0, 99% 25%, 99% 75%, 50% 100%, 1% 75%, 1% 25%); background: #e2d5bb; cursor: pointer; margin: 0 1px; }
+.fact-cell.s1, .hexdot.s1 { background: #ffe08a; }
+.fact-cell.s2, .hexdot.s2 { background: radial-gradient(circle at 40% 35%, #ffd55a, #f2a51f); }
+.fact-cell.sel { background: #fff; box-shadow: inset 0 0 0 40px rgba(247, 191, 53, 0.35); }
+.hexdot { display: inline-block; width: 16px; height: 18px; vertical-align: -3px; background: #e2d5bb; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+
+.seed-blooms { font-size: 1.7rem; margin: 0; line-height: 1.4; }
+.seed-beds { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.seed-bed { display: flex; gap: 12px; align-items: center; padding: 8px 14px; border-radius: 14px; background: #f0e3c6; border-bottom: 8px solid #a5784a; font-weight: 800; }
+.seed-bed small { display: block; font-weight: 600; color: var(--ink-soft); }
+.seed-plant { font-size: 1.8rem; }
+
+.flower-basket { list-style: none; margin: 0; padding: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center; background: #f0e3c6; border: 3px solid var(--ink); border-radius: 16px; font-size: 1.3rem; }
+.flower-basket small { display: block; font-size: 0.72rem; line-height: 1.2; color: var(--ink-soft); overflow-wrap: anywhere; }
+.recipes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.recipe { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 12px; border: 3px solid var(--ink); border-radius: 16px; background: var(--white); }
+.recipe.done { background: #fff4cf; }
+.recipe .jar { width: 40px; }
+.recipe-body { display: grid; }
+.needs .miss { opacity: 0.3; filter: grayscale(1); }
+@media (min-width: 760px) { .recipes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.chal-sizes, .chal-petals { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.chal-sizes .card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.chal-sizes h2, .chal-sizes p { margin: 0; }
+.chal-gain { color: var(--leaf); font-weight: 900; }
+.chal-petals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.chal-petals li { padding: 8px 10px; border-radius: 14px; background: #f0e3c6; font-weight: 800; }
+.chal-petals li.strong { background: var(--leaf-light); }
+.chal-petals small { display: block; font-weight: 600; }

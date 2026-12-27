@@ -176,7 +176,7 @@ describe('content integrity (both tiers)', () => {
 
 describe('Advance adventure', () => {
   it('four worlds, 5–8 questions a level, friend last, titles and friend lines in both languages', () => {
-    expect(TIERS.advance.worlds.map((w) => levelsOf(w).length)).toEqual([11, 9, 9, 11]);
+    expect(TIERS.advance.worlds.map((w) => levelsOf(w).length)).toEqual([14, 11, 12, 13]);
     for (const l of ADVANCE_LEVELS) {
       expect(l.questions).toBeGreaterThanOrEqual(5);
       expect(l.questions).toBeLessThanOrEqual(8);
@@ -263,7 +263,7 @@ describe('Bee Academy ranks', () => {
   };
   const main = ADVANCE_SUBSKILLS.filter((s) => s.category === 'A04' && s.source !== 'extension');
   const work = (days: string[]) => days.flatMap((d) => main.flatMap((s) => [0, 1, 2, 3].map((i) => attempt(s.id, d, i))));
-  const party = { version: 1 as const, friendsCelebrated: [], lastLevelId: null, levels: { 'a4-11': { stars: 1 as const, bestPetals: 8, maxPetals: 16, plays: 1, firstClearedOn: TODAY, lastPlayedOn: TODAY } } };
+  const party = { version: 1 as const, friendsCelebrated: [], lastLevelId: null, levels: { 'a4-13': { stars: 1 as const, bestPetals: 8, maxPetals: 16, plays: 1, firstClearedOn: TODAY, lastPlayedOn: TODAY } } };
   it('needs every main skill on two days and the party level, and is then kept for good', () => {
     const ev = (p: Profile) => evaluateAll(p.attempts, p.settings.mastery);
     const oneDay = adv({ attempts: work(['2026-12-20']), adventure: party });
@@ -275,6 +275,6 @@ describe('Bee Academy ranks', () => {
     expect(kept.awarded).toContain(rankKey('A04'));
     expect(keepRanks(kept, ev(kept))).toBe(kept);
     expect(chapterRank({ ...kept, attempts: [] } as Profile, evaluateAll([], kept.settings.mastery), 'A04').earned).toBe(true);
-    expect(LEVEL_BY_ID['a4-11'].kind).toBe('finale');
+    expect(LEVEL_BY_ID['a4-13'].kind).toBe('finale');
   });
 });

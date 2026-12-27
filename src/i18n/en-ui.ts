@@ -292,4 +292,6 @@ export const EN_UI: Record<string, string> = {
   'sub.A04.byOne': 'multiplying by one digit, by 10 and by 100', 'sub.A04.stories': 'multiplication word problems',
   'tag.digit-not-value': 'gave the digit, not its value', 'tag.zero-place': 'zero left out or misplaced', 'tag.smaller-from-larger': 'took the smaller digit from the larger',
   'tag.one-group-off': 'one group too many or too few', 'tag.added-not-multiplied': 'added instead of multiplied', 'tag.compared-last-digit': 'compared the last digits first',
+  'sub.A01.ordinals': 'ordinal positions (first, second, third …)', 'sub.A01.oddEven': 'even and odd numbers', 'sub.A01.patterns': 'number patterns and the number that does not belong', 'sub.A01.digits': 'greatest and smallest numbers, numbers made from digits',
+  'sub.A02.words100': 'addition stories within 100', 'sub.A02.three': 'adding three numbers', 'sub.A03.words100': 'subtraction stories within 100', 'sub.A03.twoStep': 'two-step word problems', 'sub.A04.rules': 'the rules of 0 and 1',
 };

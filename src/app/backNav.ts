@@ -29,6 +29,8 @@ export function parentOf(route: Route): Route | null {
     case 'profiles': case 'profile-new': return { name: 'welcome' };
     case 'intro': case 'controls': return { name: 'map' };
     case 'map': return null;
+    case 'comb': case 'seedlings': case 'honeys': case 'challenge': case 'challenge-results': return { name: 'map' };
+    case 'challenge-paper': return null; // MockScreen's sheet, as for 'mock'
     case 'category': case 'restore': case 'stickers': case 'review-due': case 'adventure': case 'parent': return { name: 'map' };
     case 'adventure-world': return { name: 'adventure' };
     case 'level-results': {

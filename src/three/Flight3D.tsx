@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { THEMES, WORLD_PALETTE } from '../activities/journey';
 import { spriteUrl } from '../assets/manifest';
-import type { FlightQuestion, FlightWorld, GateVisual } from '../flight/types';
+import type { AnyFlightQuestion as FlightQuestion, FlightWorld, GateVisual } from '../flight/types';
 import type { Lang } from '../i18n/i18n';
 import { billboard, cloud, disposeScene, emojiSprite, hive, island, lights, makeRenderer, skyDome, tree } from './kit';
 import { gateCanvas, isSign, visualAspect, type DrawOpts } from './gateArt';
