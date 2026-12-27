@@ -194,6 +194,8 @@ test('offline: after the first visit the app loads and plays without a network',
   await page.reload(); // now controlled by the service worker
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await ctx.setOffline(true);
+  const missed = new Set<string>(); // fonts and 3D textures too: everything in the build must come from the cache
+  page.on('requestfailed', (r) => { const { pathname } = new URL(r.url()); if (pathname.startsWith('/assets/')) missed.add(pathname); });
   await page.reload();
   await expect(page.getByTestId('play')).toBeVisible();
   await expect(page.locator('.welcome-card img')).toBeVisible();
@@ -206,6 +208,7 @@ test('offline: after the first visit the app loads and plays without a network',
   await expect(page.getByTestId('prompt')).not.toBeEmpty();
   const broken = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.naturalWidth === 0).length);
   expect(broken).toBe(0);
+  expect([...missed]).toEqual([]);
   await ctx.close();
 });
 

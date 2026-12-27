@@ -36,8 +36,9 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+  // ignoreVary: servers often send "Vary: Origin"; without it fonts and 3D textures miss the cache and fail offline
   event.respondWith(
-    caches.match(req, { cacheName: CACHE, ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
+    caches.match(req, { cacheName: CACHE, ignoreSearch: true, ignoreVary: true }).then((hit) => hit || fetch(req).then((res) => {
       if (res.ok && res.type === 'basic') {
         const copy = res.clone();
         caches.open(CACHE).then((cache) => cache.put(req, copy));
