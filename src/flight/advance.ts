@@ -3,11 +3,12 @@ import { msg, type Msg } from '../engine/types';
 import type { WorldId } from '../learning/types';
 import { ADVANCE_WORLDS, WORLD_BY_ID } from '../adventure/levels';
 import { BOX, SIDES } from '../engine/shapes';
+import { amount, PER, SMALL_OF } from '../engine/measures';
 import { addWithoutCarry, daysInMonth, smallerFromLarger } from '../engine/math';
 import { GATES_PER_RUN, type AdvanceFlightSkill, type FlightChoice, type FlightQuestion as BaseQuestion } from './types';
 
 /**
- * Bee Flight questions for the Advance worlds (a1–a7): the same game with its own bank, so the Class 1
+ * Bee Flight questions for the Advance worlds (a1–a8): the same game with its own bank, so the Class 1
  * flights never change. Every gate is a number of at most three digits; wrong gates are real slips.
  */
 type FlightQuestion = BaseQuestion<AdvanceFlightSkill>;
@@ -21,6 +22,7 @@ export const ADVANCE_SKILLS: Partial<Record<WorldId, readonly AdvanceFlightSkill
   a5: ['minutesIn', 'daysIn', 'dateOn', 'monthNo', 'monthLen'],
   a6: ['change', 'tenNotes', 'coinsWorth', 'toRupee', 'total'],
   a7: ['sidesOf', 'cornersTwo', 'boxParts', 'again', 'everyNth'],
+  a8: ['inSmall', 'toOne', 'markToMark', 'cupsIn', 'measuresAdd'],
 };
 export const isAdvanceWorld = (world: string): world is WorldId => ADVANCE_WORLDS.some((w) => w.id === world);
 
@@ -173,6 +175,37 @@ const GEN: Record<AdvanceFlightSkill, (rng: Rng, focus: [number, number][]) => O
     const unit = rng.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
     const shown = rng.int(6, 8);
     return { prompt: msg('aflight.p.again', { list: Array.from({ length: shown }, (_, i) => unit[i % 3]).join(', ') }), help: msg('aflight.h.again'), ans: unit[shown % 3], wrong: [unit[(shown + 1) % 3], unit[(shown + 2) % 3]] };
+  },
+  inSmall: (rng) => {
+    // a gate has room for three digits: metres open into centimetres, the thousands are tied up
+    const n = rng.int(2, 9);
+    if (rng.bool(0.4)) return { prompt: msg('aflight.p.inSmall', { a: amount('m', n), small: msg('unit.cm') }), help: msg('hint.a08.oneIs', { one: amount('m', 1), many: amount('cm', 100) }), ans: n * 100, wrong: rng.shuffle([n * 10, n * 110, n]) };
+    const unit = rng.pick(['kg', 'L', 'km'] as const);
+    return { prompt: msg('aflight.p.inSmall', { a: amount(SMALL_OF[unit], n * 1000), small: msg(`unit.${unit}`) }), help: msg('hint.a08.oneIs', { one: amount(unit, 1), many: amount(SMALL_OF[unit], 1000) }), ans: n, wrong: rng.shuffle([n * 10, n * 100, n + 1]) };
+  },
+  toOne: (rng) => {
+    const unit = rng.pick(['m', 'kg', 'L'] as const);
+    const step = PER[unit] / 20;
+    const have = rng.pick([2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18]) * step; // half would show its own answer
+    const ans = PER[unit] - have;
+    return { prompt: msg('aflight.p.toOne', { a: amount(SMALL_OF[unit], have), small: msg(`unit.${SMALL_OF[unit]}`), one: amount(unit, 1) }), help: msg('hint.a08.oneIs', { one: amount(unit, 1), many: amount(SMALL_OF[unit], PER[unit]) }), ans, wrong: rng.shuffle([ans + 2 * step, ans - 2 * step, ans + step, have]).filter((x) => x > 0 && x <= 999) };
+  },
+  markToMark: (rng) => {
+    const from = rng.int(2, 9);
+    const ans = rng.int(3, 11);
+    return { prompt: msg('aflight.p.markToMark', { a: from, b: from + ans }), help: msg('aflight.h.markToMark', { a: from }), ans, wrong: rng.shuffle([from + ans, ans + 1, ans - 1]) };
+  },
+  cupsIn: (rng) => {
+    const [cup, size] = rng.pick([[100, 1000], [200, 1000], [250, 1000], [500, 1000], [500, 2000], [500, 3000], [250, 2000], [200, 2000], [100, 500], [250, 500]] as const);
+    const ans = size / cup;
+    return { prompt: msg('aflight.p.cupsIn', { cup: amount('mL', cup), size: size % 1000 ? amount('mL', size) : amount('L', size / 1000) }), help: msg('aflight.h.cupsIn', { cup }), ans, wrong: rng.shuffle([ans + 1, ans - 1, ans * 2, ans + 2]) };
+  },
+  measuresAdd: (rng) => {
+    const u = rng.pick(['m', 'kg', 'L', 'km'] as const);
+    const a = rng.int(14, 58);
+    const b = rng.int(13, 39);
+    const ans = a + b;
+    return { prompt: msg('aflight.p.measuresAdd', { a: amount(u, a), b: amount(u, b) }), help: msg('aflight.h.sum2', { x: a % 10, y: b % 10 }), ans, wrong: rng.shuffle([ans + 10, ans - 10, ans + 1, ans - 1]) };
   },
   everyNth: (rng) => {
     const k = rng.int(3, 6);

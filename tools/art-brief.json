@@ -453,6 +453,27 @@
       "aspect": "1:1",
       "alt": "Wooden cube, cone, cylinder and ball",
       "prompt": "Four smooth painted wooden toy blocks drawn as one group: a honey-yellow cube with a coral-red cone on top, a sky-blue cylinder behind and a leaf-green ball in front."
+    },
+    {
+      "id": "elephant",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Friendly elephant farmer",
+      "prompt": "One friendly young grey-blue elephant farmer standing upright on two legs and facing the viewer, big shiny dark brown eyes, rosy cheeks, a happy smile, rounded ears with peach insides, a small straw hat, a leaf-green apron with two buttons, trunk curled up to the side holding one ripe golden mango, one hand waving. Fine warm-brown outlines and soft detailed shading like a polished picture-book mascot."
+    },
+    {
+      "id": "world_a8",
+      "kind": "background",
+      "aspect": "16:9",
+      "alt": "Mango farm (Advance world background)",
+      "prompt": "a sunny mango farm in the morning, at the far left edge a leafy mango tree with a wooden ladder and plain brown sacks, at the far right edge a small wooden barn with an old beam balance and a clay water jug beside it, a low wooden fence far away, a calm open sandy path and soft sky filling the whole middle. No signs."
+    },
+    {
+      "id": "adv_measure",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Beam balance with a mango and a brass weight",
+      "prompt": "One small golden beam balance on a wooden foot, a ripe mango in its left pan and one plain brass weight in its right pan, perfectly level, drawn as one group."
     }
   ]
 }

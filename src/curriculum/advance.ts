@@ -16,6 +16,7 @@ export const ADVANCE_CATEGORIES: Category[] = [
   { id: 'A05', icon: 'adv_time', map: { x: 18, y: 78 }, topicKey: 'topic.advTime', observed: true },
   { id: 'A06', icon: 'adv_money', map: { x: 74, y: 78 }, topicKey: 'topic.advMoney', observed: true },
   { id: 'A07', icon: 'adv_shapes', map: { x: 46, y: 62 }, topicKey: 'topic.advShapes', observed: true },
+  { id: 'A08', icon: 'adv_measure', map: { x: 46, y: 32 }, topicKey: 'topic.advMeasure', observed: true },
 ];
 
 export const ADVANCE_SUBSKILLS: Subskill[] = [
@@ -77,4 +78,16 @@ export const ADVANCE_SUBSKILLS: Subskill[] = [
   { id: 'A07.rules', category: 'A07', stage: 'apply', source: 'observed', prereq: ['A07.repeat'] },
   { id: 'A07.lines', category: 'A07', stage: 'apply', source: 'observed', prereq: ['A07.flat'] },
   { id: 'A07.riddles', category: 'A07', stage: 'apply', source: 'observed', prereq: ['A07.flat', 'A07.solids'] },
+  { id: 'A08.units', category: 'A08', stage: 'explore', source: 'observed' },
+  { id: 'A08.tools', category: 'A08', stage: 'explore', source: 'extension' },
+  { id: 'A08.small', category: 'A08', stage: 'explore', source: 'observed' },
+  { id: 'A08.finer', category: 'A08', stage: 'practise', source: 'extension', prereq: ['A08.tools'] },
+  { id: 'A08.room', category: 'A08', stage: 'practise', source: 'observed', prereq: ['A02.makeHundred'] },
+  { id: 'A08.change', category: 'A08', stage: 'practise', source: 'observed', prereq: ['A08.units'] },
+  { id: 'A08.columns', category: 'A08', stage: 'practise', source: 'observed', prereq: ['A02.carry3', 'A03.borrow3'] },
+  { id: 'A08.compare', category: 'A08', stage: 'practise', source: 'extension', prereq: ['A08.change'] },
+  { id: 'A08.packs', category: 'A08', stage: 'practise', source: 'extension', prereq: ['A08.change'] },
+  { id: 'A08.stories', category: 'A08', stage: 'apply', source: 'observed', prereq: ['A08.columns'] },
+  { id: 'A08.cross', category: 'A08', stage: 'apply', source: 'observed', prereq: ['A08.change'] },
+  { id: 'A08.trade', category: 'A08', stage: 'apply', source: 'extension', prereq: ['A08.cross', 'A08.columns'] },
 ];

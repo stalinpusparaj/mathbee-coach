@@ -22,7 +22,7 @@ import { displayName } from '../learning/gamification';
 import { MusicToggle } from '../components/MusicToggle';
 import { sfx } from '../audio/sfx';
 import { JourneyFinale } from '../components/JourneyTrack';
-import { themeFor } from '../activities/journey';
+import { hostFor, themeFor } from '../activities/journey';
 import type { CategoryId, Stage } from '../engine/types';
 import { use3D } from '../three/support';
 import { Garden3D, With3D } from '../three/Lazy3D';
@@ -363,6 +363,7 @@ export function ResultsScreen({ record, newNectar }: { record: SessionRecord; ne
   const [newFriend] = useState(() => {
     if (!profile || !record.completed || !record.questions || !record.categories.length) return null;
     const theme = themeFor(record.categories);
+    if (hostFor(record.categories)) return null; // that friend has a world of their own, not a garden house
     const before = friendsMet({ sessions: profile.sessions.filter((x) => x.id !== record.id) });
     return before.includes(theme) ? null : theme;
   });
@@ -380,7 +381,7 @@ export function ResultsScreen({ record, newNectar }: { record: SessionRecord; ne
         <div className="stat pop-in d3"><strong>🍯 <CountUp to={newNectar} /></strong><span>{t('ui.nectarEarned')}</span></div>
       </div>
       {record.questions > 0 && record.categories.length > 0 && (
-        <JourneyFinale theme={themeFor(record.categories)} completed={record.completed} steps={record.questions}
+        <JourneyFinale theme={themeFor(record.categories)} host={hostFor(record.categories)} completed={record.completed} steps={record.questions}
           name={(profile && displayName(profile.nickname)) || t('ui.friend')} hat={profile ? currentHat(profile) : null} />
       )}
       {newFriend && (

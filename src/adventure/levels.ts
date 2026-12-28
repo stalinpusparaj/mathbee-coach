@@ -61,6 +61,7 @@ export const ADVANCE_WORLDS: WorldDef[] = [
   { id: 'a5', n: 5, theme: 'town', friend: 'owl_keeper', nameKey: 'adv.world.a5' },
   { id: 'a6', n: 6, theme: 'meadow', friend: 'bunny_florist', nameKey: 'adv.world.a6' },
   { id: 'a7', n: 7, theme: 'river', friend: 'beaver', nameKey: 'adv.world.a7' },
+  { id: 'a8', n: 8, theme: 'orchard', friend: 'elephant', nameKey: 'adv.world.a8' },
 ];
 export const WORLD_BY_ID = Object.fromEntries([...WORLDS, ...ADVANCE_WORLDS].map((w) => [w.id, w])) as Record<WorldId, WorldDef>;
 /** The seven Class 1 story worlds in order (bonus excluded). */
@@ -279,7 +280,24 @@ const ADVANCE_ROWS: Row[] = [
   ['a7-11', 'core', ['a07-a-letters', 'a07-a-strokes', 'a07-a-ray'], 6],
   ['a7-12', 'core', ['a07-a-riddle', 'a07-a-sort'], 6],
   ['a7-13', 'memory', ['a07-e-object', 'a06-p-change', 'a07-p-gap', 'a05-p-monthDays', 'a07-p-faces'], 6],
-  ['a7-14', 'finale', ['a07-p-lay', 'a07-a-riddle', 'a06-a-both', 'a07-a-far', 'a05-a-nthDay', 'a07-a-break', 'a04-a-viaOne'], 8],
+  ['a7-14', 'friend', ['a07-p-lay', 'a07-a-riddle', 'a06-a-both', 'a07-a-far', 'a05-a-nthDay', 'a07-a-break', 'a04-a-viaOne'], 8],
+  // ---- A8 Elephant's Mango Farm (length, weight, capacity) ----
+  ['a8-01', 'core', ['a08-e-unit', 'a08-e-sizes'], 5],
+  ['a8-02', 'mini', ['a08-e-ruler'], 5, { fallbackTemplates: ['a08-e-unit', 'a08-e-sizes'] }],
+  ['a8-03', 'core', ['a08-e-weigh', 'a08-e-dial'], 5, { fallbackTemplates: ['a08-e-story', 'a08-e-sizes'] }],
+  ['a8-04', 'mini', ['a08-e-pour'], 5, { fallbackTemplates: ['a08-e-longer', 'a08-e-unit'] }],
+  ['a8-05', 'core', ['a08-e-story', 'a08-e-longer'], 5],
+  ['a8-06', 'core', ['a08-p-open', 'a08-p-tie'], 6],
+  ['a8-07', 'core', ['a08-p-space', 'a08-p-rest'], 6],
+  ['a8-08', 'core', ['a08-p-ruler', 'a08-p-weigh'], 6, { fallbackTemplates: ['a08-p-space', 'a08-p-open'] }],
+  ['a8-09', 'core', ['a08-p-add', 'a08-p-take'], 6],
+  ['a8-10', 'mini', ['a08-p-cups', 'a08-p-bags'], 6, { fallbackTemplates: ['a08-p-rest', 'a08-p-tie'] }],
+  ['a8-11', 'core', ['a08-p-which', 'a08-p-order'], 6, { fallbackTemplates: ['a08-p-open', 'a08-p-tie'] }],
+  ['a8-12', 'core', ['a08-a-join', 'a08-a-left', 'a08-a-three'], 6],
+  ['a8-13', 'core', ['a08-a-over', 'a08-a-whole'], 6],
+  ['a8-14', 'core', ['a08-a-addTrade', 'a08-a-takeTrade'], 6, { fallbackTemplates: ['a08-a-over', 'a08-a-left'] }],
+  ['a8-15', 'memory', ['a08-e-sizes', 'a07-p-gap', 'a08-p-open', 'a06-p-change', 'a08-p-space'], 6],
+  ['a8-16', 'finale', ['a08-p-tie', 'a08-a-over', 'a08-p-add', 'a07-a-far', 'a08-a-left', 'a06-a-both', 'a08-a-whole'], 8],
 ];
 
 const toLevel = ([id, kind, templates, questions, extra]: Row): LevelDef => {

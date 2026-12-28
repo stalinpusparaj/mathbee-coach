@@ -121,7 +121,16 @@ function speakNative(text: string, lang: 'en' | 'ta'): boolean {
   return true;
 }
 
-export function speak(text: string, lang: 'en' | 'ta'): boolean {
+const EN_UNITS: Record<string, string> = { km: 'kilometre', cm: 'centimetre', kg: 'kilogram', mL: 'millilitre', m: 'metre', g: 'gram', L: 'litre' };
+const TA_UNITS: [RegExp, string][] = [[/செ\.மீ/g, 'சென்டிமீட்டர்'], [/கி\.மீ/g, 'கிலோமீட்டர்'], [/மி\.லி/g, 'மில்லிலிட்டர்'], [/(\d\s)மீ(?![\u0b80-\u0bff])/g, '$1மீட்டர்']];
+/** Units are written short and read out in full: many voices spell "5 cm" or "300 g" as letters. */
+export function sayUnits(text: string, lang: 'en' | 'ta'): string {
+  if (lang === 'ta') return TA_UNITS.reduce((s, [short, full]) => s.replace(short, full), text);
+  return text.replace(/(\d+|\bmany|\bmore)(\s)(km|cm|kg|mL|m|g|L)(?![A-Za-z])/g, (_, n: string, gap: string, u: string) => `${n}${gap}${EN_UNITS[u]}${n === '1' ? '' : 's'}`);
+}
+
+export function speak(written: string, lang: 'en' | 'ta'): boolean {
+  const text = sayUnits(written, lang);
   if (nativeVoice(lang)) return speakNative(text, lang);
   const s = synth();
   const voice = voiceFor(lang);

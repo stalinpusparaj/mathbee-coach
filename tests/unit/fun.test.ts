@@ -124,6 +124,9 @@ describe('adventure and fun', () => {
     const q = { ...p, sessions: [...p.sessions, adv({ levelId: 'w1-12', categories: ['C01', 'C04', 'C07'] }), sess({ categories: ['C09'] })] };
     expect(friendsMet(q)).toEqual(['meadow', 'ice']);
     expect(friendsMet({ sessions: [adv({ levelId: 'w7-12', theme: 'garden', categories: ['C01', 'C08'] })] })).toEqual(['garden']);
+    // Beaver and Elephant live in scenery of Frog and Squirrel, but meeting them is not meeting Frog or Squirrel
+    expect(friendsMet({ sessions: [adv({ levelId: 'a7-14', theme: 'river', categories: ['A07'] }), sess({ categories: ['A08'] })] })).toEqual([]);
+    expect(friendsMet({ sessions: [sess({ categories: ['A02'] })] })).toEqual(['orchard']);
   });
 
   it('quests keep the same rotation for children without adventure, and never change during a day', () => {

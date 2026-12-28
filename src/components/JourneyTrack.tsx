@@ -1,6 +1,6 @@
 import { useRef, type CSSProperties } from 'react';
 import { Sprite } from './art';
-import { THEMES, platformPositions, worldWidth, cameraOffset, storyBeat, type JourneyTheme } from '../activities/journey';
+import { HOSTS, THEMES, platformPositions, worldWidth, cameraOffset, storyBeat, type Host, type JourneyTheme } from '../activities/journey';
 import { useT } from '../i18n/useT';
 import { use3D } from '../three/support';
 import { Journey3D, With3D } from '../three/Lazy3D';
@@ -42,19 +42,20 @@ function Hive() {
  * and the track glows gold. The caller clears it after a fixed time — never because of a
  * wrong answer — and the glow fades out softly.
  */
-export function JourneyTrack({ theme, index, total, marks, finished, name, onStoryTap, quiet, hat = null, combo = null }: {
-  theme: JourneyTheme; index: number; total: number; marks: StepMark[]; finished?: boolean; name: string; onStoryTap?: (text: string) => void; quiet?: boolean; hat?: string | null; combo?: number | null;
+export function JourneyTrack({ theme, host, index, total, marks, finished, name, onStoryTap, quiet, hat = null, combo = null }: {
+  theme: JourneyTheme; host?: Host; index: number; total: number; marks: StepMark[]; finished?: boolean; name: string; onStoryTap?: (text: string) => void; quiet?: boolean; hat?: string | null; combo?: number | null;
 }) {
   const t = useT();
   const th = THEMES[theme];
+  const goal = host ? HOSTS[host] : th.goal;
   const world = worldWidth(total);
   const pts = platformPositions(total);
   const at = finished ? total : Math.min(index, total);
   const bee = pts[at];
   const cam = cameraOffset(bee.x, world);
   const beat = finished || quiet ? null : storyBeat(index, total);
-  const friend = t(`friend.${theme}`);
-  const story = beat ? t(beat === 'intro' ? `journey.intro.${theme}` : 'journey.mid', { name, friend }) : null;
+  const friend = t(host ? `advui.friend.${host}` : `friend.${theme}`);
+  const story = beat ? t(beat === 'intro' ? `journey.intro.${host ?? theme}` : 'journey.mid', { name, friend }) : null;
   const label = t('ui.journey', { n: Math.min(index + 1, total), total, friend });
   const threeD = use3D();
   // the loop wrapper remounts (replaying the loop) only for a new milestone, not when it ends
@@ -75,7 +76,7 @@ export function JourneyTrack({ theme, index, total, marks, finished, name, onSto
           </span>
         ))}
         <span className="jl-goal" style={{ left: `${pts[total].x * 100}%`, top: `${pts[total].y}%` }}>
-          {th.goal === 'svg:hive' ? <Hive /> : <Sprite id={th.goal} size="100%" decorative />}
+          {goal === 'svg:hive' ? <Hive /> : <Sprite id={goal} size="100%" decorative />}
           <span className="jl-flag" aria-hidden>🏁</span>
         </span>
         <span className={`jl-bee ${finished ? 'arrived' : ''}`} style={{ left: `${bee.x * 100}%`, top: `${bee.y}%` }}>
@@ -92,7 +93,7 @@ export function JourneyTrack({ theme, index, total, marks, finished, name, onSto
     <div className={`journey-wrap ${combo !== null ? 'combo-gold' : ''}`} data-testid="journey-wrap">
       {threeD ? (
         <With3D flat={flat}>
-          <Journey3D theme={theme} at={at} total={total} marks={marks} finished={finished} label={label} hat={hat} />
+          <Journey3D theme={theme} goal={goal} at={at} total={total} marks={marks} finished={finished} label={label} hat={hat} />
         </With3D>
       ) : flat}
       {story && (
@@ -105,14 +106,14 @@ export function JourneyTrack({ theme, index, total, marks, finished, name, onSto
 }
 
 /** Results-screen finale: the bee reaches the friend (or rests on the way if stopped early). */
-export function JourneyFinale({ theme, completed, name, steps, hat = null }: { theme: JourneyTheme; completed: boolean; name: string; steps: number; hat?: string | null }) {
+export function JourneyFinale({ theme, host, completed, name, steps, hat = null }: { theme: JourneyTheme; host?: Host; completed: boolean; name: string; steps: number; hat?: string | null }) {
   const t = useT();
   const total = Math.max(1, steps);
   return (
     <section className={`journey-finale ${completed ? 'done' : ''}`} data-testid="journey-finale">
-      <JourneyTrack theme={theme} index={completed ? total : Math.max(0, total - 1)} total={total} marks={[]} finished={completed} name={name} quiet hat={hat} />
+      <JourneyTrack theme={theme} host={host} index={completed ? total : Math.max(0, total - 1)} total={total} marks={[]} finished={completed} name={name} quiet hat={hat} />
       <p className="finale-text">
-        {completed ? `${t('journey.end', { name, friend: t(`friend.${theme}`) })} ${t(`journey.end.${theme}`)}` : t('journey.stopped')}
+        {completed ? `${t('journey.end', { name, friend: t(host ? `advui.friend.${host}` : `friend.${theme}`) })} ${t(`journey.end.${host ?? theme}`)}` : t('journey.stopped')}
       </p>
     </section>
   );

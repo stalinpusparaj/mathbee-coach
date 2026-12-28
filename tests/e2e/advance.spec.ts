@@ -98,7 +98,7 @@ test('borrowing is an action: a short shelf opens a bigger unit', async ({ page 
   await expect(page.getByTestId('feedback')).toHaveClass(/good/);
 });
 
-for (const cat of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']) test(`${cat}: every stage can be practised to the end without side scrolling`, async ({ page }) => {
+for (const cat of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08']) test(`${cat}: every stage can be practised to the end without side scrolling`, async ({ page }) => {
   await advanceProfile(page);
   for (const stage of ['explore', 'practise', 'apply']) {
     await practise(page, cat, stage);
@@ -234,6 +234,7 @@ test('Beaver’s workshop: tiles are laid in the path, a thing on the shelf is t
   await openAllLevels(page);
   // laid tiles show in the path itself, and can be taken back
   await startLevel(page, 'a7-06');
+  await expect(page.getByTestId('journey-story')).toContainText('Beaver');
   await until(page, 'a07-p-lay');
   const laid = page.locator('.tile.ask .tile-svg');
   await expect(laid).toHaveCount(0);
@@ -262,4 +263,73 @@ test('Beaver’s workshop: tiles are laid in the path, a thing on the shelf is t
   await page.getByTestId('academy-fly').click();
   await page.getByTestId('academy-fly-a7').click();
   await expect(page.getByTestId('flight-intro').locator('img[src*="beaver"]')).toBeVisible();
+});
+
+test('Elephant’s farm: slide to 0, make the balance level, pour to the mark, tie a kilogram, and Elephant waits at the flight', async ({ page }) => {
+  await advanceProfile(page);
+  await openAllLevels(page);
+  const scene = async <T,>() => (await current(page)).scene as unknown as T;
+  const right = async () => { await answerCurrent(page); await expect(page.getByTestId('feedback')).toHaveClass(/good/); };
+  const leave = async () => { await page.getByTestId('pause').click(); await page.getByTestId('stop').click(); };
+
+  // the ruler: the arrows move the thing, it stops at 0, and it can be dragged
+  await startLevel(page, 'a8-02');
+  await expect(page.getByTestId('journey-story')).toContainText('Elephant');
+  await until(page, 'a08-e-ruler');
+  const { start } = await scene<{ start: number }>();
+  const ruler = page.getByTestId('ruler');
+  await expect(ruler).toHaveAttribute('data-at', String(start));
+  await page.getByTestId('slide-right').click();
+  await expect(ruler).toHaveAttribute('data-at', String(start + 1));
+  const box = (await page.getByTestId('ruled').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 200, box.y + box.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(ruler).toHaveAttribute('data-at', '0');
+  await expect(page.getByTestId('slide-left')).toBeDisabled();
+  await right();
+  await leave();
+
+  // the balance: too much tips it over, a weight comes off again, and level is level
+  await startLevel(page, 'a8-03');
+  await until(page, 'a08-e-weigh');
+  const { grams } = await scene<{ grams: number }>();
+  const balance = page.getByTestId('balance');
+  for (let put = 0; put <= grams; put += 500) await page.getByTestId('iron-500').click();
+  await expect(balance).toHaveAttribute('data-tilt', 'right');
+  await balance.getByRole('button', { name: /^Take off/ }).first().click();
+  let left = grams - Math.floor(grams / 500) * 500;
+  for (const v of [200, 100, 50]) for (; left >= v; left -= v) await page.getByTestId(`iron-${v}`).click();
+  await expect(balance).toHaveAttribute('data-tilt', 'level');
+  await expect(page.getByTestId('iron-50')).toBeDisabled();
+  await right();
+  await leave();
+
+  // the jug: a cup can go back, and the poured water is the answer
+  await startLevel(page, 'a8-04');
+  await until(page, 'a08-e-pour');
+  const { level } = await scene<{ level: number }>();
+  await page.getByTestId('cup-50').click();
+  await expect(page.getByTestId('jug')).toHaveAttribute('data-water', String(level + 50));
+  await page.getByTestId('cup-back').click();
+  await expect(page.getByTestId('jug')).toHaveAttribute('data-water', String(level));
+  await right();
+  await leave();
+
+  // 1000 g are tied into 1 kg
+  await startLevel(page, 'a8-14');
+  await until(page, 'a08-a-addTrade');
+  await expect(page.getByTestId('two-units')).toHaveAttribute('data-traded', '0');
+  await page.getByTestId('trade').click();
+  await expect(page.getByTestId('two-units')).toHaveAttribute('data-traded', '1');
+  await right();
+  await noSideScroll(page);
+  await leave();
+
+  await home(page);
+  await page.getByTestId('academy-fly').click();
+  await page.getByTestId('academy-fly-a8').click();
+  await expect(page.getByTestId('flight-intro').locator('img[src*="elephant"]')).toBeVisible();
+  await expect(page.getByTestId('flight-intro')).toContainText('The mangoes are ready');
 });

@@ -28,7 +28,7 @@ import { displayName, pickCheer } from '../learning/gamification';
 import { COMBO_MILESTONES, comboAt, currentHat } from '../learning/fun';
 import { ComboChip } from '../components/Fun';
 import { JourneyTrack } from '../components/JourneyTrack';
-import { themeFor, type JourneyTheme } from '../activities/journey';
+import { hostFor, hostOf, themeFor, type JourneyTheme } from '../activities/journey';
 import { getTemplate } from '../engine/registry';
 
 type Feedback = { kind: 'correct' } | { kind: 'wrong'; tag: ErrorTag | null } | null;
@@ -85,6 +85,11 @@ export function SessionScreen() {
     () => (session ? session.adventure?.theme ?? themeFor(session.plan.map((p) => getTemplate(p.templateId).category)) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [session?.id, session?.adventure?.theme, session?.plan.length],
+  );
+  const host = useMemo(
+    () => (!session ? undefined : session.adventure ? hostOf(session.adventure.world) : hostFor(session.plan.map((p) => getTemplate(p.templateId).category))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [session?.id, session?.adventure?.world, session?.plan.length],
   );
 
   // session complete → results (or the session-end scene once the daily limit is reached)
@@ -287,6 +292,7 @@ export function SessionScreen() {
 
       <JourneyTrack
         theme={theme ?? 'garden'}
+        host={host}
         combo={comboGlow}
         index={session.index}
         total={progress}

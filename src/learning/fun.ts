@@ -1,5 +1,5 @@
 import type { ActiveSession, DateStr, Profile, SessionRecord } from './types';
-import { themeFor, type JourneyTheme } from '../activities/journey';
+import { hostFor, hostOf, themeFor, type JourneyTheme } from '../activities/journey';
 import { levelFor, lifetimeNectar } from './gamification';
 import { LEVEL_BY_ID, WORLD_BY_ID } from '../adventure/levels';
 
@@ -128,13 +128,14 @@ export const FRIEND_ORDER: JourneyTheme[] = ['meadow', 'river', 'orchard', 'ice'
 /** The friend an adventure run meets: only a finished friend or finale level counts. */
 function adventureFriend(s: SessionRecord): JourneyTheme | null {
   const level = s.levelId ? LEVEL_BY_ID[s.levelId] : undefined;
-  return level && (level.kind === 'friend' || level.kind === 'finale') ? WORLD_BY_ID[level.world].theme : null;
+  return level && !hostOf(level.world) && (level.kind === 'friend' || level.kind === 'finale') ? WORLD_BY_ID[level.world].theme : null;
 }
 
 /**
  * A friend is met by finishing a journey in their world (practice and other modes), or by
  * finishing that world's friend level in Adventure. Adventure core levels never count, so
- * a meadow level about pot sizes does not meet the town's owl.
+ * a meadow level about pot sizes does not meet the town's owl. Friends with a Honey Academy
+ * world of their own (Beaver, Elephant) have no garden house, and never stand in for another.
  */
 export function friendsMet(p: Pick<Profile, 'sessions'>): JourneyTheme[] {
   const met = new Set<JourneyTheme>();
@@ -143,7 +144,7 @@ export function friendsMet(p: Pick<Profile, 'sessions'>): JourneyTheme[] {
     if (s.mode === 'adventure') {
       const f = adventureFriend(s);
       if (f) met.add(f);
-    } else if (s.categories.length > 0) met.add(themeFor(s.categories));
+    } else if (s.categories.length > 0 && !hostFor(s.categories)) met.add(themeFor(s.categories));
   }
   return FRIEND_ORDER.filter((f) => met.has(f));
 }

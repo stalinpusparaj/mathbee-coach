@@ -29,6 +29,12 @@ export async function answerCurrent(page: Page, correct = true) {
         for (const v of [...(scene as unknown as { tray: number[] }).tray].sort((x, y) => y - x)) for (; rest >= v; rest -= v) await page.getByTestId(`put-${v}`).click();
         break;
       }
+      // Elephant's jug: the water that is poured in is the answer
+      if (a.byScene && scene.type === 'jug' && await page.getByTestId('jug').count() && await page.locator('[data-testid^="cup-"]').count()) {
+        let rest = correct ? a.value : 50;
+        for (const v of (scene as unknown as { cups: number[] }).cups) for (; rest >= v; rest -= v) await page.getByTestId(`cup-${v}`).click();
+        break;
+      }
       await page.getByRole('button', { name: /clear|அழி/i }).first().click().catch(() => undefined);
       await typeNumber(page, correct ? a.value : a.value + 1);
       break;

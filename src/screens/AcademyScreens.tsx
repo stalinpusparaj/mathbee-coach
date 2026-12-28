@@ -56,7 +56,7 @@ export function AcademyCorner({ profile }: { profile: Profile }) {
               const s = flightWorldSummary(profile, w.id);
               return (
                 <button key={w.id} type="button" role="listitem" className="gx-world" style={worldVars(w.theme) as CSSProperties} onClick={() => store.setRoute({ name: 'flight', world: w.id })} data-testid={`academy-fly-${w.id}`}>
-                  <FriendFace theme={w.theme} size={40} />
+                  <FriendFace theme={w.theme} friend={w.friend} size={40} />
                   <span className="gx-world-name">{t(`aflight.topic.${w.id}`)}</span>
                   {s.stars > 0 && <span className="gx-world-stars" aria-label={t('gx.stars', { n: s.stars })}>{'★'.repeat(s.stars)}</span>}
                 </button>

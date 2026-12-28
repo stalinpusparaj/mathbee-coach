@@ -10,6 +10,16 @@
   "sourceRect": []
  },
  {
+  "id": "adv_measure",
+  "file": "assets/generated/adv_measure.webp",
+  "width": 360,
+  "height": 352,
+  "kind": "sprite",
+  "alt": "Beam balance with a mango and a brass weight",
+  "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-28)",
+  "sourceRect": []
+ },
+ {
   "id": "adv_money",
   "file": "assets/generated/adv_money.webp",
   "width": 360,
@@ -107,6 +117,16 @@
   "kind": "sprite",
   "alt": "Bee thinking",
   "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-10-31)",
+  "sourceRect": []
+ },
+ {
+  "id": "elephant",
+  "file": "assets/generated/elephant.webp",
+  "width": 282,
+  "height": 360,
+  "kind": "sprite",
+  "alt": "Friendly elephant farmer",
+  "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-28)",
   "sourceRect": []
  },
  {
@@ -287,6 +307,16 @@
   "kind": "background",
   "alt": "Riverside pattern workshop (Advance world background)",
   "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "world_a8",
+  "file": "assets/generated/world_a8.webp",
+  "width": 1376,
+  "height": 768,
+  "kind": "background",
+  "alt": "Mango farm (Advance world background)",
+  "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-28)",
   "sourceRect": []
  },
  {

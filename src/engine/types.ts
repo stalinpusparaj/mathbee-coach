@@ -5,7 +5,7 @@ export type CategoryId =
   | 'C01' | 'C02' | 'C03' | 'C04' | 'C05' | 'C06' | 'C07'
   | 'C08' | 'C09' | 'C10' | 'C11' | 'C12' | 'C13' | 'C14'
   // Advance tier (src/curriculum/advance.ts); ids stay 3 characters
-  | 'A01' | 'A02' | 'A03' | 'A04' | 'A05' | 'A06' | 'A07';
+  | 'A01' | 'A02' | 'A03' | 'A04' | 'A05' | 'A06' | 'A07' | 'A08';
 
 export type Stage = 'explore' | 'practise' | 'apply';
 export const STAGES: Stage[] = ['explore', 'practise', 'apply'];
@@ -66,6 +66,17 @@ export type StrokeLetter = 'A' | 'E' | 'F' | 'H' | 'K' | 'L' | 'M' | 'N' | 'T' |
 export interface Tile { shape: FlatKind; tone: number; turn?: number; small?: boolean; scale?: number; stretch?: number }
 /** One thing on Beaver's shelf. */
 export interface GalleryItem { id: string; tile?: Tile; solid?: SolidKind; object?: ObjectId; line?: 'line' | 'ray' | 'segment'; turn?: number }
+
+/** Measuring (A08). A measure is always a pair: [big unit, small unit], e.g. 3 kg 250 g = [3, 250]. */
+export type BigUnit = 'm' | 'km' | 'kg' | 'L';
+export type SmallUnit = 'cm' | 'm' | 'g' | 'mL';
+export type Measure = [big: number, small: number];
+export type Quantity = 'length' | 'weight' | 'capacity';
+export type ThingId = 'ant' | 'key' | 'pencil' | 'banana' | 'bed' | 'door' | 'bus' | 'palm' | 'train' | 'city' | 'village'
+  | 'leaf' | 'egg' | 'mango' | 'bag' | 'cat' | 'bicycle' | 'cow' | 'engine'
+  | 'spoon' | 'teacup' | 'glass' | 'pot' | 'bucket' | 'bathtub' | 'pool';
+export type BagId = 'mango' | 'potato' | 'carrot' | 'tomato' | 'banana' | 'lemon';
+export type RulerItem = 'pencil' | 'ribbon' | 'leaf' | 'stick';
 
 export interface SceneObject {
   id: string;
@@ -157,10 +168,29 @@ export type Scene =
   | { type: 'strokes'; letter: StrokeLetter; ask: 'lying' | 'standing' | 'slanting' }
   /** a shape with a letter on every corner */
   | { type: 'lettered'; shape: ShapeKind; names: string[]; ask: 'side' | 'corner'; target: number }
+  /** one thing over a ruler in cm. `slide`: the child moves it to 0; otherwise the ruler has lost its beginning */
+  | { type: 'ruler'; item: RulerItem; length: number; start: number; max: number; slide?: boolean }
+  /** a kitchen scale with a needle: marks every 50 g, a number every `named` g; `goal` = the weight that is wanted */
+  | { type: 'dial'; item: BagId; grams: number; named: 100 | 200; goal?: number }
+  /** a balance: put weights on until it is level */
+  | { type: 'balance'; item: BagId; grams: number; tray: number[] }
+  /** a measuring jug. pour: fill it from `level` to `goal`; space: how much more fits; cups: fill it with equal cups */
+  | { type: 'jug'; mode: 'pour' | 'space' | 'cups'; size: number; level: number; goal: number; cups: number[] }
+  /** things everybody knows: one to find a fair measure for, or four to put in order */
+  | { type: 'things'; ask: Quantity; items: ThingId[] }
+  /** big units that open into small ones, or small ones that are tied into big ones */
+  | { type: 'units'; mode: 'open' | 'tie'; unit: BigUnit; big: number; small: number }
+  /** measures on cards, some written in two units and some in one */
+  | { type: 'measures'; unit: BigUnit; items: { id: string; m: Measure; as: 'split' | 'small' }[] }
+  /** equal packs */
+  | { type: 'packs'; unit: BigUnit; each: number; n: number }
+  /** a sum in two units, small unit first; `trade`: the small unit fills up a big one, or a big one is opened */
+  | { type: 'twoUnits'; unit: BigUnit; op: '+' | '−'; a: Measure; b: Measure; story?: boolean; trade?: boolean }
   /** number cards that land on a line at their true place */
   | { type: 'line'; min: number; max: number; values: number[] }
   /** a word problem as leaf strips: the child picks the picture that fits, then works it out */
-  | { type: 'strips'; fit: StripKind; a: number; b: number; unknown: 'whole' | 'part' | 'difference'; options: StripKind[] }
+  /** unknown 'smaller': the bigger amount and the difference are given */
+  | { type: 'strips'; fit: StripKind; a: number; b: number; unknown: 'whole' | 'part' | 'difference' | 'smaller'; options: StripKind[] }
   | { type: 'story'; item: string; start: number; change: number; op: '+' | '-'; steps?: { change: number; op: '+' | '-' }[]; unknown: 'result' | 'start' | 'change' };
 
 export type StepOp = '+' | '−' | '×' | '÷';
@@ -232,6 +262,11 @@ export type ErrorTag =
   | 'flat-not-solid'
   | 'other-end'
   | 'lost-the-repeat'
+  | 'not-from-zero'
+  | 'misread-mark'
+  | 'unit-size'
+  | 'number-not-unit'
+  | 'unit-trade'
   | 'no-answer'
   | 'other';
 

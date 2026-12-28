@@ -73,7 +73,7 @@ const topUpDiag: TemplateDef['diagnose'] = (q, r) => {
 export interface StoryDef { key: string; fit: StripKind }
 
 /** A story question: the strips first, then the sum. */
-export function story(rng: Rng, def: StoryDef, a: number, b: number, unknown: 'whole' | 'part' | 'difference', value: number, explain: string, plain: string): Generated {
+export function story(rng: Rng, def: StoryDef, a: number, b: number, unknown: 'whole' | 'part' | 'difference' | 'smaller', value: number, explain: string, plain: string): Generated {
   // "join" and "take" are the same part–whole picture seen two ways, so they are never offered together
   const partWhole = def.fit === 'join' || def.fit === 'take';
   const others: StripKind[] = [...(partWhole ? [] : [rng.pick(['join', 'take'] as StripKind[])]), ...(['compare', 'groups'] as StripKind[]).filter((k) => k !== def.fit)];

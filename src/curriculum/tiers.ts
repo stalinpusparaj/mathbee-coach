@@ -23,8 +23,8 @@ export const TIERS: Record<TierId, TierDef> = {
     worlds: ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7'],
   },
   advance: {
-    id: 'advance', nameKey: 'tier.advance', categories: ADVANCE_CATEGORIES, subskills: ADVANCE_SUBSKILLS, assessmentOrder: ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'],
-    worlds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'],
+    id: 'advance', nameKey: 'tier.advance', categories: ADVANCE_CATEGORIES, subskills: ADVANCE_SUBSKILLS, assessmentOrder: ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08'],
+    worlds: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'],
   },
 };
 

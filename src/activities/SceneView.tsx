@@ -14,6 +14,7 @@ import { CrossScene, CluesScene, TableScene, AddendsScene, SignsScene, NotesScen
 import { YearScene, BoardScene, WeeksScene } from './scenes/DayScenes';
 import { PurseScene, TillScene, StackScene, ShopScene } from './scenes/MarketScenes';
 import { GalleryScene, LetteredScene, PictureScene, PiecesScene, SolidScene, StrokesScene, SymbolsScene, TilesScene } from './scenes/ShapeScenes';
+import { BalanceScene, DialScene, JugScene, MeasuresScene, PacksScene, RulerScene, ThingsScene, TwoUnitsScene, UnitsScene } from './scenes/MeasureScenes';
 import { TrailScene, WeekScene, ClockScene, CalendarScene, StoryScene } from './scenes/TimeScenes';
 
 /**
@@ -67,6 +68,15 @@ export function SceneView(props: SkinnedSceneProps) {
     case 'symbols': return <SymbolsScene {...props} />;
     case 'strokes': return <StrokesScene {...props} />;
     case 'lettered': return <LetteredScene {...props} />;
+    case 'ruler': return <RulerScene {...props} />;
+    case 'dial': return <DialScene {...props} />;
+    case 'balance': return <BalanceScene {...props} />;
+    case 'jug': return <JugScene {...props} />;
+    case 'things': return <ThingsScene {...props} />;
+    case 'units': return <UnitsScene {...props} />;
+    case 'measures': return <MeasuresScene {...props} />;
+    case 'packs': return <PacksScene {...props} />;
+    case 'twoUnits': return <TwoUnitsScene {...props} />;
   }
 }
 
@@ -76,6 +86,9 @@ export function handsBusy(q: SceneProps['q'], work: Record<string, unknown>): bo
   const done = (k: string) => (typeof work[k] === 'number' ? (work[k] as number) : 0);
   if (s.type === 'columns') return !s.smudge && done('step') < s.digits;
   if (s.type === 'hops') return s.from + (Array.isArray(work.hops) ? (work.hops as number[]).reduce((a, h) => a + h, 0) : 0) !== s.to;
+  const put = Array.isArray(work.put) ? (work.put as number[]).reduce((a, h) => a + h, 0) : 0;
+  if (s.type === 'balance') return put !== s.grams;
+  if (s.type === 'jug') return s.mode === 'cups' && put !== s.size;
   if (s.type !== 'comb' || s.grid === 'area') return false;
   if (s.mode === 'fill') return s.grid === 'hex' ? done('filled') < s.rows : !work.turned;
   return s.mode === 'build' ? done('rows') !== s.rows || done('cells') !== s.cells : false;

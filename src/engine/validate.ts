@@ -1,5 +1,6 @@
 import type { QuestionInstance } from './types';
 import { minSeparation } from './layout';
+import { farApart, fewest, inSmall, PER, THINGS } from './measures';
 import { BOX, breaksIn, fillsFor, FLAT_FACES, hasFact, kindOf, piecesOf, strokesIn, tileAt, tileKey, type ShapeFact } from './shapes';
 import { applyStep, digitsOf, fitsClue, monthGrid, daysInMonth, pairsOf, sequence, sumOf } from './math';
 
@@ -241,6 +242,57 @@ export function validateQuestion(q: QuestionInstance): string[] {
       if (s.ask === 'far' && got !== `k-${tileKey(tileAt(unit, s.upTo!))}`) errs.push('wrong tile far along the path');
       if (s.ask === 'break' && breaksIn(keys).map((i) => `p${i}`).join() !== got) errs.push('the broken place is not clear');
       if (s.ask === 'total' && (a.kind !== 'number' || a.value !== Array.from({ length: s.upTo! }, (_, i) => tileAt(unit, i + 1)).filter((t) => tileKey(t) === tileKey(s.star!)).length)) errs.push('wrong number of tiles');
+      break;
+    }
+    case 'ruler':
+      if (!isInt(s.length) || s.length < 1 || s.start < 1 || s.start + s.length > s.max) errs.push('the thing does not fit on the ruler');
+      if (a.kind !== 'number' || a.value !== s.length) errs.push('wrong length');
+      break;
+    case 'dial':
+      if (s.grams % 50 || s.grams <= 0 || s.grams >= 1000 || (s.goal ?? 1000) <= s.grams) errs.push('the needle is off the scale');
+      if (a.kind !== 'number' || a.value !== (s.goal ? s.goal - s.grams : s.grams)) errs.push('wrong weight');
+      break;
+    case 'balance': {
+      const set = fewest(s.grams, s.tray);
+      if (sumOf(set) !== s.grams || set.length > 9) errs.push('these weights cannot make it level');
+      const total = a.kind === 'number' ? a.value : a.kind === 'fields' ? inSmall('kg', [a.fields[0].value, a.fields[1].value]) : NaN;
+      if (total !== s.grams) errs.push('wrong weight');
+      break;
+    }
+    case 'jug': {
+      if (s.level < 0 || s.goal <= s.level || s.goal > s.size) errs.push('the jug runs over');
+      if (s.mode !== 'space' && sumOf(fewest(s.goal - s.level, s.cups)) !== s.goal - s.level) errs.push('these cups cannot reach the mark');
+      if (a.kind !== 'number' || a.value !== (s.mode === 'cups' ? s.size / s.cups[0] : s.goal - s.level)) errs.push('wrong amount');
+      break;
+    }
+    case 'things':
+      if (s.items.some((i) => THINGS[i].kind !== s.ask)) errs.push('a thing is measured in another way');
+      if (s.items.length > 1 && !farApart(s.items)) errs.push('two things are too close in size');
+      if (a.kind === 'choice' && a.value !== `u-${THINGS[s.items[0]].unit}`) errs.push('wrong unit');
+      break;
+    case 'units': {
+      const total = inSmall(s.unit, [s.big, s.small]);
+      const said = a.kind === 'number' ? a.value : a.kind === 'fields' ? inSmall(s.unit, [a.fields[0].value, a.fields[1].value]) : NaN;
+      if (s.big < 1 || s.small >= PER[s.unit] || said !== total) errs.push('the two ways of writing it differ');
+      break;
+    }
+    case 'measures': {
+      const size = (id: string) => inSmall(s.unit, s.items.find((i) => i.id === id)!.m);
+      if (a.kind === 'order') { const v = a.value.map(size); if (new Set(v).size !== v.length) errs.push('two measures are the same'); if (v.join() !== [...v].sort((x, y) => (v[0] < v[1] ? x - y : y - x)).join()) errs.push('wrong order'); }
+      if (a.kind === 'choice') { const d = size('a') - size('b'); if (a.value !== (d === 0 ? 'same' : d > 0 ? 'a' : 'b')) errs.push('wrong comparison'); }
+      break;
+    }
+    case 'packs':
+      if (a.kind !== 'choice' || a.value !== `s${s.each * s.n}`) errs.push('wrong total of the packs');
+      break;
+    case 'twoUnits': {
+      const [x, y] = [inSmall(s.unit, s.a), inSmall(s.unit, s.b)];
+      const n = s.op === '+' ? x + y : x - y;
+      if (n <= 0 || s.a[1] >= PER[s.unit] || s.b[1] >= PER[s.unit]) errs.push('a measure is out of range');
+      const crosses = s.op === '+' ? s.a[1] + s.b[1] >= PER[s.unit] : s.a[1] < s.b[1];
+      if (crosses !== !!s.trade) errs.push('a big unit is filled or opened without warning');
+      const said = a.kind === 'fields' ? inSmall(s.unit, [a.fields[0].value, a.fields[1].value]) : a.kind === 'choice' ? Number(a.value.slice(1)) : NaN;
+      if (said !== n) errs.push('wrong total');
       break;
     }
     case 'pieces':

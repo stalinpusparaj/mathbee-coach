@@ -21,6 +21,7 @@ export const PAPER_TOPICS: { topic: string; weight: number; templates: string[] 
   { topic: 'mul', weight: 5, templates: ['a04-e-repeat', 'a04-p-rules', 'a04-p-comb', 'a04-a-groups', 'a04-a-viaOne'] },
   { topic: 'time', weight: 11, templates: ['a05-a-nthDay', 'a05-e-words', 'a05-p-monthDays', 'a05-p-nthMonth', 'a05-a-dayTurn', 'a05-p-open', 'a05-p-fib', 'a05-a-run'] },
   { topic: 'money', weight: 6, templates: ['a06-p-short', 'a06-e-count', 'a06-p-paiseSum', 'a06-p-three', 'a06-e-sets', 'a06-a-spend'] },
+  { topic: 'measures', weight: 4, templates: ['a08-a-three', 'a08-e-story', 'a08-e-longer'] },
   { topic: 'shapes', weight: 4, templates: ['a07-e-name', 'a07-e-build', 'a07-e-solid', 'a07-p-count', 'a07-e-object'] },
 ];
 
@@ -42,7 +43,7 @@ export function createChallenge(rng: Rng, id: string, size: ChallengeSize, now: 
   });
   return {
     id,
-    config: { kind: 'generic', questionCount: ids.length, durationMin: clock ? CHALLENGE_MINUTES[size] : null, navigation: 'free', categories: ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07'] as CategoryId[], marksPerQuestion: 1, challenge: size },
+    config: { kind: 'generic', questionCount: ids.length, durationMin: clock ? CHALLENGE_MINUTES[size] : null, navigation: 'free', categories: ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08'] as CategoryId[], marksPerQuestion: 1, challenge: size },
     questions: rng.shuffle(ids).map((templateId) => ({ templateId, seed: rng.int(1, 2 ** 31 - 1), format: 'plain' as const })),
     answers: {}, current: 0, startedAt: now, activeMs: 0, submitted: false,
   };

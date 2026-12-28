@@ -204,7 +204,7 @@ export function LineScene({ q, response, reveal, bw }: SkinnedSceneProps) {
 }
 
 // ---------- leaf strips for word problems ----------
-function Strip({ kind, a, b, unknown, answer, small }: { kind: StripKind; a: string; b: string; unknown?: 'whole' | 'part' | 'difference'; answer?: string; small?: boolean }) {
+function Strip({ kind, a, b, unknown, answer, small }: { kind: StripKind; a: string; b: string; unknown?: 'whole' | 'part' | 'difference' | 'smaller'; answer?: string; small?: boolean }) {
   const q = answer ?? '?';
   const seg = (label: string, cls: string, grow: number) => <span className={`seg ${cls} ${label === q && !small ? 'ask' : ''}`} style={{ flexGrow: grow }}>{small ? '' : label}</span>;
   if (kind === 'groups') {
@@ -218,10 +218,11 @@ function Strip({ kind, a, b, unknown, answer, small }: { kind: StripKind; a: str
   }
   if (kind === 'compare') {
     const whole = unknown === 'whole';
+    const given = whole || unknown === 'smaller'; // the story gives the difference
     return (
       <span className="strip compare">
         <span className="bar">{seg(whole ? q : a, 'p1', 1)}</span>
-        <span className="bar">{seg(whole ? a : b, 'p2', 3)}<span className="seg diff" style={{ flexGrow: 2 }}>{small ? '' : whole ? `+ ${b}` : q}</span></span>
+        <span className="bar">{seg(whole ? a : given ? q : b, 'p2', 3)}<span className="seg diff" style={{ flexGrow: 2 }}>{small ? '' : given ? `+ ${b}` : q}</span></span>
       </span>
     );
   }

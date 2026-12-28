@@ -4,6 +4,7 @@
 - sprites: remove the flat magenta background (only colour regions connected to the
   image border, so pink/purple details inside the subject survive), soften the edge,
   remove magenta fringing, trim, resize to <=360 px, save transparent WebP.
+- `"defringe": 7` in a raw image's .json also cleans thin gold or brown parts such as chains, that many pixels in.
 - backgrounds / banners: resize (<=1600 px wide) and save WebP.
 - writes src/assets/generated.json (id, file, size, kind, alt, provenance).
 - `--only id1,id2`: process just these and merge them into the manifest; other files stay byte for byte.
@@ -30,7 +31,7 @@ KEY = np.array([255, 0, 255], dtype=np.float32)
 T_IN, T_OUT = 70.0, 150.0  # colour distance: <=T_IN fully background, >=T_OUT fully subject
 
 
-def key_sprite(img: Image.Image) -> Image.Image:
+def key_sprite(img: Image.Image, defringe: int = 0) -> Image.Image:
     # A PNG that already has real transparency (e.g. from ChatGPT) is kept as is, just trimmed.
     if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
         rgba = img.convert("RGBA")
@@ -54,6 +55,13 @@ def key_sprite(img: Image.Image) -> Image.Image:
     spill = np.clip(np.minimum(r, b) - g, 0, None) * np.sqrt(1 - alpha)
     rgb[..., 0] = r - spill
     rgb[..., 2] = b - spill
+    if defringe:
+        # thin gold or brown parts (chains, outlines) are mixed with the key colour all the way through:
+        # near an edge, take out as much magenta as is needed to bring blue down to half of green
+        edge = ndimage.binary_dilation(alpha < 0.5, iterations=defringe)
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        m = np.where(edge & (r - g > 35), np.clip((b - 0.5 * g) / 255, 0, 0.7), 0)[..., None]
+        rgb = np.clip((rgb - m * KEY) / (1 - m), 0, 255)
     # keep only the main subject: drop small detached specks (e.g. a corner sparkle mark)
     solid, n = ndimage.label(alpha > 0.5)
     if n >= 1:
@@ -83,7 +91,7 @@ def main():
         if meta.get("mirror"):
             img = img.transpose(Image.FLIP_LEFT_RIGHT)
         if a["kind"] == "sprite":
-            img = key_sprite(img)
+            img = key_sprite(img, int(meta.get("defringe", 0)))
             img.thumbnail((360, 360), Image.LANCZOS)
             img.save(os.path.join(OUT, stem + ".webp"), "WEBP", quality=88, method=4)
         else:

@@ -2,6 +2,28 @@
 
 Recorded on 2026-10-31 for release 1.0 on macOS (Darwin 25.5), Node 26.8. Playwright ran with the bundled Chromium (`PW_CHANNEL=chromium`, Playwright 1.63), because Google Chrome is not at its standard path on this machine. The earlier 2026-09-27 run used `channel: 'chrome'`.
 
+## 2026-12-28: length, weight and capacity (Honey Academy, not released)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit -p .` | passed |
+| `npx vitest run` (in four parts) | **542 / 542 passed**, 35 files. Includes `measures.test.ts`: every new answer, also in the flight, worked out a second way from the English words |
+| `npx playwright test` (Class 1 production build, in three parts) | **51 / 51 passed**. In an earlier run, with six browsers at once on a busy computer, one test ran into its 90-second limit; no check in it failed |
+| `npm run test:e2e:advance` | **26 / 26 passed**: every stage of all eight chapters is played to the end, and Elephant's farm has its own test |
+| Class 1 output | question output unchanged (`class1-snapshot.test.ts`); the production build offers neither Honey Academy nor Night Hive and holds none of their pictures |
+
+All 27 new question types were looked at in screenshots in English and Tamil, with solutions, and in the printed version of both languages. The labels that stand in boxes and on buttons were also measured against them at phone width. The chapter was also walked in the running app on a phone, upright in both languages and sideways in English.
+
+Found and fixed:
+
+- **Beaver's world, older than this work (not released):** the line above the questions, the friend at the end of the path and the face on the flight button were Frog's. Elephant had Squirrel's in the same way. Playing in either world also counted as meeting Frog or Squirrel in the garden.
+- Elephant's flight showed a key name instead of its sentence. A test now checks every sentence that is chosen by a world or a chapter, in both languages.
+- The lower part of the weighing dial was hidden behind the keypad on a phone.
+- Two new stories ("it is 17 m longer than the short rope") had a picture that showed the difference as the length of the short rope. The answer was right, the picture was not. A test now holds the picture to the words.
+- Four Tamil names of things were wider than their boxes. In Tamil the things now stand two by two.
+
+Not checked: the Android app, a real phone, a real child, a native Tamil reader.
+
 ## 2026-12-27: shapes and repeating patterns (Honey Academy, not released)
 
 | Command | Result |

@@ -7,6 +7,8 @@ import { billboard, cloud, disposeScene, emojiSprite, hive, island, lights, make
 
 export interface Journey3DProps {
   theme: JourneyTheme;
+  /** sprite id of the friend at the end, or 'svg:hive' */
+  goal: string;
   at: number;
   total: number;
   marks: StepMark[];
@@ -24,7 +26,7 @@ const HOP_MS = 900;
  * one island per finished question with the camera following. Frames are drawn only while
  * something moves, so the scene is completely still while the child is thinking.
  */
-export default function Journey3D({ theme, at, total, marks, finished = false, label, hat = null }: Journey3DProps) {
+export default function Journey3D({ theme, goal: friend, at, total, marks, finished = false, label, hat = null }: Journey3DProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const api = useRef<Api | null>(null);
@@ -78,12 +80,12 @@ export default function Journey3D({ theme, at, total, marks, finished = false, l
         scene.add(deco);
       }
     });
-    if (th.goal === 'svg:hive') {
+    if (friend === 'svg:hive') {
       const h = hive();
       h.position.set(last.x + 0.4, last.y, last.z);
       scene.add(h);
     } else {
-      const f = billboard(th.goal, 2.1, ready);
+      const f = billboard(friend, 2.1, ready);
       f.position.set(last.x + 0.4, last.y, last.z);
       scene.add(f);
     }

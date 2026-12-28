@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { themeFor, platformPositions, worldWidth, cameraOffset, storyBeat, THEMES, WORLD_PALETTE, worldVars, type JourneyTheme } from '../../src/activities/journey';
+import { HOSTS, hostFor, hostOf, themeFor, platformPositions, worldWidth, cameraOffset, storyBeat, THEMES, WORLD_PALETTE, worldVars, type JourneyTheme } from '../../src/activities/journey';
 import { CATEGORIES } from '../../src/curriculum/curriculum';
-import { t } from '../../src/i18n/i18n';
+import { hasKey, t } from '../../src/i18n/i18n';
+import { ADVANCE_WORLDS, WORLDS } from '../../src/adventure/levels';
+import { ADVANCE_CATEGORIES } from '../../src/curriculum/advance';
 
 describe('journey', () => {
   it('every topic has a world; mixed practice goes to the garden hive', () => {
@@ -44,6 +46,29 @@ describe('journey', () => {
         expect(t(`friend.${th}`, lang)).not.toBe(`friend.${th}`);
       }
     }
+  });
+  it('the friend at the end of the path is the friend of that world, also where two worlds share scenery', () => {
+    for (const w of ADVANCE_WORLDS) {
+      const host = hostOf(w.id);
+      expect(host ? HOSTS[host] : THEMES[w.theme].goal, w.id).toBe(w.friend);
+      // practising the chapter leads to the same friend as its world
+      const cat = ADVANCE_CATEGORIES[w.n - 1].id;
+      expect(hostFor([cat]), cat).toBe(host);
+      expect(themeFor([cat]), cat).toBe(w.theme);
+    }
+    for (const w of WORLDS) expect(hostOf(w.id), w.id).toBeUndefined();
+    expect(hostFor(['A07', 'A08'])).toBeUndefined();
+    expect(hostFor(['C03'])).toBeUndefined();
+  });
+  it('every sentence chosen by a Honey Academy world or chapter exists in English and Tamil', () => {
+    const keys = ADVANCE_WORLDS.flatMap((w) => [
+      `adv.world.${w.id}`, `adv.friend.${w.id}.intro`, `adv.friend.${w.id}.thanks`, `adv.friend.${w.id}.together`,
+      `aflight.topic.${w.id}`, `aflight.intro.${w.id}`, `aflight.finish.${w.id}`,
+      `sticker.world-friend-${w.id}`, `stickerDesc.world-friend-${w.id}`,
+      `journey.intro.${hostOf(w.id) ?? w.theme}`, `journey.end.${hostOf(w.id) ?? w.theme}`,
+      ...(hostOf(w.id) ? [`advui.friend.${w.id}`] : []),
+    ]).concat(ADVANCE_CATEGORIES.flatMap((c) => [`cat.${c.id}`, `catGoal.${c.id}`, `rank.${c.id}`, `honeys.flower.${c.id}`]));
+    for (const lang of ['en', 'ta'] as const) expect(keys.filter((k) => !hasKey(k, lang)), lang).toEqual([]);
   });
   it('each world has a palette, and the CSS world tokens match it', () => {
     const css = readFileSync('src/styles/features/adventure.css', 'utf8');

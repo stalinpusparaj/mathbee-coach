@@ -172,3 +172,17 @@ describe('recorded voice lookup', () => {
     expect(m.text).not.toBe('ui.next');
   });
 });
+
+describe('units are read out in full', () => {
+  it('English: singular, plural, two units, and words that only look like units', async () => {
+    const { sayUnits } = await import('../../src/audio/speech');
+    expect(sayUnits('1 kg = 1000 g', 'en')).toBe('1 kilogram = 1000 grams');
+    expect(sayUnits('How many mL are 3\u00a0L 250\u00a0mL?', 'en')).toBe('How many millilitres are 3\u00a0litres 250\u00a0millilitres?');
+    expect(sayUnits('5 mangoes, 3 legs, 2 Lions, plan m', 'en')).toBe('5 mangoes, 3 legs, 2 Lions, plan m');
+  });
+  it('Tamil: the short forms become words', async () => {
+    const { sayUnits } = await import('../../src/audio/speech');
+    expect(sayUnits('3 மீ 45 செ.மீ', 'ta')).toBe('3 மீட்டர் 45 சென்டிமீட்டர்');
+    expect(sayUnits('2 கி.மீ, 5 மீன், 200 மி.லி', 'ta')).toBe('2 கிலோமீட்டர், 5 மீன், 200 மில்லிலிட்டர்');
+  });
+});
