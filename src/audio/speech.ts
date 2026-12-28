@@ -1,3 +1,4 @@
+import { fractionName } from '../i18n/numberNames';
 import { inShell, onShell, onVoicesChange as onShellVoices, send, voices as shellVoices } from '../app/shell';
 
 /**
@@ -129,8 +130,11 @@ export function sayUnits(text: string, lang: 'en' | 'ta'): string {
   return text.replace(/(\d+|\bmany|\bmore)(\s)(km|cm|kg|mL|m|g|L)(?![A-Za-z])/g, (_, n: string, gap: string, u: string) => `${n}${gap}${EN_UNITS[u]}${n === '1' ? '' : 's'}`);
 }
 
+/** 3/8 is read as "three eighths": a voice would say "three slash eight", or a date. */
+export const sayFractions = (text: string, lang: 'en' | 'ta'): string => text.replace(/(\d+)\/(\d+)/g, (_, n: string, d: string) => fractionName(Number(n), Number(d), lang));
+
 export function speak(written: string, lang: 'en' | 'ta'): boolean {
-  const text = sayUnits(written, lang);
+  const text = sayFractions(sayUnits(written, lang), lang);
   if (nativeVoice(lang)) return speakNative(text, lang);
   const s = synth();
   const voice = voiceFor(lang);

@@ -98,7 +98,7 @@ test('borrowing is an action: a short shelf opens a bigger unit', async ({ page 
   await expect(page.getByTestId('feedback')).toHaveClass(/good/);
 });
 
-for (const cat of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08']) test(`${cat}: every stage can be practised to the end without side scrolling`, async ({ page }) => {
+for (const cat of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09']) test(`${cat}: every stage can be practised to the end without side scrolling`, async ({ page }) => {
   await advanceProfile(page);
   for (const stage of ['explore', 'practise', 'apply']) {
     await practise(page, cat, stage);
@@ -332,4 +332,70 @@ test('Elephant’s farm: slide to 0, make the balance level, pour to the mark, t
   await page.getByTestId('academy-fly-a8').click();
   await expect(page.getByTestId('flight-intro').locator('img[src*="elephant"]')).toBeVisible();
   await expect(page.getByTestId('flight-intro')).toContainText('The mangoes are ready');
+});
+
+test('Bear’s bakery: cut fair shares, colour parts, send the bee along its way, share onto plates, and Bear waits at the flight', async ({ page }) => {
+  await advanceProfile(page);
+  await openAllLevels(page);
+  const scene = async <T,>() => (await current(page)).scene as unknown as T;
+  const right = async () => { await answerCurrent(page); await expect(page.getByTestId('feedback')).toHaveClass(/good/); };
+  const leave = async () => { await page.getByTestId('pause').click(); await page.getByTestId('stop').click(); };
+
+  // the knife only cuts equal pieces: one more with every press, until every friend has one
+  await startLevel(page, 'a9-01');
+  await expect(page.getByTestId('journey-story')).toContainText('Bear');
+  await until(page, 'a09-e-cut');
+  const { d } = await scene<{ d: number }>();
+  const cake = page.getByTestId('parts');
+  await expect(cake).toHaveAttribute('data-pieces', '1');
+  for (let i = 1; i < d; i++) await page.getByTestId('cut-more').click();
+  await expect(cake).toHaveAttribute('data-pieces', String(d));
+  await expect(cake.locator('.friends .fed')).toHaveCount(d);
+  await page.getByTestId('cut-more').click();
+  await expect(cake.locator('.friends .fed')).toHaveCount(0);
+  await page.getByTestId('cut-less').click();
+  await right();
+  await noSideScroll(page);
+  await leave();
+
+  // a part that is coloured can be made plain again, and the coloured parts are the answer
+  await startLevel(page, 'a9-02');
+  await until(page, 'a09-e-shade');
+  const parts = await scene<{ d: number; groups: number[] }>();
+  await page.getByTestId(`part-${parts.d - 1}`).dispatchEvent('click');
+  await expect(page.getByTestId('parts')).toHaveAttribute('data-on', '1');
+  await page.getByTestId(`part-${parts.d - 1}`).dispatchEvent('click');
+  await expect(page.getByTestId('parts')).toHaveAttribute('data-on', '0');
+  await right();
+  await expect(page.getByTestId('parts')).toHaveAttribute('data-on', String(parts.groups[0]));
+  await leave();
+
+  // the bee flies to the mark that is tapped
+  await startLevel(page, 'a9-08');
+  await until(page, 'a09-p-line');
+  const way = await scene<{ steps: number }>();
+  await page.getByTestId(`mark-${way.steps}`).dispatchEvent('click');
+  await expect(page.getByTestId('path')).toHaveAttribute('data-at', String(way.steps));
+  await right();
+  await noSideScroll(page);
+  await leave();
+
+  // treats go round the plates, and the keypad comes when the pile is gone
+  await startLevel(page, 'a9-13');
+  await until(page, 'a09-a-share');
+  const { total, plates } = await scene<{ total: number; plates: number }>();
+  await expect(page.getByTestId('open-keypad')).toBeVisible();
+  for (let i = 0; i < total / plates; i++) await page.getByTestId('deal').click();
+  await expect(page.getByTestId('plates')).toHaveAttribute('data-rounds', String(total / plates));
+  await expect(page.getByTestId('deal')).toBeDisabled();
+  await expect(page.getByTestId('open-keypad')).toHaveCount(0);
+  await right();
+  await noSideScroll(page);
+  await leave();
+
+  await home(page);
+  await page.getByTestId('academy-fly').click();
+  await page.getByTestId('academy-fly-a9').click();
+  await expect(page.getByTestId('flight-intro').locator('img[src*="bear"]')).toBeVisible();
+  await expect(page.getByTestId('flight-intro')).toContainText('The honey cakes are cut');
 });

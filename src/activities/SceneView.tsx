@@ -15,6 +15,7 @@ import { YearScene, BoardScene, WeeksScene } from './scenes/DayScenes';
 import { PurseScene, TillScene, StackScene, ShopScene } from './scenes/MarketScenes';
 import { GalleryScene, LetteredScene, PictureScene, PiecesScene, SolidScene, StrokesScene, SymbolsScene, TilesScene } from './scenes/ShapeScenes';
 import { BalanceScene, DialScene, JugScene, MeasuresScene, PacksScene, RulerScene, ThingsScene, TwoUnitsScene, UnitsScene } from './scenes/MeasureScenes';
+import { BarsScene, FiguresScene, FracScene, PartsScene, PathScene, PlatesScene, SetScene } from './scenes/FractionScenes';
 import { TrailScene, WeekScene, ClockScene, CalendarScene, StoryScene } from './scenes/TimeScenes';
 
 /**
@@ -77,6 +78,13 @@ export function SceneView(props: SkinnedSceneProps) {
     case 'measures': return <MeasuresScene {...props} />;
     case 'packs': return <PacksScene {...props} />;
     case 'twoUnits': return <TwoUnitsScene {...props} />;
+    case 'parts': return <PartsScene {...props} />;
+    case 'figures': return <FiguresScene {...props} />;
+    case 'frac': return <FracScene {...props} />;
+    case 'bars': return <BarsScene {...props} />;
+    case 'path': return <PathScene {...props} />;
+    case 'set': return <SetScene {...props} />;
+    case 'plates': return <PlatesScene {...props} />;
   }
 }
 
@@ -89,6 +97,8 @@ export function handsBusy(q: SceneProps['q'], work: Record<string, unknown>): bo
   const put = Array.isArray(work.put) ? (work.put as number[]).reduce((a, h) => a + h, 0) : 0;
   if (s.type === 'balance') return put !== s.grams;
   if (s.type === 'jug') return s.mode === 'cups' && put !== s.size;
+  // the treats are shared out first, then counted
+  if (s.type === 'plates') return done('rounds') * s.plates < s.total;
   if (s.type !== 'comb' || s.grid === 'area') return false;
   if (s.mode === 'fill') return s.grid === 'hex' ? done('filled') < s.rows : !work.turned;
   return s.mode === 'build' ? done('rows') !== s.rows || done('cells') !== s.cells : false;

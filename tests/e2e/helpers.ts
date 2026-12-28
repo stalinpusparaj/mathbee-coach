@@ -35,6 +35,19 @@ export async function answerCurrent(page: Page, correct = true) {
         for (const v of (scene as unknown as { cups: number[] }).cups) for (; rest >= v; rest -= v) await page.getByTestId(`cup-${v}`).click();
         break;
       }
+      // Bear's bakery: the parts or tiles that are coloured, and the mark where the bee lands, are the answer
+      if (a.byScene && scene.type === 'parts' && await page.locator('[data-testid^="part-"]').count()) {
+        for (let i = 0; i < (correct ? a.value : a.value + 1); i++) await page.getByTestId(`part-${i}`).dispatchEvent('click');
+        break;
+      }
+      if (a.byScene && scene.type === 'set' && await page.locator('[data-testid^="cell-"]:not([disabled])').count()) {
+        for (let i = 0; i < (correct ? a.value : a.value + 1); i++) await page.getByTestId(`cell-${i}`).click();
+        break;
+      }
+      if (a.byScene && scene.type === 'path' && await page.locator('[data-testid^="mark-"]').count()) {
+        await page.getByTestId(`mark-${correct ? a.value : a.value === 1 ? 2 : a.value - 1}`).dispatchEvent('click');
+        break;
+      }
       await page.getByRole('button', { name: /clear|அழி/i }).first().click().catch(() => undefined);
       await typeNumber(page, correct ? a.value : a.value + 1);
       break;

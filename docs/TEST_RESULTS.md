@@ -2,6 +2,30 @@
 
 Recorded on 2026-10-31 for release 1.0 on macOS (Darwin 25.5), Node 26.8. Playwright ran with the bundled Chromium (`PW_CHANNEL=chromium`, Playwright 1.63), because Google Chrome is not at its standard path on this machine. The earlier 2026-09-27 run used `channel: 'chrome'`.
 
+## 2026-12-28: fractions (Honey Academy, not released)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit -p .` | passed |
+| `npx vitest run` (in four parts) | **574 / 574 passed**, 36 files. Includes `fractions.test.ts`: every answer worked out a second way, from the English words or by counting the parts that are drawn |
+| `npx playwright test` (Class 1 production build, in three parts) | **51 / 51 passed** |
+| `npm run test:e2e:advance` | **28 / 28 passed**: every stage of all nine chapters is played to the end, and Bear's bakery has its own test |
+| Class 1 output | question output unchanged (`class1-snapshot.test.ts`); the production build offers neither Honey Academy nor Night Hive and holds none of their pictures |
+
+All 27 new question types were looked at in screenshots: in English as a question, with hints and solved; in Tamil; and in the printed form of both languages. All 16 levels were played to the end in the running app at phone size (390 × 844) in English, with every question answered right, no side scrolling and no page errors. Tamil was walked at 390 × 844 and at 360 × 740, English also sideways.
+
+Found and fixed:
+
+- After a right answer, the parts a child had coloured went blank again, the bee went back to the hive and the plates were empty. The browser test found it; a unit test now holds it.
+- The question with four pictures sometimes showed only three. One sharing story could print its own answer.
+- A hint numbered the parts 2, 3, 1 instead of in the order a child counts. In pictures with crossed-out parts a hint gave the count away.
+- Two hints said "1 parts".
+- The cutting game and four bars to put in order did not fit above the answer buttons on a phone. The knife now stands beside the cake, and three bars are put in order.
+- The cake icon had a pink rim from its background colour. `tools/process_generated.py` has a new `trim` option for that.
+- The practice paper never had a fraction question: half a question lost every tie. Ties are now decided by chance, so about every second paper of 50 has one.
+
+Not checked: the Android app, a real phone, a real child, a native Tamil reader. On a small phone (360 × 740) some Tamil screens need scrolling, as in earlier chapters.
+
 ## 2026-12-28: length, weight and capacity (Honey Academy, not released)
 
 | Command | Result |

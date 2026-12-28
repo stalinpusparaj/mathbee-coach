@@ -1,6 +1,7 @@
 import type { QuestionInstance } from './types';
 import { minSeparation } from './layout';
 import { farApart, fewest, inSmall, PER, THINGS } from './measures';
+import { cmp, fracId, isFair, lowest, same, sharesOf, type Frac } from './fractions';
 import { BOX, breaksIn, fillsFor, FLAT_FACES, hasFact, kindOf, piecesOf, strokesIn, tileAt, tileKey, type ShapeFact } from './shapes';
 import { applyStep, digitsOf, fitsClue, monthGrid, daysInMonth, pairsOf, sequence, sumOf } from './math';
 
@@ -25,6 +26,9 @@ export function validateQuestion(q: QuestionInstance): string[] {
       if (a.options.length < 2) errs.push('too few options');
       const labels = a.options.map((o) => JSON.stringify(o.label));
       if (new Set(labels).size !== labels.length) errs.push('duplicate option labels');
+      // two fractions that are the same amount would both be right
+      const fr = ids.map((i) => /^f(\d+)_(\d+)$/.exec(i)).filter((m) => m !== null).map((m): Frac => [Number(m[1]), Number(m[2])]);
+      if (fr.some((x, i) => fr.some((y, j) => j > i && same(x, y)))) errs.push('two options are the same amount');
       break;
     }
     case 'order': {
@@ -293,6 +297,63 @@ export function validateQuestion(q: QuestionInstance): string[] {
       if (crosses !== !!s.trade) errs.push('a big unit is filled or opened without warning');
       const said = a.kind === 'fields' ? inSmall(s.unit, [a.fields[0].value, a.fields[1].value]) : a.kind === 'choice' ? Number(a.value.slice(1)) : NaN;
       if (said !== n) errs.push('wrong total');
+      break;
+    }
+    case 'parts': {
+      const k = sumOf(s.groups);
+      if (s.d < 2 || s.d > 12 || s.groups.some((g) => g < 1) || k >= s.d) errs.push('the parts do not fit the whole');
+      if (s.shape === 'grid' && (s.d % 2 || s.d < 4)) errs.push('a tray needs its parts in pairs');
+      if (s.mode === 'cut') { if (a.kind !== 'choice' || a.value !== fracId(1, s.d) || k) errs.push('wrong name for one share'); break; }
+      if (s.mode === 'shade') { if (a.kind !== 'number' || a.value !== k || s.groups.length !== 1) errs.push('wrong number of parts to colour'); break; }
+      // the answer is the coloured part or the rest, written with the number of parts of this whole
+      const said: Frac | null = a.kind === 'fields' ? [a.fields[0].value, a.fields[1].value] : a.kind === 'choice' ? ((m) => (m ? [Number(m[1]), Number(m[2])] : null))(/^f(\d+)_(\d+)$/.exec(a.value)) : null;
+      if (!said || said[1] !== s.d || (said[0] !== k && said[0] !== s.d - k)) errs.push('the fraction is not in the picture');
+      if (said && a.kind === 'fields' && !lowest(said)) errs.push('this fraction can be written in a second right way');
+      break;
+    }
+    case 'figures': {
+      uniqueIds(s.items.map((i) => i.id));
+      if (a.kind !== 'choice' || s.items.map((i) => i.id).join() !== a.options.map((o) => o.id).join()) { errs.push('pictures and options disagree'); break; }
+      if (s.fade.includes(a.value)) errs.push('the hint fades the answer');
+      if (s.items.some((i) => i.weights && (i.weights.length !== i.d || Math.max(...sharesOf(i)) / Math.min(...sharesOf(i)) < 1.6) && !isFair(i))) errs.push('unequal parts must be clearly unequal');
+      const fits = s.ask === 'fair' ? s.items.filter(isFair) : s.items.filter((i) => isFair(i) && same([i.k, i.d], [s.n!, s.d!]));
+      if (fits.length !== 1 || fits[0].id !== a.value) errs.push(`${fits.length} pictures fit`);
+      if (s.ask === 'shows' && s.items.some((i) => !isFair(i) || i.k < 1 || i.k >= i.d)) errs.push('a picture is empty, full or unfair');
+      break;
+    }
+    case 'frac': {
+      if (s.d < 2 || s.d > 12 || s.n < 1 || s.n > 12 || s.n === s.d) errs.push('fraction out of range');
+      if ((s.ask === 'top' || s.ask === 'bottom') && (a.kind !== 'choice' || a.value !== `n${s.ask === 'top' ? s.n : s.d}`)) errs.push('wrong number of the fraction');
+      if (s.ask === 'say' && (a.kind !== 'choice' || a.value !== fracId(s.n, s.d))) errs.push('wrong name');
+      if ((s.ask === 'write' || s.ask === 'build') && (a.kind !== 'fields' || a.fields[0].value !== s.n || a.fields[1].value !== s.d)) errs.push('wrong fraction');
+      break;
+    }
+    case 'bars': {
+      uniqueIds(s.items.map((i) => i.id));
+      const f = (id: string): Frac => { const i = s.items.find((x) => x.id === id)!; return [i.n, i.d]; };
+      if (s.items.some((i) => i.n < 1 || i.n >= i.d || i.d > 12)) errs.push('a piece is not a part of one bar');
+      if (a.kind === 'choice') { const c = cmp(f('a'), f('b')); if (a.value !== (c === 0 ? 'same' : c > 0 ? 'a' : 'b') || (c === 0) !== (s.kind === 'equal')) errs.push('wrong comparison'); }
+      if (a.kind === 'order') { const v = a.value.map(f); const up = cmp(v[1], v[0]) > 0; if (v.slice(1).some((x, i) => (up ? cmp(x, v[i]) <= 0 : cmp(x, v[i]) >= 0))) errs.push('wrong order'); }
+      break;
+    }
+    case 'path': {
+      const at = (s.n * s.steps) / s.d;
+      if (s.steps < 2 || s.steps > 12 || !Number.isInteger(at) || at < 1 || at >= s.steps) errs.push('the bee is not on a mark of the path');
+      if (s.mode === 'fly' && (a.kind !== 'number' || a.value !== at)) errs.push('wrong mark');
+      if (s.mode === 'read' && (s.steps !== s.d || a.kind !== 'choice' || a.value !== fracId(s.n, s.d))) errs.push('wrong place on the path');
+      break;
+    }
+    case 'set': {
+      const per = s.total / s.d;
+      if (!Number.isInteger(per) || per < 2 || s.total > 24 || s.total % s.cols || s.cols % per || s.n < 1 || s.n >= s.d) errs.push('the tiles cannot be shared like this');
+      const said = a.kind === 'number' ? a.value : a.kind === 'choice' ? Number(a.value.slice(1)) : NaN;
+      if (said !== s.n * per) errs.push('wrong number of tiles');
+      break;
+    }
+    case 'plates': {
+      const per = s.total / s.plates;
+      if (!Number.isInteger(per) || per < 1 || s.total > 40 || s.take < 1 || s.take >= s.plates) errs.push('the treats cannot be shared like this');
+      if (a.kind !== 'number' || a.value !== s.take * per) errs.push('wrong number of treats');
       break;
     }
     case 'pieces':

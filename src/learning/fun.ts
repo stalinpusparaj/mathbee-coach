@@ -135,7 +135,7 @@ function adventureFriend(s: SessionRecord): JourneyTheme | null {
  * A friend is met by finishing a journey in their world (practice and other modes), or by
  * finishing that world's friend level in Adventure. Adventure core levels never count, so
  * a meadow level about pot sizes does not meet the town's owl. Friends with a Honey Academy
- * world of their own (Beaver, Elephant) have no garden house, and never stand in for another.
+ * world of their own (Beaver, Elephant, Bear) have no garden house, and never stand in for another.
  */
 export function friendsMet(p: Pick<Profile, 'sessions'>): JourneyTheme[] {
   const met = new Set<JourneyTheme>();

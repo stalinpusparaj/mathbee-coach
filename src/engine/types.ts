@@ -5,7 +5,7 @@ export type CategoryId =
   | 'C01' | 'C02' | 'C03' | 'C04' | 'C05' | 'C06' | 'C07'
   | 'C08' | 'C09' | 'C10' | 'C11' | 'C12' | 'C13' | 'C14'
   // Advance tier (src/curriculum/advance.ts); ids stay 3 characters
-  | 'A01' | 'A02' | 'A03' | 'A04' | 'A05' | 'A06' | 'A07' | 'A08';
+  | 'A01' | 'A02' | 'A03' | 'A04' | 'A05' | 'A06' | 'A07' | 'A08' | 'A09';
 
 export type Stage = 'explore' | 'practise' | 'apply';
 export const STAGES: Stage[] = ['explore', 'practise', 'apply'];
@@ -35,6 +35,8 @@ export type Visual =
   | { type: 'shape'; shape: ShapeKind; rotation?: number; w?: number; h?: number }
   | { type: 'clock'; h: number; m: number }
   | { type: 'tile'; tile: Tile }
+  /** a fraction written the school way, one number above the other */
+  | { type: 'frac'; n: number; d: number }
   | { type: 'text'; text: string };
 
 export type AnswerSpec =
@@ -44,7 +46,8 @@ export type AnswerSpec =
   | { kind: 'choice'; options: ChoiceOption[]; value: string; byScene?: boolean }
   | { kind: 'order'; items: ChoiceOption[]; value: string[] }
   /** `byScene`: the interactive scene is the input (the digits still show, the keypad does not) */
-  | { kind: 'fields'; fields: { id: string; label: Msg; value: number; visual?: Visual }[]; byScene?: boolean }
+  /** `stack`: the boxes stand one above the other, like the two numbers of a fraction */
+  | { kind: 'fields'; fields: { id: string; label: Msg; value: number; visual?: Visual }[]; byScene?: boolean; stack?: boolean }
   | { kind: 'time'; h: number; m: number };
 
 export type Response =
@@ -77,6 +80,12 @@ export type ThingId = 'ant' | 'key' | 'pencil' | 'banana' | 'bed' | 'door' | 'bu
   | 'spoon' | 'teacup' | 'glass' | 'pot' | 'bucket' | 'bathtub' | 'pool';
 export type BagId = 'mango' | 'potato' | 'carrot' | 'tomato' | 'banana' | 'lemon';
 export type RulerItem = 'pencil' | 'ribbon' | 'leaf' | 'stick';
+
+/** Fractions (A09). One whole, cut into equal parts: a round cake, a honey bar, a tray, or a jar with marks. */
+export type WholeShape = 'circle' | 'bar' | 'grid' | 'jar';
+/** One picture among several: `weights` are the sizes of its parts when they are not equal. */
+export interface FigureItem { id: string; shape: Exclude<WholeShape, 'jar'>; d: number; k: number; start?: number; weights?: number[] }
+export type TreatId = 'cookie' | 'berry' | 'mango' | 'nut';
 
 export interface SceneObject {
   id: string;
@@ -186,6 +195,25 @@ export type Scene =
   | { type: 'packs'; unit: BigUnit; each: number; n: number }
   /** a sum in two units, small unit first; `trade`: the small unit fills up a big one, or a big one is opened */
   | { type: 'twoUnits'; unit: BigUnit; op: '+' | '−'; a: Measure; b: Measure; story?: boolean; trade?: boolean }
+  /**
+   * one whole in `d` equal parts; `groups` are the coloured runs, one after the other from `start`.
+   * cut: the child cuts it for `d` friends. shade: the child colours parts, and their number is the answer.
+   * show: the groups are coloured. tool: nothing is coloured until a hint; the child may colour to think.
+   * `used`: the coloured parts are eaten or gone, and are marked with a cross.
+   */
+  | { type: 'parts'; shape: WholeShape; d: number; groups: number[]; mode: 'cut' | 'shade' | 'show' | 'tool'; start?: number; used?: boolean }
+  /** pictures with letters: one is cut into equal parts, or one shows the fraction; `fade` go pale at the second hint */
+  | { type: 'figures'; ask: 'fair' | 'shows'; items: FigureItem[]; n?: number; d?: number; fade: string[] }
+  /** a fraction written big: one of its numbers is asked for, or its name; or the child writes it from its name (write) or from its two numbers (build) */
+  | { type: 'frac'; n: number; d: number; ask: 'top' | 'bottom' | 'say' | 'write' | 'build' }
+  /** honey bars of the same length, one for each fraction; `kind` says what the pair or the row has in common */
+  | { type: 'bars'; kind: 'unit' | 'sameBottom' | 'sameTop' | 'equal'; items: { id: string; n: number; d: number }[] }
+  /** the bee's path from the hive (0) to the flower (1) in equal steps. fly: the child sends the bee to n/d; read: the bee is there already */
+  | { type: 'path'; steps: number; n: number; d: number; mode: 'fly' | 'read' }
+  /** small tiles in rows of `cols`: n/d of them are to be coloured (shade), or counted without colouring (count) */
+  | { type: 'set'; total: number; cols: number; n: number; d: number; mode: 'shade' | 'count' }
+  /** treats shared fairly onto plates; `take` plates are asked about */
+  | { type: 'plates'; total: number; plates: number; take: number; item: TreatId }
   /** number cards that land on a line at their true place */
   | { type: 'line'; min: number; max: number; values: number[] }
   /** a word problem as leaf strips: the child picks the picture that fits, then works it out */
@@ -267,6 +295,13 @@ export type ErrorTag =
   | 'unit-size'
   | 'number-not-unit'
   | 'unit-trade'
+  | 'unequal-parts'
+  | 'part-not-whole'
+  | 'top-bottom'
+  | 'other-part'
+  | 'bottoms-added'
+  | 'bigger-bottom'
+  | 'top-as-count'
   | 'no-answer'
   | 'other';
 

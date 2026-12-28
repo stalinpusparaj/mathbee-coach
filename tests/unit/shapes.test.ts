@@ -269,7 +269,7 @@ describe('on paper', () => {
       const q = generateQuestion(tpl.id, s, 'plain');
       if (q.answer.kind !== 'choice') continue;
       const line = sheetOptions(q.answer, 'en');
-      if (line === null) { expect(['gallery', 'tiles']).toContain(q.scene.type); continue; }
+      if (line === null) { expect(['gallery', 'tiles', 'figures']).toContain(q.scene.type); continue; }
       longest = Math.max(longest, q.answer.options.length);
       expect(line).not.toContain('undefined');
       expect(line.split('    ').map((x) => x[0]).join('')).toBe('abcdefghijkl'.slice(0, q.answer.options.length));

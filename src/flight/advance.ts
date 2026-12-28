@@ -4,11 +4,12 @@ import type { WorldId } from '../learning/types';
 import { ADVANCE_WORLDS, WORLD_BY_ID } from '../adventure/levels';
 import { BOX, SIDES } from '../engine/shapes';
 import { amount, PER, SMALL_OF } from '../engine/measures';
+import { frac, fracName } from '../engine/fractions';
 import { addWithoutCarry, daysInMonth, smallerFromLarger } from '../engine/math';
 import { GATES_PER_RUN, type AdvanceFlightSkill, type FlightChoice, type FlightQuestion as BaseQuestion } from './types';
 
 /**
- * Bee Flight questions for the Advance worlds (a1–a8): the same game with its own bank, so the Class 1
+ * Bee Flight questions for the Advance worlds (a1–a9): the same game with its own bank, so the Class 1
  * flights never change. Every gate is a number of at most three digits; wrong gates are real slips.
  */
 type FlightQuestion = BaseQuestion<AdvanceFlightSkill>;
@@ -23,6 +24,7 @@ export const ADVANCE_SKILLS: Partial<Record<WorldId, readonly AdvanceFlightSkill
   a6: ['change', 'tenNotes', 'coinsWorth', 'toRupee', 'total'],
   a7: ['sidesOf', 'cornersTwo', 'boxParts', 'again', 'everyNth'],
   a8: ['inSmall', 'toOne', 'markToMark', 'cupsIn', 'measuresAdd'],
+  a9: ['wholeParts', 'topOrBottom', 'restParts', 'unitOf', 'severalOf'],
 };
 export const isAdvanceWorld = (world: string): world is WorldId => ADVANCE_WORLDS.some((w) => w.id === world);
 
@@ -206,6 +208,35 @@ const GEN: Record<AdvanceFlightSkill, (rng: Rng, focus: [number, number][]) => O
     const b = rng.int(13, 39);
     const ans = a + b;
     return { prompt: msg('aflight.p.measuresAdd', { a: amount(u, a), b: amount(u, b) }), help: msg('aflight.h.sum2', { x: a % 10, y: b % 10 }), ans, wrong: rng.shuffle([ans + 10, ans - 10, ans + 1, ans - 1]) };
+  },
+  wholeParts: (rng) => {
+    const d = rng.pick([2, 3, 4, 5, 6, 8, 10, 12]);
+    return { prompt: msg('aflight.p.wholeParts', { name: fracName(1, d) }), help: msg('aflight.h.wholeParts'), ans: d, wrong: rng.shuffle([d + 1, d - 1, d * 2, 1].filter((x) => x > 0 && x !== d)) };
+  },
+  topOrBottom: (rng) => {
+    // the fraction is said in words, so the gate is not printed in the question
+    const d = rng.pick([3, 5, 6, 7, 8, 9, 10]);
+    const n = rng.int(2, d - 1);
+    const top = rng.bool();
+    return { prompt: msg(top ? 'aflight.p.numerator' : 'aflight.p.denominator', { name: fracName(n, d) }), help: msg('hint.a09.denominatorDown'), ans: top ? n : d, wrong: [top ? d : n, n + d, d - n] };
+  },
+  restParts: (rng) => {
+    const d = rng.pick([5, 6, 7, 8, 9, 10, 12]);
+    const n = rng.pick([1, 2, 3, 4, 5].filter((k) => k < d - 1 && k * 2 !== d));
+    return { prompt: msg('aflight.p.restParts', { f: frac(n, d) }), help: msg('aflight.h.restParts'), ans: d - n, wrong: [n, d, d - n + 1, d - n - 1].filter((x) => x > 0) };
+  },
+  unitOf: (rng) => {
+    const d = rng.pick([2, 3, 4, 5, 10]);
+    const per = rng.pick([2, 3, 4, 6, 7, 8, 9].filter((k) => k !== d));
+    const total = d * per;
+    return { prompt: msg('aflight.p.fracOf', { f: frac(1, d), total }), help: msg('hint.a09.shareSet', { total, d }), ans: per, wrong: [total - d, per + 1, per - 1, total - per].filter((x) => x > 0 && x !== d && x !== total) };
+  },
+  severalOf: (rng) => {
+    const d = rng.pick([3, 4, 5]);
+    const n = rng.int(2, d - 1);
+    const per = rng.pick([2, 3, 4, 5, 6].filter((k) => k !== d && k !== n && k * n !== d));
+    const total = d * per;
+    return { prompt: msg('aflight.p.fracOf', { f: frac(n, d), total }), help: msg('hint.a09.onePlateFirst', { f: frac(1, d), total }), ans: n * per, wrong: [per, total - n * per, n * per + per, n * per - 1].filter((x) => x > 0 && x !== n && x !== d && x !== total && x !== n * per) };
   },
   everyNth: (rng) => {
     const k = rng.int(3, 6);

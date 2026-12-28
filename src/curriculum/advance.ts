@@ -17,6 +17,7 @@ export const ADVANCE_CATEGORIES: Category[] = [
   { id: 'A06', icon: 'adv_money', map: { x: 74, y: 78 }, topicKey: 'topic.advMoney', observed: true },
   { id: 'A07', icon: 'adv_shapes', map: { x: 46, y: 62 }, topicKey: 'topic.advShapes', observed: true },
   { id: 'A08', icon: 'adv_measure', map: { x: 46, y: 32 }, topicKey: 'topic.advMeasure', observed: true },
+  { id: 'A09', icon: 'adv_fractions', map: { x: 46, y: 90 }, topicKey: 'topic.advFractions', observed: true },
 ];
 
 export const ADVANCE_SUBSKILLS: Subskill[] = [
@@ -90,4 +91,16 @@ export const ADVANCE_SUBSKILLS: Subskill[] = [
   { id: 'A08.stories', category: 'A08', stage: 'apply', source: 'observed', prereq: ['A08.columns'] },
   { id: 'A08.cross', category: 'A08', stage: 'apply', source: 'observed', prereq: ['A08.change'] },
   { id: 'A08.trade', category: 'A08', stage: 'apply', source: 'extension', prereq: ['A08.cross', 'A08.columns'] },
+  { id: 'A09.fair', category: 'A09', stage: 'explore', source: 'prerequisite' },
+  { id: 'A09.share', category: 'A09', stage: 'explore', source: 'observed' },
+  { id: 'A09.words', category: 'A09', stage: 'explore', source: 'observed' },
+  { id: 'A09.parts', category: 'A09', stage: 'practise', source: 'observed', prereq: ['A09.share'] },
+  { id: 'A09.shaded', category: 'A09', stage: 'practise', source: 'observed', prereq: ['A09.share'] },
+  { id: 'A09.names', category: 'A09', stage: 'practise', source: 'observed', prereq: ['A09.words'] },
+  { id: 'A09.compare', category: 'A09', stage: 'practise', source: 'extension', prereq: ['A09.share'] },
+  { id: 'A09.line', category: 'A09', stage: 'practise', source: 'extension', prereq: ['A09.shaded'] },
+  { id: 'A09.add', category: 'A09', stage: 'apply', source: 'observed', prereq: ['A09.shaded'] },
+  { id: 'A09.left', category: 'A09', stage: 'apply', source: 'observed', prereq: ['A09.shaded'] },
+  { id: 'A09.ofSet', category: 'A09', stage: 'apply', source: 'observed', prereq: ['A09.share'] },
+  { id: 'A09.ofNumber', category: 'A09', stage: 'apply', source: 'extension', prereq: ['A09.ofSet'] },
 ];

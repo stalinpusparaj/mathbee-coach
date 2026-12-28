@@ -126,6 +126,8 @@ describe('adventure and fun', () => {
     expect(friendsMet({ sessions: [adv({ levelId: 'w7-12', theme: 'garden', categories: ['C01', 'C08'] })] })).toEqual(['garden']);
     // Beaver and Elephant live in scenery of Frog and Squirrel, but meeting them is not meeting Frog or Squirrel
     expect(friendsMet({ sessions: [adv({ levelId: 'a7-14', theme: 'river', categories: ['A07'] }), sess({ categories: ['A08'] })] })).toEqual([]);
+    // Bear bakes in Owl's town, and is not Owl
+    expect(friendsMet({ sessions: [adv({ levelId: 'a9-16', theme: 'town', categories: ['A09'] }), sess({ categories: ['A09'] })] })).toEqual([]);
     expect(friendsMet({ sessions: [sess({ categories: ['A02'] })] })).toEqual(['orchard']);
   });
 

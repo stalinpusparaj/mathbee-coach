@@ -58,7 +58,7 @@ const BY_CATEGORY: Record<CategoryId, JourneyTheme> = {
   C09: 'ice',
   C10: 'trail',
   C04: 'town', C06: 'town', C11: 'town', C12: 'town', C13: 'town',
-  A01: 'trail', A02: 'orchard', A03: 'river', A04: 'garden', A05: 'town', A06: 'meadow', A07: 'river', A08: 'orchard',
+  A01: 'trail', A02: 'orchard', A03: 'river', A04: 'garden', A05: 'town', A06: 'meadow', A07: 'river', A08: 'orchard', A09: 'town',
 };
 
 /** One topic → its world; mixed sessions travel through the garden to the Queen's hive. */
@@ -68,7 +68,7 @@ export function themeFor(categories: CategoryId[]): JourneyTheme {
 }
 
 /** Honey Academy worlds with a friend of their own in scenery they share with another friend. */
-export const HOSTS = { a7: 'beaver', a8: 'elephant' } as const;
+export const HOSTS = { a7: 'beaver', a8: 'elephant', a9: 'bear' } as const;
 export type Host = keyof typeof HOSTS;
 export const hostOf = (world: string | undefined): Host | undefined => (world && world in HOSTS ? (world as Host) : undefined);
 /** The friend waiting when one topic is practised, if it is not the friend this scenery belongs to. */

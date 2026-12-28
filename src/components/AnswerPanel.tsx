@@ -4,6 +4,7 @@ import { useT } from '../i18n/useT';
 import { Sprite, Bird, ShapeSvg } from './art';
 import { Clock } from './Clock';
 import { TileSvg } from './shapes';
+import { Frac } from './Frac';
 
 interface Props {
   answer: AnswerSpec;
@@ -29,6 +30,7 @@ export function VisualView({ v, size = 44 }: { v: Visual; size?: number }) {
     case 'clock': return <Clock h={v.h} m={v.m} size={size + 40} label="" />;
     case 'tile': return <TileSvg tile={v.tile} size={size + 8} />;
     case 'text': return <span>{v.text}</span>;
+    case 'frac': return <Frac n={v.n} d={v.d} />;
   }
 }
 
@@ -57,6 +59,7 @@ export function AnswerPanel({ answer, response, onChange, disabled, sceneInput, 
           activeField={activeField}
           onActiveField={onActiveField}
           keypad={!(sceneInput && answer.byScene)}
+          stack={answer.stack}
         />
       );
     case 'time':
@@ -144,7 +147,8 @@ function ChoiceAnswer({ options, value, onChange, disabled }: { options: ChoiceO
           data-testid={`choice-${o.id}`}
         >
           {o.visual && <VisualView v={o.visual} />}
-          <span>{t(o.label)}</span>
+          {/* a fraction is shown the school way; its words stay for screen readers */}
+          <span className={o.visual?.type === 'frac' ? 'sr-only' : undefined}>{t(o.label)}</span>
         </button>
       ))}
     </div>
@@ -179,7 +183,7 @@ function OrderAnswer({ items, value, onChange, disabled }: { items: ChoiceOption
   );
 }
 
-function FieldsAnswer({ fields, values, onChange, disabled, activeField, onActiveField, keypad }: {
+function FieldsAnswer({ fields, values, onChange, disabled, activeField, onActiveField, keypad, stack }: {
   fields: { id: string; label: import('../engine/types').Msg; visual?: Visual }[];
   values: Record<string, number | null>;
   onChange: (v: Record<string, number | null>) => void;
@@ -187,6 +191,7 @@ function FieldsAnswer({ fields, values, onChange, disabled, activeField, onActiv
   activeField?: string | null;
   onActiveField?: (id: string) => void;
   keypad: boolean;
+  stack?: boolean;
 }) {
   const t = useT();
   const [localActive, setLocalActive] = useState(fields[0]?.id);
@@ -199,7 +204,7 @@ function FieldsAnswer({ fields, values, onChange, disabled, activeField, onActiv
   useDigitKeys(!disabled && keypad, digit, back);
   return (
     <div className="fields-answer">
-      <div className="fields">
+      <div className={`fields ${stack ? 'stack' : ''}`}>
         {fields.map((f) => (
           <button key={f.id} type="button" className={`field ${keypad && active === f.id ? 'active' : ''}`} onClick={() => setActive(f.id)} disabled={disabled || !keypad} aria-pressed={active === f.id} data-testid={`field-${f.id}`}>
             {f.visual && <VisualView v={f.visual} size={32} />}

@@ -2,7 +2,7 @@
 
 A second garden for children of about 7–9, after Class 1. It covers the eight topics of a CAT 1 & 2 competition workbook (numbers, the four operations, measurement, fractions, data) and ends in a calm practice paper. All games, stories and questions are original; the workbook is used only to learn which skills, number ranges and formats matter.
 
-Status: **chapters 1–8 and all the games around them are built** (178 question types, 118 levels in eight worlds, Bee Flight, Table Comb, Mistake Garden, Honey Kitchen, Bee Challenge). It is switched off in production builds.
+Status: **chapters 1–9 and all the games around them are built** (205 question types, 134 levels in nine worlds, Bee Flight, Table Comb, Mistake Garden, Honey Kitchen, Bee Challenge). It is switched off in production builds.
 
 ## 1. What the research says, and what we do about it
 
@@ -42,17 +42,25 @@ The kit's pictures are rendered in Blender from exact geometry (`tools/render_ho
 | 6 | Money | Bunny's Flower Market | count the purse, pay at the stall, be the shopkeeper, price list, two-step stories | built |
 | 7 | Shapes and repeating patterns | Beaver's Pattern Workshop | find shapes on the shelf, lay the tile path, mend it, count corners by touching them, open a solid out flat, riddles | built |
 | 8 | Length, weight and capacity | Elephant's Mango Farm | slide a thing to 0 on the ruler, make the balance level, read the dial, pour to the mark, open a kilo into grams and tie it up again, sums in two units | built |
+| 9 | Fractions | Bear's Honey Bakery | cut a cake into fair shares, colour parts, read and write a fraction, send the bee along its way from 0 to 1, compare honey bars, add shares, share treats onto plates | built |
 | – | Division | Penguin's Fair Feast | share onto plates; pack jars; the spare basket is the remainder | waits for the missing pages (section 8) |
-| – | Fractions | to choose | cut fair shares and weigh them, nectar jar levels, share the bunch | planned |
 | – | Data handling | Garden Watch, with a friend still to choose (Beaver now has the workshop) | tally visitors, picture wall with a key, sunflower bars | planned |
 
 A chapter gets its number when it is built, because ids are the save format.
 
-The notes on the workbook split it into 15 topics. Twelve are built (numbers, addition, subtraction, multiplication, time, calendar, money, shapes, repeating patterns, length, weight, capacity); three are left: division, fractions and data. One small money item is left out on purpose: picking the ₹ sign out of other symbols. The sign is used in every money question instead.
+The notes on the workbook split it into 15 topics. Thirteen are built (numbers, addition, subtraction, multiplication, time, calendar, money, shapes, repeating patterns, length, weight, capacity, fractions); two are left: division and data. One small money item is left out on purpose: picking the ₹ sign out of other symbols. The sign is used in every money question instead.
 
 Books disagree on some points about shapes, so chapter 7 never asks them: how many edges a cylinder has, whether the tip of a cone is a corner, and whether a square is also a rectangle. Two tiles never differ by colour alone.
 
 The model papers only ask for sums and comparisons with units. Reading a ruler, a dial, a balance or a jug goes beyond them, so those questions are marked as an extra challenge. The dial, the jug and the ruler are drawn from numbers, so every mark is where it should be. Units are joined to their number and never part from it at the end of a line, and they are read aloud in full ("g" as "grams").
+
+Fractions start as fair shares: the knife only cuts equal parts, and one picture among four is the only one cut fairly. The workbook has naming, shaded figures, adding in stories and what is left of a whole. Comparing fractions, the bee's way from 0 to 1 and a fraction of a number go beyond it, so they are marked as an extra challenge. They are there because the research is clear: a fraction has to become a number with a size, and "the bigger bottom number is the bigger fraction" has to meet a picture that shows otherwise. The rules of the chapter:
+
+- A fraction that is typed into two boxes is always one that cannot be written with smaller numbers, so there is only one right answer. Among choices, no two are ever the same amount.
+- Adding stories always offer the answer with the bottom numbers added too, and name that slip when it is chosen.
+- The top number is bigger than the bottom one only where the two numbers are named, never in a picture.
+- Every picture is drawn from its numbers. A hint numbers the parts in the order a child counts them.
+- In a sentence a fraction is written 3/8, as in the workbook; in pictures and on buttons one number stands above the other. It is read aloud in words. Tamil says "of five, two shares" (ஐந்தில் இரண்டு பங்கு), and அரை, கால், முக்கால் for a half, a quarter and three quarters.
 
 Each world goes: hands-on → picture → written → memory level → the friend's party.
 
@@ -75,7 +83,7 @@ Never: leaderboards, breakable streaks, lives, loot, ads, "come back" messages, 
 
 The workbook's two model papers have 50 questions in 60 minutes. One mixes written answers with four-option questions; the other is all four-option. Topic weights over both papers, out of 100: numbers 27, subtraction 17, addition 12, time and calendar 11, patterns 9, money 6, multiplication 5, mixed plus and minus 4, measurement 4, shapes 4, fractions 1, division 0, data 0. The papers are easier than the chapters: their sums stay within 100.
 
-Built for the topics of chapters 1–8 (`src/mock/challenge.ts`), which carry 99 of the 100 marks. Still missing: fractions 1, which joins when its chapter is built. (An earlier version of this page said 82 and counted patterns as missing. The 9 marks for patterns were already covered by the number patterns of chapter 1, so it should have said 91.)
+Built for the topics of chapters 1–9 (`src/mock/challenge.ts`), which carry all 100 marks: division and data have none. Fractions have 1 mark in 100, which is half a question in a paper of 50, so about every second full paper has one, as in the two model papers. (An earlier version of this page said 82 and counted patterns as missing. The 9 marks for patterns were already covered by the number patterns of chapter 1, so it should have said 91.)
 
 - Sizes: 10, 25 or 50 questions, one at a time, in the same proportions as the papers. At most one of the bigger two a day. A paper can be put down and finished later.
 - No hints during a 25 or 50 paper. The review of every missed question follows in the same sitting.
@@ -86,7 +94,7 @@ Built for the topics of chapters 1–8 (`src/mock/challenge.ts`), which carry 99
 
 - `src/curriculum/tiers.ts` holds the tiers. Every list a child or parent sees comes from the profile's tier. Ids are global, so saves and backups always load.
 - `VITE_TIERS=class1,advance` turns Advance on (`npm run build:advance`). The dev server has both. Production has Class 1 only.
-- Ids are the save format: categories `A01`–`A08`, worlds `a1`–`a8`, and the next ones in the order they are built. Never rename them.
+- Ids are the save format: categories `A01`–`A09`, worlds `a1`–`a9`, and the next ones in the order they are built. Never rename them. A level takes its world from the first two characters of its id, so a tenth world needs that rule widened first.
 - `tests/unit/class1-snapshot.test.ts` freezes the 126 released Class 1 templates. `tests/unit/advance.test.ts` guards the tier. `npm run test:e2e:advance` plays it in a browser.
 
 ## 7. Phases
@@ -96,8 +104,9 @@ Built for the topics of chapters 1–8 (`src/mock/challenge.ts`), which carry 99
 3. **Done.** The small gaps in chapters 1–4, then time and calendar, then money, each with a world, a flight and a flower.
 4. **Done.** Shapes and repeating patterns.
 5. **Done.** Length, weight and capacity.
-6. Division (once the pages are found), fractions and data handling.
-7. Tamil review by a teacher, tests with real children, store release.
+6. **Done.** Fractions.
+7. Division (once the pages are found) and data handling.
+8. Tamil review by a teacher, tests with real children, store release.
 
 ## 8. Decisions for the owner
 

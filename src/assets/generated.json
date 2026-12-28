@@ -10,6 +10,16 @@
   "sourceRect": []
  },
  {
+  "id": "adv_fractions",
+  "file": "assets/generated/adv_fractions.webp",
+  "width": 360,
+  "height": 357,
+  "kind": "sprite",
+  "alt": "Honey cake cut into four equal slices",
+  "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-28)",
+  "sourceRect": []
+ },
+ {
   "id": "adv_measure",
   "file": "assets/generated/adv_measure.webp",
   "width": 360,
@@ -77,6 +87,16 @@
   "kind": "sprite",
   "alt": "Brass bell and hourglass",
   "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "bear",
+  "file": "assets/generated/bear.webp",
+  "width": 185,
+  "height": 360,
+  "kind": "sprite",
+  "alt": "Friendly bear baker",
+  "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-28)",
   "sourceRect": []
  },
  {
@@ -316,6 +336,16 @@
   "height": 768,
   "kind": "background",
   "alt": "Mango farm (Advance world background)",
+  "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-28)",
+  "sourceRect": []
+ },
+ {
+  "id": "world_a9",
+  "file": "assets/generated/world_a9.webp",
+  "width": 1376,
+  "height": 768,
+  "kind": "background",
+  "alt": "Village bakery square (Advance world background)",
   "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-28)",
   "sourceRect": []
  },

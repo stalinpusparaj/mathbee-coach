@@ -9,12 +9,15 @@
 - No claims are made about learning outcomes; the app has not been trialled with children.
 
 ## Honey Academy (Advance tier)
-- Built: numbers, addition, subtraction, multiplication, time and calendar, money, shapes and repeating patterns, length, weight and capacity, and the games around them. Not built: division, fractions, data (see `ADVANCE_PLAN.md`). The Bee Challenge paper covers only the built topics, which carry 99 of the model papers' 100 marks. Production builds do not show the tier.
+- Built: numbers, addition, subtraction, multiplication, time and calendar, money, shapes and repeating patterns, length, weight and capacity, fractions, and the games around them. Not built: division and data (see `ADVANCE_PLAN.md`). Neither has a mark in the model papers, so the Bee Challenge covers all 100 marks. Production builds do not show the tier.
 - The multiplication scope is inferred: that chapter of the reference workbook was not available.
 - The 3D garden has no Advance places, so an Advance profile shows a chapter list.
 - Coins and notes are simple drawings with the value written on them, not pictures of real Indian money. A child still has to learn the real ones.
 - The ruler on the screen is not life-size: its centimetres are longer or shorter than real ones, depending on the screen. Children should also measure real things. The same is true of a printed sheet.
-- Number names and all other Advance Tamil are a developer draft. Clock phrases ("quarter to", "10 minutes to 10") and the short forms of units need the most care. How a device voice reads 3- and 4-digit numbers has not been checked.
+- A fraction typed into the two boxes must use the numbers of the picture or the story. The app only asks for fractions that cannot be written with smaller numbers, so a right answer is never marked wrong; it does not teach simplifying.
+- Fractions with the top number bigger than the bottom one appear only where the two numbers are named, as in the workbook. They are not explained.
+- On a small phone (360 × 740) some hands-on pictures do not fit above the answer buttons when the text is Tamil, in this chapter and in earlier ones. The page scrolls; nothing is cut off.
+- Number names and all other Advance Tamil are a developer draft. Fraction names ("ஐந்தில் இரண்டு பங்கு", அரை, கால், முக்கால்) and the words தொகுதி and பகுதி should be checked against the child's school book. Clock phrases ("quarter to", "10 minutes to 10") and the short forms of units need the most care. How a device voice reads 3- and 4-digit numbers has not been checked.
 - Not yet tried with children of 7–9, on a real phone, or inside the Android app.
 
 ## Night Hive (grown-ups)

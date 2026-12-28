@@ -474,6 +474,27 @@
       "aspect": "1:1",
       "alt": "Beam balance with a mango and a brass weight",
       "prompt": "One small golden beam balance on a wooden foot, a ripe mango in its left pan and one plain brass weight in its right pan, perfectly level, drawn as one group."
+    },
+    {
+      "id": "bear",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Friendly bear baker",
+      "prompt": "One friendly young honey-brown bear baker standing upright on two legs and facing the viewer, big shiny dark brown eyes, rosy cheeks, a happy smile, small rounded ears with cream insides, a cream muzzle, a white baker's hat, a leaf-green apron with two buttons, holding one round golden honey cake on a plate in both paws. Fine warm-brown outlines and soft detailed shading like a polished picture-book mascot."
+    },
+    {
+      "id": "world_a9",
+      "kind": "background",
+      "aspect": "16:9",
+      "alt": "Village bakery square (Advance world background)",
+      "prompt": "a cosy village bakery square in the morning, at the far left edge a small bakery shop front with a honey-yellow striped awning and round loaves behind the window, at the far right edge a brick oven with a chimney and a wooden table with one plain cake stand, a calm open pale cobbled square and soft sky filling the whole middle. No signs, no price tags."
+    },
+    {
+      "id": "adv_fractions",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Honey cake cut into four equal slices",
+      "prompt": "One round golden honey cake seen from above on a plain white plate, cut into exactly four equal slices, with one slice pulled a little way out, drawn as one group."
     }
   ]
 }

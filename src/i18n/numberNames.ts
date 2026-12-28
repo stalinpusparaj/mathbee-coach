@@ -32,6 +32,21 @@ function tamil(n: number): string {
   return n % 1000 ? `${TA_THOUSANDS_JOIN[Math.floor(n / 1000)]} ${tamil(n % 1000)}` : TA_THOUSANDS[n / 1000];
 }
 
+const EN_PARTS: Record<number, [one: string, many: string]> = {
+  2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 5: ['fifth', 'fifths'], 6: ['sixth', 'sixths'], 7: ['seventh', 'sevenths'],
+  8: ['eighth', 'eighths'], 9: ['ninth', 'ninths'], 10: ['tenth', 'tenths'], 11: ['eleventh', 'elevenths'], 12: ['twelfth', 'twelfths'],
+};
+/** "in two", "in three" …: Tamil names a fraction as "of five, two shares". */
+const TA_OUT_OF: Record<number, string> = { 2: 'இரண்டில்', 3: 'மூன்றில்', 4: 'நான்கில்', 5: 'ஐந்தில்', 6: 'ஆறில்', 7: 'ஏழில்', 8: 'எட்டில்', 9: 'ஒன்பதில்', 10: 'பத்தில்', 11: 'பதினொன்றில்', 12: 'பன்னிரண்டில்' };
+const TA_SPECIAL: Record<string, string> = { '1/2': 'அரை', '1/4': 'கால்', '3/4': 'முக்கால்' };
+
+/** A fraction in words, for bottom numbers 2 to 12: "three quarters", "நான்கில் மூன்று பங்கு" (and அரை, கால், முக்கால்). */
+export function fractionName(n: number, d: number, lang: Lang): string {
+  if (!(d in EN_PARTS)) return `${n}/${d}`;
+  if (lang === 'ta') return TA_SPECIAL[`${n}/${d}`] ?? `${TA_OUT_OF[d]} ${n === 1 ? 'ஒரு' : numberName(n, 'ta')} பங்கு`;
+  return `${numberName(n, 'en')} ${EN_PARTS[d][n === 1 ? 0 : 1]}`;
+}
+
 export function numberName(n: number, lang: Lang): string {
   if (!Number.isInteger(n) || n < 0 || n > 9999) return String(n);
   return lang === 'ta' ? tamil(n) : english(n);

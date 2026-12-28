@@ -32,7 +32,8 @@ export type AdvanceFlightSkill =
   | 'minutesIn' | 'daysIn' | 'dateOn' | 'monthNo' | 'monthLen' // a5
   | 'change' | 'tenNotes' | 'coinsWorth' | 'toRupee' | 'total' // a6
   | 'sidesOf' | 'cornersTwo' | 'boxParts' | 'again' | 'everyNth' // a7
-  | 'inSmall' | 'toOne' | 'markToMark' | 'cupsIn' | 'measuresAdd'; // a8
+  | 'inSmall' | 'toOne' | 'markToMark' | 'cupsIn' | 'measuresAdd' // a8
+  | 'wholeParts' | 'topOrBottom' | 'restParts' | 'unitOf' | 'severalOf'; // a9
 
 export type ShapeId = 'triangle' | 'square' | 'rectangle' | 'circle' | 'pentagon' | 'hexagon' | 'octagon' | 'cube' | 'sphere' | 'cone' | 'cylinder';
 

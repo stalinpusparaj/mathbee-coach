@@ -62,6 +62,7 @@ export const ADVANCE_WORLDS: WorldDef[] = [
   { id: 'a6', n: 6, theme: 'meadow', friend: 'bunny_florist', nameKey: 'adv.world.a6' },
   { id: 'a7', n: 7, theme: 'river', friend: 'beaver', nameKey: 'adv.world.a7' },
   { id: 'a8', n: 8, theme: 'orchard', friend: 'elephant', nameKey: 'adv.world.a8' },
+  { id: 'a9', n: 9, theme: 'town', friend: 'bear', nameKey: 'adv.world.a9' },
 ];
 export const WORLD_BY_ID = Object.fromEntries([...WORLDS, ...ADVANCE_WORLDS].map((w) => [w.id, w])) as Record<WorldId, WorldDef>;
 /** The seven Class 1 story worlds in order (bonus excluded). */
@@ -297,7 +298,24 @@ const ADVANCE_ROWS: Row[] = [
   ['a8-13', 'core', ['a08-a-over', 'a08-a-whole'], 6],
   ['a8-14', 'core', ['a08-a-addTrade', 'a08-a-takeTrade'], 6, { fallbackTemplates: ['a08-a-over', 'a08-a-left'] }],
   ['a8-15', 'memory', ['a08-e-sizes', 'a07-p-gap', 'a08-p-open', 'a06-p-change', 'a08-p-space'], 6],
-  ['a8-16', 'finale', ['a08-p-tie', 'a08-a-over', 'a08-p-add', 'a07-a-far', 'a08-a-left', 'a06-a-both', 'a08-a-whole'], 8],
+  ['a8-16', 'friend', ['a08-p-tie', 'a08-a-over', 'a08-p-add', 'a07-a-far', 'a08-a-left', 'a06-a-both', 'a08-a-whole'], 8],
+  // ---- A9 Bear's Honey Bakery (fractions) ----
+  ['a9-01', 'core', ['a09-e-cut', 'a09-e-fair'], 5],
+  ['a9-02', 'mini', ['a09-e-shade'], 5],
+  ['a9-03', 'core', ['a09-e-read', 'a09-e-pick'], 5],
+  ['a9-04', 'core', ['a09-e-words', 'a09-e-say'], 5],
+  ['a9-05', 'core', ['a09-p-top', 'a09-p-build'], 6],
+  ['a9-06', 'core', ['a09-p-shaded', 'a09-p-unshaded', 'a09-p-used'], 6],
+  ['a9-07', 'core', ['a09-p-write', 'a09-p-name'], 6],
+  ['a9-08', 'mini', ['a09-p-line', 'a09-p-lineRead'], 6, { fallbackTemplates: ['a09-p-shaded', 'a09-e-shade'] }],
+  ['a9-09', 'core', ['a09-p-bigger', 'a09-p-order'], 6, { fallbackTemplates: ['a09-p-unshaded', 'a09-p-used'] }],
+  ['a9-10', 'core', ['a09-a-sum', 'a09-a-add'], 6],
+  ['a9-11', 'core', ['a09-a-left', 'a09-a-rest'], 6],
+  ['a9-12', 'core', ['a09-a-set', 'a09-a-parts'], 6],
+  ['a9-13', 'mini', ['a09-a-share', 'a09-a-several'], 6, { fallbackTemplates: ['a09-a-set', 'a09-a-left'] }],
+  ['a9-14', 'core', ['a09-a-three', 'a09-a-add', 'a09-a-rest'], 6],
+  ['a9-15', 'memory', ['a09-e-read', 'a08-p-open', 'a09-p-write', 'a07-p-gap', 'a09-p-unshaded'], 6],
+  ['a9-16', 'finale', ['a09-e-shade', 'a09-a-add', 'a09-p-shaded', 'a08-a-over', 'a09-a-left', 'a06-a-both', 'a09-a-set'], 8],
 ];
 
 const toLevel = ([id, kind, templates, questions, extra]: Row): LevelDef => {
