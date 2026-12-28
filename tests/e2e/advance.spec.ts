@@ -98,7 +98,7 @@ test('borrowing is an action: a short shelf opens a bigger unit', async ({ page 
   await expect(page.getByTestId('feedback')).toHaveClass(/good/);
 });
 
-for (const cat of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06']) test(`${cat}: every stage can be practised to the end without side scrolling`, async ({ page }) => {
+for (const cat of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']) test(`${cat}: every stage can be practised to the end without side scrolling`, async ({ page }) => {
   await advanceProfile(page);
   for (const stage of ['explore', 'practise', 'apply']) {
     await practise(page, cat, stage);
@@ -227,4 +227,39 @@ test('mini-games play to the end: Pollen Pairs, the broken pattern and Frog Hops
     }
     await expect(page.getByTestId('level-results')).toBeVisible();
   }
+});
+
+test('Beaver’s workshop: tiles are laid in the path, a thing on the shelf is the answer, and Beaver waits at the flight', async ({ page }) => {
+  await advanceProfile(page);
+  await openAllLevels(page);
+  // laid tiles show in the path itself, and can be taken back
+  await startLevel(page, 'a7-06');
+  await until(page, 'a07-p-lay');
+  const laid = page.locator('.tile.ask .tile-svg');
+  await expect(laid).toHaveCount(0);
+  await page.locator('[data-testid^="order-k-"]').first().click();
+  await expect(laid).toHaveCount(1);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(laid).toHaveCount(0);
+  for (let i = 0; i < 8 && !(await page.getByTestId('level-results').count()); i++) {
+    await answerCurrent(page);
+    await expect(page.getByTestId('feedback')).toHaveClass(/good/);
+    await page.getByTestId('next').click();
+    await page.waitForTimeout(60);
+  }
+  await expect(page.getByTestId('level-results')).toBeVisible();
+  // the shelf is the answer panel: a tapped thing is chosen, another tap changes the choice
+  await startLevel(page, 'a7-01');
+  await until(page, 'a07-e-tap');
+  await page.getByTestId('pick-g0').click();
+  await page.getByTestId('pick-g1').click();
+  await expect(page.locator('.shape-shelf li.on')).toHaveCount(1);
+  await answerCurrent(page);
+  await expect(page.getByTestId('feedback')).toHaveClass(/good/);
+  await page.getByTestId('pause').click();
+  await page.getByTestId('stop').click();
+  await home(page);
+  await page.getByTestId('academy-fly').click();
+  await page.getByTestId('academy-fly-a7').click();
+  await expect(page.getByTestId('flight-intro').locator('img[src*="beaver"]')).toBeVisible();
 });

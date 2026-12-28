@@ -420,7 +420,7 @@ label.check input { width: 26px; height: 26px; }
 .sheet-pic { max-width: 520px; }
 .sheet-pic .scene { border-width: 1px; }
 .small-pic { max-width: 280px; }
-.answer-line, .sheet-options { font-weight: 700; }
+.answer-line, .sheet-options { white-space: pre-wrap; font-weight: 700; }
 
 /* ---------- parent ---------- */
 .parent .card h2 { font-size: 1.1rem; }

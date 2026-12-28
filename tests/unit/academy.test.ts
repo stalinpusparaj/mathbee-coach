@@ -121,7 +121,7 @@ describe('Honey Kitchen', () => {
   });
   it('every recipe mixes at least two worlds and has a name; every chapter has a flower', () => {
     for (const r of RECIPES) { expect(Object.keys(r.needs).length).toBeGreaterThanOrEqual(2); for (const l of ['en', 'ta'] as const) expect(hasKey(`honeys.name.${r.id}`, l)).toBe(true); }
-    expect(Object.keys(FLOWER)).toEqual(['A01', 'A02', 'A03', 'A04', 'A05', 'A06']);
+    expect(Object.keys(FLOWER)).toEqual(['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07']);
     expect(cleanHoneys(['royal', 'x', 'royal'])).toEqual(['royal']);
   });
 });
@@ -164,7 +164,7 @@ describe('Bee Challenge', () => {
 });
 
 describe('Bee Flight in the Advance worlds', () => {
-  const worlds = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'] as const;
+  const worlds = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'] as const;
   it('three different gates of at most three digits, exactly one right, and the prompt never shows it', () => {
     for (const w of worlds) for (let seed = 0; seed < 250; seed++) for (const q of advanceFlightRun(w, seed)) {
       const nums = q.choices.map((c) => (c.visual.kind === 'number' ? c.visual.n : -1));
@@ -176,7 +176,8 @@ describe('Bee Flight in the Advance worlds', () => {
         const text = t(q.prompt, lang);
         expect(text).not.toMatch(/\{|aflight\./);
         expect(t(q.help, lang)).not.toMatch(/\{\w+\}|aflight\./);
-        if (q.skill !== 'tableGap') expect((text.match(/\d+/g) ?? []).map(Number), `${q.id} ${text}`).not.toContain(ans);
+        // a pattern that repeats has to show the number that comes back
+        if (q.skill !== 'tableGap' && q.skill !== 'again') expect((text.match(/\d+/g) ?? []).map(Number), `${q.id} ${text}`).not.toContain(ans);
       }
     }
   });
@@ -216,7 +217,7 @@ describe('Bee Flight in the Advance worlds', () => {
 
 describe('mini-games', () => {
   it('every world has at least two mini-game levels', () => {
-    for (const w of ['a1', 'a2', 'a3', 'a4', 'a5', 'a6']) expect(ADVANCE_LEVELS.filter((l) => l.world === w && l.kind === 'mini').length, w).toBeGreaterThanOrEqual(2);
+    for (const w of ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']) expect(ADVANCE_LEVELS.filter((l) => l.world === w && l.kind === 'mini').length, w).toBeGreaterThanOrEqual(2);
   });
   it('the keypad waits until Frog has arrived', () => {
     const q = generateQuestion('a03-a-hops', 5);

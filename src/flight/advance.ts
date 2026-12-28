@@ -2,11 +2,12 @@ import { createRng, hashString, type Rng } from '../engine/rng';
 import { msg, type Msg } from '../engine/types';
 import type { WorldId } from '../learning/types';
 import { ADVANCE_WORLDS, WORLD_BY_ID } from '../adventure/levels';
+import { BOX, SIDES } from '../engine/shapes';
 import { addWithoutCarry, daysInMonth, smallerFromLarger } from '../engine/math';
 import { GATES_PER_RUN, type AdvanceFlightSkill, type FlightChoice, type FlightQuestion as BaseQuestion } from './types';
 
 /**
- * Bee Flight questions for the Advance worlds (a1–a6): the same game with its own bank, so the Class 1
+ * Bee Flight questions for the Advance worlds (a1–a7): the same game with its own bank, so the Class 1
  * flights never change. Every gate is a number of at most three digits; wrong gates are real slips.
  */
 type FlightQuestion = BaseQuestion<AdvanceFlightSkill>;
@@ -19,6 +20,7 @@ export const ADVANCE_SKILLS: Partial<Record<WorldId, readonly AdvanceFlightSkill
   a4: ['table', 'tableGap', 'inTable', 'table'],
   a5: ['minutesIn', 'daysIn', 'dateOn', 'monthNo', 'monthLen'],
   a6: ['change', 'tenNotes', 'coinsWorth', 'toRupee', 'total'],
+  a7: ['sidesOf', 'cornersTwo', 'boxParts', 'again', 'everyNth'],
 };
 export const isAdvanceWorld = (world: string): world is WorldId => ADVANCE_WORLDS.some((w) => w.id === world);
 
@@ -150,6 +152,32 @@ const GEN: Record<AdvanceFlightSkill, (rng: Rng, focus: [number, number][]) => O
     const a = rng.int(6, 58);
     const b = rng.int(6, 98 - a);
     return { prompt: msg('aflight.p.total', { a, b }), help: msg('aflight.h.sum2', { x: a % 10, y: b % 10 }), ans: a + b, wrong: [addWithoutCarry(a, b), a + b + 10, a + b - 1, a + b - 10] };
+  },
+  sidesOf: (rng) => {
+    const shape = rng.pick(['triangle', 'square', 'rectangle', 'pentagon', 'hexagon'] as const);
+    const ans = SIDES[shape];
+    return { prompt: msg('aflight.p.sidesOf', { shape: msg(`shape.${shape}`) }), help: msg('aflight.h.sidesOf'), ans, wrong: rng.shuffle([3, 4, 5, 6, 8]) };
+  },
+  cornersTwo: (rng) => {
+    const [a, b] = rng.shuffle(['triangle', 'square', 'rectangle', 'pentagon', 'hexagon'] as const);
+    const ans = SIDES[a] + SIDES[b];
+    return { prompt: msg('aflight.p.cornersTwo', { a: msg(`shape.${a}`), b: msg(`shape.${b}`) }), help: msg('aflight.h.cornersTwo'), ans, wrong: rng.shuffle([ans - 1, ans + 1, ans + 2, SIDES[b]]) };
+  },
+  boxParts: (rng) => {
+    const solid = msg(`solid.${rng.pick(['cube', 'cuboid'])}`);
+    const ask = rng.pick(['Corners', 'Edges', 'Faces'] as const);
+    const ans = ask === 'Corners' ? BOX.corners : ask === 'Edges' ? BOX.edges : 6;
+    return { prompt: msg(`aflight.p.box${ask}`, { solid }), help: msg(ask === 'Corners' ? 'hint.a07.frontCorners' : ask === 'Edges' ? 'hint.a07.frontEdges' : 'hint.a07.allAround'), ans, wrong: rng.shuffle([6, 8, 12, 4]) };
+  },
+  again: (rng) => {
+    const unit = rng.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
+    const shown = rng.int(6, 8);
+    return { prompt: msg('aflight.p.again', { list: Array.from({ length: shown }, (_, i) => unit[i % 3]).join(', ') }), help: msg('aflight.h.again'), ans: unit[shown % 3], wrong: [unit[(shown + 1) % 3], unit[(shown + 2) % 3]] };
+  },
+  everyNth: (rng) => {
+    const k = rng.int(3, 6);
+    const n = k * rng.int(3, 8);
+    return { prompt: msg('aflight.p.everyNth', { k }), help: msg('aflight.h.everyNth', { k }), ans: n, wrong: rng.shuffle([n + 1, n - 1, n + 2, n - 2]).filter((x) => x % k !== 0) };
   },
 };
 

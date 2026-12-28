@@ -34,8 +34,8 @@ export async function answerCurrent(page: Page, correct = true) {
       break;
     case 'choice': {
       const id = correct ? a.value : a.options.find((o) => o.id !== a.value)!.id;
-      // number stones, paper notes and months are their own buttons
-      const own = page.getByTestId(`stone-${id.slice(1)}`).or(page.getByTestId(`note-${id}`)).or(page.getByTestId(`month-${id.slice(1)}`));
+      // number stones, paper notes, months, things on a shelf and path tiles are their own buttons
+      const own = page.getByTestId(`stone-${id.slice(1)}`).or(page.getByTestId(`note-${id}`)).or(page.getByTestId(`month-${id.slice(1)}`)).or(page.getByTestId(`pick-${id}`)).or(page.getByTestId(`tile-${id}`));
       await (await page.getByTestId(`choice-${id}`).count() ? page.getByTestId(`choice-${id}`) : own).click();
       break;
     }

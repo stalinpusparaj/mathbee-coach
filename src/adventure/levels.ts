@@ -60,6 +60,7 @@ export const ADVANCE_WORLDS: WorldDef[] = [
   { id: 'a4', n: 4, theme: 'garden', friend: 'svg:hive', nameKey: 'adv.world.a4' },
   { id: 'a5', n: 5, theme: 'town', friend: 'owl_keeper', nameKey: 'adv.world.a5' },
   { id: 'a6', n: 6, theme: 'meadow', friend: 'bunny_florist', nameKey: 'adv.world.a6' },
+  { id: 'a7', n: 7, theme: 'river', friend: 'beaver', nameKey: 'adv.world.a7' },
 ];
 export const WORLD_BY_ID = Object.fromEntries([...WORLDS, ...ADVANCE_WORLDS].map((w) => [w.id, w])) as Record<WorldId, WorldDef>;
 /** The seven Class 1 story worlds in order (bonus excluded). */
@@ -263,7 +264,22 @@ const ADVANCE_ROWS: Row[] = [
   ['a6-10', 'core', ['a06-a-spend', 'a06-a-both'], 6],
   ['a6-11', 'core', ['a06-a-notes', 'a06-a-spend'], 6],
   ['a6-12', 'memory', ['a06-e-count', 'a05-p-open', 'a06-p-change', 'a03-p-choose3', 'a06-p-several'], 6],
-  ['a6-13', 'finale', ['a06-p-shopkeeper', 'a06-a-both', 'a06-p-three', 'a05-a-nthDay', 'a04-a-viaOne', 'a06-a-notes'], 8],
+  ['a6-13', 'friend', ['a06-p-shopkeeper', 'a06-a-both', 'a06-p-three', 'a05-a-nthDay', 'a04-a-viaOne', 'a06-a-notes'], 8],
+  // ---- A7 Beaver's Pattern Workshop (shapes and patterns) ----
+  ['a7-01', 'core', ['a07-e-tap', 'a07-e-name'], 5],
+  ['a7-02', 'core', ['a07-e-object', 'a07-e-solid'], 5],
+  ['a7-03', 'mini', ['a07-e-row', 'a07-e-where'], 6],
+  ['a7-04', 'core', ['a07-e-build', 'a07-e-size'], 5],
+  ['a7-05', 'core', ['a07-p-next', 'a07-p-gap'], 6],
+  ['a7-06', 'mini', ['a07-p-lay'], 5],
+  ['a7-07', 'core', ['a07-p-corners', 'a07-p-faces'], 6],
+  ['a7-08', 'core', ['a07-p-count', 'a07-p-symbol'], 6],
+  ['a7-09', 'core', ['a07-a-far', 'a07-a-total'], 6],
+  ['a7-10', 'mini', ['a07-a-break', 'a07-p-gap'], 6],
+  ['a7-11', 'core', ['a07-a-letters', 'a07-a-strokes', 'a07-a-ray'], 6],
+  ['a7-12', 'core', ['a07-a-riddle', 'a07-a-sort'], 6],
+  ['a7-13', 'memory', ['a07-e-object', 'a06-p-change', 'a07-p-gap', 'a05-p-monthDays', 'a07-p-faces'], 6],
+  ['a7-14', 'finale', ['a07-p-lay', 'a07-a-riddle', 'a06-a-both', 'a07-a-far', 'a05-a-nthDay', 'a07-a-break', 'a04-a-viaOne'], 8],
 ];
 
 const toLevel = ([id, kind, templates, questions, extra]: Row): LevelDef => {

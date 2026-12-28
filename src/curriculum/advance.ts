@@ -1,7 +1,7 @@
 import type { Category, Subskill } from './curriculum';
 
 /**
- * Advance tier (about ages 7–9): the topics after Class 1. Division, measurement, shapes,
+ * Advance tier (about ages 7–9): the topics after Class 1. Division, measurement,
  * fractions and data follow the plan in docs/ADVANCE_PLAN.md. Everything here is listed only
  * through `tiers.ts`, so a Class 1 profile never meets it.
  *
@@ -15,6 +15,7 @@ export const ADVANCE_CATEGORIES: Category[] = [
   { id: 'A04', icon: 'adv_mul', map: { x: 78, y: 47 }, topicKey: 'topic.advMul', observed: true },
   { id: 'A05', icon: 'adv_time', map: { x: 18, y: 78 }, topicKey: 'topic.advTime', observed: true },
   { id: 'A06', icon: 'adv_money', map: { x: 74, y: 78 }, topicKey: 'topic.advMoney', observed: true },
+  { id: 'A07', icon: 'adv_shapes', map: { x: 46, y: 62 }, topicKey: 'topic.advShapes', observed: true },
 ];
 
 export const ADVANCE_SUBSKILLS: Subskill[] = [
@@ -67,4 +68,13 @@ export const ADVANCE_SUBSKILLS: Subskill[] = [
   { id: 'A06.change', category: 'A06', stage: 'practise', source: 'observed', prereq: ['A06.make'] },
   { id: 'A06.stories', category: 'A06', stage: 'apply', source: 'observed', prereq: ['A06.change'] },
   { id: 'A06.twoStep', category: 'A06', stage: 'apply', source: 'observed', prereq: ['A06.change'] },
+  { id: 'A07.flat', category: 'A07', stage: 'explore', source: 'observed' },
+  { id: 'A07.solids', category: 'A07', stage: 'explore', source: 'observed' },
+  { id: 'A07.row', category: 'A07', stage: 'explore', source: 'observed' },
+  { id: 'A07.repeat', category: 'A07', stage: 'practise', source: 'observed' },
+  { id: 'A07.parts', category: 'A07', stage: 'practise', source: 'observed', prereq: ['A07.solids'] },
+  { id: 'A07.count', category: 'A07', stage: 'practise', source: 'observed', prereq: ['A07.flat'] },
+  { id: 'A07.rules', category: 'A07', stage: 'apply', source: 'observed', prereq: ['A07.repeat'] },
+  { id: 'A07.lines', category: 'A07', stage: 'apply', source: 'observed', prereq: ['A07.flat'] },
+  { id: 'A07.riddles', category: 'A07', stage: 'apply', source: 'observed', prereq: ['A07.flat', 'A07.solids'] },
 ];

@@ -9,7 +9,7 @@
 - No claims are made about learning outcomes; the app has not been trialled with children.
 
 ## Honey Academy (Advance tier)
-- Built: numbers, addition, subtraction, multiplication, time and calendar, money, and the games around them. Not built: division, length, weight, capacity, shapes, repeating patterns, fractions, data (see `ADVANCE_PLAN.md`). The Bee Challenge paper covers only the built topics, which carry 82 of the model papers' 100 marks. Production builds do not show the tier.
+- Built: numbers, addition, subtraction, multiplication, time and calendar, money, shapes and repeating patterns, and the games around them. Not built: division, length, weight, capacity, fractions, data (see `ADVANCE_PLAN.md`). The Bee Challenge paper covers only the built topics, which carry 95 of the model papers' 100 marks. Production builds do not show the tier.
 - The multiplication scope is inferred: that chapter of the reference workbook was not available.
 - The 3D garden has no Advance places, so an Advance profile shows a chapter list.
 - Coins and notes are simple drawings with the value written on them, not pictures of real Indian money. A child still has to learn the real ones.

@@ -1,10 +1,11 @@
 /** Core typed models shared by generators, checking, learning logic and UI. */
+import type { Figure, PictureId } from './shapes';
 
 export type CategoryId =
   | 'C01' | 'C02' | 'C03' | 'C04' | 'C05' | 'C06' | 'C07'
   | 'C08' | 'C09' | 'C10' | 'C11' | 'C12' | 'C13' | 'C14'
   // Advance tier (src/curriculum/advance.ts); ids stay 3 characters
-  | 'A01' | 'A02' | 'A03' | 'A04' | 'A05' | 'A06';
+  | 'A01' | 'A02' | 'A03' | 'A04' | 'A05' | 'A06' | 'A07';
 
 export type Stage = 'explore' | 'practise' | 'apply';
 export const STAGES: Stage[] = ['explore', 'practise', 'apply'];
@@ -33,6 +34,7 @@ export type Visual =
   | { type: 'bird'; species: BirdSpecies }
   | { type: 'shape'; shape: ShapeKind; rotation?: number; w?: number; h?: number }
   | { type: 'clock'; h: number; m: number }
+  | { type: 'tile'; tile: Tile }
   | { type: 'text'; text: string };
 
 export type AnswerSpec =
@@ -54,6 +56,16 @@ export type Response =
 
 export type BirdSpecies = 'owl' | 'swan' | 'parrot' | 'ostrich' | 'rooster' | 'crow' | 'penguin';
 export type ShapeKind = 'circle' | 'triangle' | 'square' | 'rectangle' | 'pentagon' | 'hexagon';
+/** Advance shapes: the flat ones with two more, and the solids. */
+export type FlatKind = ShapeKind | 'oval' | 'star';
+export type SolidKind = 'cube' | 'cuboid' | 'cylinder' | 'cone' | 'sphere';
+/** Things from every day, each drawn on its solid. */
+export type ObjectId = 'die' | 'block' | 'brick' | 'book' | 'parcel' | 'tin' | 'drum' | 'candle' | 'hat' | 'roadcone' | 'ball' | 'orange' | 'globe';
+export type StrokeLetter = 'A' | 'E' | 'F' | 'H' | 'K' | 'L' | 'M' | 'N' | 'T' | 'Z';
+/** One flat shape: `tone` is decoration only (tiles always differ by shape or size, never by colour alone). */
+export interface Tile { shape: FlatKind; tone: number; turn?: number; small?: boolean; scale?: number; stretch?: number }
+/** One thing on Beaver's shelf. */
+export interface GalleryItem { id: string; tile?: Tile; solid?: SolidKind; object?: ObjectId; line?: 'line' | 'ray' | 'segment'; turn?: number }
 
 export interface SceneObject {
   id: string;
@@ -129,6 +141,22 @@ export type Scene =
   | { type: 'stack'; unit: number; goal: number; paise?: boolean }
   /** a stall with prices, and what is bought */
   | { type: 'shop'; items: { id: string; price: number }[]; basket: { id: string; n: number }[] }
+  /** shapes on a shelf, each with a letter; `fade` go pale at the second hint; `rule` = a box with a sign on it */
+  | { type: 'gallery'; items: GalleryItem[]; clues?: Msg[]; rule?: Msg; fade?: string[]; show?: 'order' }
+  /** a picture made of two kinds of shape */
+  | { type: 'picture'; picture: PictureId; tone: number }
+  /** one solid: name it, count its flat faces, or touch its corners and edges */
+  | { type: 'solid'; solid: SolidKind; dims: [number, number, number]; ask: 'name' | 'faces' | 'corners' | 'edges'; tone: number }
+  /** a row or a path of tiles; `gaps` are empty places, `unit` = tiles in one repeat */
+  | { type: 'tiles'; ask: 'place' | 'where' | 'gap' | 'lay' | 'far' | 'total' | 'break'; tiles: Tile[]; gaps?: number[]; unit?: number; from?: 'left' | 'right'; nth?: number; upTo?: number; star?: Tile }
+  /** a figure cut into small pieces */
+  | { type: 'pieces'; figure: Figure; ask: 'triangle' | 'square'; tone: number }
+  /** one sign hiding among look-alikes */
+  | { type: 'symbols'; chars: string[]; target: string }
+  /** the straight strokes of a capital letter */
+  | { type: 'strokes'; letter: StrokeLetter; ask: 'lying' | 'standing' | 'slanting' }
+  /** a shape with a letter on every corner */
+  | { type: 'lettered'; shape: ShapeKind; names: string[]; ask: 'side' | 'corner'; target: number }
   /** number cards that land on a line at their true place */
   | { type: 'line'; min: number; max: number; values: number[] }
   /** a word problem as leaf strips: the child picks the picture that fits, then works it out */
@@ -200,6 +228,10 @@ export type ErrorTag =
   | 'compared-last-digit'
   | 'past-to-mixed'
   | 'count-not-value'
+  | 'look-alike'
+  | 'flat-not-solid'
+  | 'other-end'
+  | 'lost-the-repeat'
   | 'no-answer'
   | 'other';
 

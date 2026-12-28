@@ -26,9 +26,9 @@ export function HatBee({ hat, size, className = '' }: { hat: string | null; size
   );
 }
 
-/** A friend's picture (the Queen Bee is the bee in a crown). */
-export function FriendFace({ theme, size }: { theme: (typeof FRIEND_ORDER)[number]; size: number }) {
-  const goal = THEMES[theme].goal;
+/** A friend's picture (the Queen Bee is the bee in a crown). `friend`: when another friend lives in this scenery. */
+export function FriendFace({ theme, size, friend }: { theme: (typeof FRIEND_ORDER)[number]; size: number; friend?: string }) {
+  const goal = friend ?? THEMES[theme].goal;
   return goal === 'svg:hive' ? <HatBee hat="👑" size={size} /> : <Sprite id={goal} size={size} decorative />;
 }
 

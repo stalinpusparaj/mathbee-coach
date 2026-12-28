@@ -12,6 +12,7 @@ import { templatesForSubskill } from '../engine/registry';
 import { emptyResponse, isComplete } from '../engine/check';
 import { SceneView, needsPictureInPlain } from '../activities/SceneView';
 import { SOLUTION } from '../activities/sceneTypes';
+import { sheetOptions } from '../mock/sheet';
 import { AnswerPanel } from '../components/AnswerPanel';
 import { BackButton, Modal } from '../components/ui';
 import { ActiveTimer } from '../learning/activeTime';
@@ -274,17 +275,16 @@ export function PrintScreen({ categories, count, seed }: { categories: CategoryI
         <h1>{t('ui.sheetTitle')}</h1>
         <p className="small">{t('ui.sheetName')} ____________ &nbsp; {t('ui.sheetDate')} ____________</p>
         <ol className="sheet-qs">
-          {qs.map((q, i) => (
-            <li key={i}>
+          {qs.map((q, i) => {
+            const options = q.answer.kind === 'choice' ? sheetOptions(q.answer, lang) : null;
+            return <li key={i}>
               <p>{translate(q.plain ?? q.prompt, lang)}</p>
               {needsPictureInPlain(q) && <div className="sheet-pic"><SceneView q={q} work={{}} setWork={() => undefined} setResponse={() => undefined} interactive={false} reveal={0} bw /></div>}
-              {q.answer.kind === 'choice' && (
-                <p className="sheet-options">{q.answer.options.map((o, k) => `${'abcd'[k]}) ${translate(o.label, lang)}`).join('    ')}</p>
-              )}
+              {options && <p className="sheet-options">{options}</p>}
               {q.answer.kind === 'fields' && <p className="sheet-options">{q.answer.fields.map((f) => `${translate(f.label, lang)}: ____`).join('    ')}</p>}
-              {q.answer.kind !== 'choice' && q.answer.kind !== 'fields' && <p className="answer-line">{t('ui.answer')}: ______________</p>}
-            </li>
-          ))}
+              {!options && q.answer.kind !== 'fields' && <p className="answer-line">{t('ui.answer')}: ______________</p>}
+            </li>;
+          })}
         </ol>
       </article>
       <article className="sheet answers page-break">

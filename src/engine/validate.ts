@@ -1,5 +1,6 @@
 import type { QuestionInstance } from './types';
 import { minSeparation } from './layout';
+import { BOX, breaksIn, fillsFor, FLAT_FACES, hasFact, kindOf, piecesOf, strokesIn, tileAt, tileKey, type ShapeFact } from './shapes';
 import { applyStep, digitsOf, fitsClue, monthGrid, daysInMonth, pairsOf, sequence, sumOf } from './math';
 
 /**
@@ -209,6 +210,50 @@ export function validateQuestion(q: QuestionInstance): string[] {
       break;
     case 'year':
       if ([...s.marks, ...(s.target ? [s.target] : [])].some((m) => m < 1 || m > 12)) errs.push('bad month');
+      break;
+    case 'gallery': {
+      uniqueIds(s.items.map((i) => i.id));
+      if (a.kind === 'choice' && a.byScene && s.items.map((i) => i.id).join() !== a.options.map((o) => o.id).join()) errs.push('shelf and options disagree');
+      if (a.kind === 'order' && new Set(s.items.map((i) => i.tile?.scale)).size !== s.items.length) errs.push('two shapes have the same size');
+      if (a.kind === 'choice' && s.fade?.includes(a.value)) errs.push('the hint fades the answer');
+      const facts = (m: { k: string }) => m.k.split('.').at(-1) as ShapeFact;
+      // a riddle has one shape that fits both cards; a box has one shape that does not fit its sign
+      const said = s.clues ? s.items.filter((i) => s.clues!.every((c) => hasFact(kindOf(i)!, facts(c)) !== false)) : s.rule ? s.items.filter((i) => hasFact(kindOf(i)!, facts(s.rule!)) !== true) : null;
+      if (said && (said.length !== 1 || a.kind !== 'choice' || said[0].id !== a.value)) errs.push(`${said.length} shapes answer the riddle`);
+      break;
+    }
+    case 'solid': {
+      const want = s.ask === 'faces' ? FLAT_FACES[s.solid] : s.ask === 'name' ? null : BOX[s.ask];
+      if (want !== null && a.kind === 'choice' && a.value !== `n${want}`) errs.push('wrong number of parts');
+      if ((s.ask === 'corners' || s.ask === 'edges') && s.solid !== 'cube' && s.solid !== 'cuboid') errs.push('corners and edges are for boxes only');
+      if (s.solid === 'cuboid' && new Set(s.dims).size === 1) errs.push('this cuboid looks like a cube');
+      break;
+    }
+    case 'tiles': {
+      const keys = s.tiles.map(tileKey);
+      const n = keys.length;
+      const got = a.kind === 'choice' ? a.value : '';
+      const unit = s.tiles.slice(0, s.unit ?? 0);
+      if (s.ask === 'place' && got !== `p${s.from === 'left' ? s.nth! - 1 : n - s.nth!}`) errs.push('wrong place in the row');
+      if (s.ask === 'where' && (got !== `n${s.nth}` || keys.filter((k) => k === 'star').length !== 1 || keys[s.from === 'left' ? s.nth! - 1 : n - s.nth!] !== 'star')) errs.push('the star is somewhere else');
+      if (s.ask === 'gap' && fillsFor(keys, s.gaps![0]).map((k) => `k-${k}`).join() !== got) errs.push('the gap has more than one fair answer');
+      if (s.ask === 'lay' && (a.kind !== 'order' || a.value.join() !== s.gaps!.map((g) => `k-${tileKey(tileAt(unit, g + 1))}`).join())) errs.push('the next tiles are wrong');
+      if (s.ask === 'far' && got !== `k-${tileKey(tileAt(unit, s.upTo!))}`) errs.push('wrong tile far along the path');
+      if (s.ask === 'break' && breaksIn(keys).map((i) => `p${i}`).join() !== got) errs.push('the broken place is not clear');
+      if (s.ask === 'total' && (a.kind !== 'number' || a.value !== Array.from({ length: s.upTo! }, (_, i) => tileAt(unit, i + 1)).filter((t) => tileKey(t) === tileKey(s.star!)).length)) errs.push('wrong number of tiles');
+      break;
+    }
+    case 'pieces':
+      if (a.kind !== 'number' || a.value !== piecesOf(s.figure).filter((p) => p.kind === s.ask).length || a.value < 1) errs.push('wrong number of pieces');
+      break;
+    case 'symbols':
+      if (a.kind !== 'number' || a.value !== s.chars.filter((c) => c === s.target).length) errs.push('wrong number of signs');
+      break;
+    case 'strokes':
+      if (a.kind !== 'choice' || a.value !== `n${strokesIn(s.letter, s.ask)}`) errs.push('wrong number of strokes');
+      break;
+    case 'lettered':
+      if (new Set(s.names).size !== s.names.length) errs.push('two corners have the same letter');
       break;
     case 'board':
       if (!s.facts.includes(s.ask) || s.n < 1) errs.push('bad board');

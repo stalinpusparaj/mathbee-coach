@@ -2,6 +2,26 @@
 
 Recorded on 2026-10-31 for release 1.0 on macOS (Darwin 25.5), Node 26.8. Playwright ran with the bundled Chromium (`PW_CHANNEL=chromium`, Playwright 1.63), because Google Chrome is not at its standard path on this machine. The earlier 2026-09-27 run used `channel: 'chrome'`.
 
+## 2026-12-27: shapes and repeating patterns (Honey Academy, not released)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit -p .` | passed |
+| `npx vitest run` | **520 / 520 passed**, 34 files. Includes `shapes.test.ts` (21): every new answer worked out a second way, and the wording and choices of printed sheets |
+| `npx playwright test` (Class 1 production build) | **51 / 51 passed** |
+| `npm run test:e2e:advance` | **24 / 24 passed**: every stage of all seven chapters is played to the end, and Beaver's workshop has its own test |
+| Class 1 output | question output unchanged (`class1-snapshot.test.ts`); the production build offers neither Honey Academy nor Night Hive |
+
+All 23 new question types were looked at in screenshots at phone width in English and Tamil, with hints, solutions and the black-and-white version. The chapter was also walked in the running app on a phone (upright and sideways) and a desktop size, and one printed sheet was read through.
+
+Found and fixed:
+
+- **Friend's house at the end of every path, older than this work and in the released Class 1 app too:** the roof was squashed and the level number was printed on the friend's face.
+- **Printed sheets, older than this work:** choices after the fourth were lettered "undefined)". This touched three Honey Academy question types about numbers; no Class 1 question has more than four choices. The choices also ran together without a gap, in Class 1 sheets too.
+- A flight in a borrowed scenery showed that scenery's friend instead of the world's own.
+
+Not checked: the Android app, a real phone, a real child, a native Tamil reader.
+
 ## 2026-12-27: time and calendar, money, and the small gaps (Honey Academy, not released)
 
 | Command | Result |

@@ -439,6 +439,20 @@
       "aspect": "1:1",
       "alt": "Coin purse and a flower",
       "prompt": "One open round coral-red cloth coin purse with a golden clasp, filled with plain blank golden coins without any marks, with one yellow daisy tucked beside it, drawn as one group."
+    },
+    {
+      "id": "world_a7",
+      "kind": "background",
+      "aspect": "16:9",
+      "alt": "Riverside pattern workshop (Advance world background)",
+      "prompt": "a riverside woodcraft workshop in warm morning light, open to the air, a wooden workbench with a hand saw, wood shavings and a small stack of plain planks at the far left edge, a wooden post with a hanging lantern, reeds and a gentle river with a little log dam at the far right edge, a calm open sandy path and soft sky filling the whole middle. No shapes, no tiles, no signs."
+    },
+    {
+      "id": "adv_shapes",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Wooden cube, cone, cylinder and ball",
+      "prompt": "Four smooth painted wooden toy blocks drawn as one group: a honey-yellow cube with a coral-red cone on top, a sky-blue cylinder behind and a leaf-green ball in front."
     }
   ]
 }

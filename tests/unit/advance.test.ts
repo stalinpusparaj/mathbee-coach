@@ -175,8 +175,8 @@ describe('content integrity (both tiers)', () => {
 });
 
 describe('Advance adventure', () => {
-  it('six worlds, 5–8 questions a level, friend last, titles and friend lines in both languages', () => {
-    expect(TIERS.advance.worlds.map((w) => levelsOf(w).length)).toEqual([17, 14, 15, 16, 13, 13]);
+  it('seven worlds, 5–8 questions a level, friend last, titles and friend lines in both languages', () => {
+    expect(TIERS.advance.worlds.map((w) => levelsOf(w).length)).toEqual([17, 14, 15, 16, 13, 13, 14]);
     for (const l of ADVANCE_LEVELS) {
       expect(l.questions).toBeGreaterThanOrEqual(5);
       expect(l.questions).toBeLessThanOrEqual(8);
@@ -202,7 +202,7 @@ describe('Advance adventure', () => {
   it('an Advance player starts at a1-01 without playing Class 1, and only sees Advance worlds', () => {
     const p = adv();
     expect(nextLevelId(p, evaluateAll([], p.settings.mastery))).toBe('a1-01');
-    expect(worldSummaries(p, evaluateAll([], p.settings.mastery)).map((w) => w.world)).toEqual(['a1', 'a2', 'a3', 'a4', 'a5', 'a6']);
+    expect(worldSummaries(p, evaluateAll([], p.settings.mastery)).map((w) => w.world)).toEqual(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7']);
   });
 });
 
@@ -275,6 +275,6 @@ describe('Bee Academy ranks', () => {
     expect(kept.awarded).toContain(rankKey('A04'));
     expect(keepRanks(kept, ev(kept))).toBe(kept);
     expect(chapterRank({ ...kept, attempts: [] } as Profile, evaluateAll([], kept.settings.mastery), 'A04').earned).toBe(true);
-    expect([LEVEL_BY_ID['a4-13'].kind, LEVEL_BY_ID['a6-13'].kind]).toEqual(['friend', 'finale']);
+    expect([LEVEL_BY_ID['a4-13'].kind, LEVEL_BY_ID['a6-13'].kind, LEVEL_BY_ID['a7-14'].kind]).toEqual(['friend', 'friend', 'finale']);
   });
 });

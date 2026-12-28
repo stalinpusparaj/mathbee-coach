@@ -127,9 +127,10 @@
 .wp-node.locked .bud-num { fill: #2f4d27; font-size: 15px; }
 
 /* friend house (last node) */
-.friend-house { position: relative; display: grid; justify-items: center; width: 100%; height: 100%; }
-.friend-house .fh-roof { width: 92%; height: 34%; background: var(--world-accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.friend-house .fh-wall { width: 76%; height: 62%; background: #fff8e8; border: 3px solid var(--ink); border-top: none; border-radius: 0 0 14px 14px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+/* rows of a set height: a percentage height inside an automatic row squashes the roof and puts the number on the friend's face */
+.friend-house { position: relative; display: grid; grid-template-rows: 36% 64%; justify-items: center; width: 100%; height: 100%; }
+.friend-house .fh-roof { width: 92%; height: 100%; background: var(--world-accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.friend-house .fh-wall { width: 76%; height: 100%; background: #fff8e8; border: 3px solid var(--ink); border-top: none; border-radius: 0 0 14px 14px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
 .friend-house .fh-num { position: absolute; top: 18%; font-weight: 900; color: #fff; font-size: 0.9rem; }
 .friend-house.locked .fh-roof { filter: grayscale(0.7); }
 

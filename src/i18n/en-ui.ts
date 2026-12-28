@@ -299,5 +299,8 @@ export const EN_UI: Record<string, string> = {
   'sub.A05.weeks': 'changing weeks into days and days into weeks', 'sub.A05.grid': 'finding dates and counting days on a calendar', 'sub.A05.puzzles': 'day puzzles (yesterday was …, what is tomorrow?)',
   'sub.A06.coins': 'counting and comparing money', 'sub.A06.make': 'making an amount with coins and notes', 'sub.A06.paise': 'paise that make a rupee', 'sub.A06.list': 'adding prices from a price list',
   'sub.A06.change': 'change, discounts and how much more is needed', 'sub.A06.stories': 'money word problems', 'sub.A06.twoStep': 'two-step money word problems',
+  'sub.A07.flat': 'flat shapes: names, sizes and pictures made of shapes', 'sub.A07.solids': 'solid shapes and everyday things', 'sub.A07.row': 'places in a row, from the left and from the right', 'sub.A07.repeat': 'carrying on a repeating pattern',
+  'sub.A07.parts': 'corners, edges and flat faces', 'sub.A07.count': 'counting pieces in a figure and signs in a grid', 'sub.A07.rules': 'using the rule of a pattern', 'sub.A07.lines': 'lines, rays, sides and corners with letters', 'sub.A07.riddles': 'shape riddles and sorting by a rule',
+  'tag.look-alike': 'mixed up two shapes or signs that look alike', 'tag.flat-not-solid': 'used the name of a flat shape for a solid', 'tag.other-end': 'counted from the other end', 'tag.lost-the-repeat': 'lost the part that repeats',
   'tag.past-to-mixed': 'mixed up “past” and “to”', 'tag.count-not-value': 'counted the coins, not what they are worth',
 };

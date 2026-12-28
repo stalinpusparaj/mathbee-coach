@@ -3,6 +3,7 @@ import type { AnswerSpec, ChoiceOption, Response, Visual } from '../engine/types
 import { useT } from '../i18n/useT';
 import { Sprite, Bird, ShapeSvg } from './art';
 import { Clock } from './Clock';
+import { TileSvg } from './shapes';
 
 interface Props {
   answer: AnswerSpec;
@@ -26,6 +27,7 @@ export function VisualView({ v, size = 44 }: { v: Visual; size?: number }) {
     case 'bird': return <Bird species={v.species} size={`${size}px`} />;
     case 'shape': return <ShapeSvg shape={v.shape} rotation={v.rotation} w={v.w} h={v.h} size={size + 16} />;
     case 'clock': return <Clock h={v.h} m={v.m} size={size + 40} label="" />;
+    case 'tile': return <TileSvg tile={v.tile} size={size + 8} />;
     case 'text': return <span>{v.text}</span>;
   }
 }
@@ -122,10 +124,13 @@ function NumberAnswer({ value, max, onChange, disabled, fold }: { value: number 
   );
 }
 
+/** Path tiles get small buttons, so the path above stays in sight while the child picks. */
+const allTiles = (options: ChoiceOption[]) => options.every((o) => o.visual?.type === 'tile');
+
 function ChoiceAnswer({ options, value, onChange, disabled }: { options: ChoiceOption[]; value: string | null; onChange: (v: string) => void; disabled?: boolean }) {
   const t = useT();
   return (
-    <div className="choices" role="radiogroup" aria-label={t('ui.chooseAnswer')}>
+    <div className={`choices ${allTiles(options) ? 'tiles' : ''}`} role="radiogroup" aria-label={t('ui.chooseAnswer')}>
       {options.map((o, i) => (
         <button
           key={o.id}
@@ -149,16 +154,19 @@ function ChoiceAnswer({ options, value, onChange, disabled }: { options: ChoiceO
 function OrderAnswer({ items, value, onChange, disabled }: { items: ChoiceOption[]; value: string[]; onChange: (v: string[]) => void; disabled?: boolean }) {
   const t = useT();
   const label = (id: string) => t(items.find((i) => i.id === id)!.label);
+  const tiles = allTiles(items);
   return (
     <div className="order-answer">
-      <ol className="order-slots" aria-label={t('ui.yourOrder')}>
+      {/* laid tiles already show in the path above */}
+      {!tiles && <ol className="order-slots" aria-label={t('ui.yourOrder')}>
         {items.map((_, i) => (
           <li key={i} className={value[i] ? 'filled' : ''}>{value[i] ? label(value[i]) : '·'}</li>
         ))}
-      </ol>
-      <div className="choices">
+      </ol>}
+      <div className={`choices ${tiles ? 'tiles' : ''}`}>
         {items.filter((i) => !value.includes(i.id)).map((i) => (
           <button key={i.id} type="button" className="choice" onClick={() => onChange([...value, i.id])} disabled={disabled} data-testid={`order-${i.id}`}>
+            {tiles && i.visual && <VisualView v={i.visual} />}
             {t(i.label)}
           </button>
         ))}

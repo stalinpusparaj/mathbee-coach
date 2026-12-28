@@ -40,6 +40,16 @@
   "sourceRect": []
  },
  {
+  "id": "adv_shapes",
+  "file": "assets/generated/adv_shapes.webp",
+  "width": 360,
+  "height": 352,
+  "kind": "sprite",
+  "alt": "Wooden cube, cone, cylinder and ball",
+  "source": "generated: Blender 5.2, tools/render_shape_blocks.py (2026-12-27)",
+  "sourceRect": []
+ },
+ {
   "id": "adv_sub",
   "file": "assets/generated/adv_sub.webp",
   "width": 278,
@@ -267,6 +277,16 @@
   "kind": "background",
   "alt": "Flower market in the morning (Advance world background)",
   "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "world_a7",
+  "file": "assets/generated/world_a7.webp",
+  "width": 1376,
+  "height": 768,
+  "kind": "background",
+  "alt": "Riverside pattern workshop (Advance world background)",
+  "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-27)",
   "sourceRect": []
  },
  {

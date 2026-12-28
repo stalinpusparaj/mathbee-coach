@@ -225,6 +225,7 @@ function FlightRun({ world }: { world: string }) {
   const theme = flightTheme(world);
   // an Advance world flies its own question bank, aimed at the Table Comb cells still to light
   const advance = isAdvanceWorld(world) ? world : null;
+  const friend = advance ? WORLD_BY_ID[advance].friend : undefined;
   const show3d = use3D();
   const [run, setRun] = useState<RunState>(() => runStart(newSeed()));
   const runRef = useRef(run);
@@ -566,6 +567,7 @@ function FlightRun({ world }: { world: string }) {
       q={phase === 'intro' || phase === 'finish' || phase === 'results' ? null : q}
       lane={run.lane}
       theme={theme}
+      friend={friend}
       hat={hat}
       accent={accent}
       enabled={phase === 'fly' && !paused}
@@ -608,7 +610,9 @@ function FlightRun({ world }: { world: string }) {
           <>
             <With3D flat={flat} onFail={() => setLive3d(false)}>
               <Flight3D
+                key={friend}
                 theme={theme}
+                friend={friend}
                 hat={hat}
                 lane={run.lane}
                 question={phase === 'finish' || phase === 'results' ? null : q}
@@ -658,7 +662,7 @@ function FlightRun({ world }: { world: string }) {
       {phase === 'intro' && (
         <Layer className="f-intro" label={t('flight.title')} testId="flight-intro" world={theme}>
           <div className="fi-friend">
-            <FriendFace theme={theme} size={88} />
+            <FriendFace theme={theme} friend={friend} size={88} />
             <p className="fi-line">{introLine}</p>
             <button type="button" className="icon-btn" onClick={() => speak(introLine, lang)} disabled={!canNarrate} aria-label={t('flight.hear')} data-testid="flight-intro-hear">🔊</button>
           </div>
@@ -705,7 +709,7 @@ function FlightRun({ world }: { world: string }) {
       {phase === 'results' && (
         <Layer className="f-results" label={t('flight.results.titlePlain')} testId="flight-results" world={theme}>
           <div className="fc-col">
-          <div className="fr-friend"><FriendFace theme={theme} size={84} /><HatBee hat={hat} size={60} /></div>
+          <div className="fr-friend"><FriendFace theme={theme} friend={friend} size={84} /><HatBee hat={hat} size={60} /></div>
           <h2>{name ? t('flight.results.title', { name }) : t('flight.results.titlePlain')}</h2>
           <p>{t(advance ? `aflight.finish.${advance}` : `flight.finish.${theme}`, { name: name || t('ui.friend') })}</p>
           <p className="fr-line">{t('flight.results.gates', { n: GATES_PER_RUN })}</p>
@@ -764,7 +768,7 @@ function FlightRun({ world }: { world: string }) {
             {advance ? ADVANCE_WORLDS.map((w) => (
               <button key={w.id} type="button" role="listitem" className={`f-world ${w.id === advance ? 'here' : ''}`} style={worldVars(w.theme) as CSSProperties}
                 onClick={() => goAdvance(w.id)} aria-current={w.id === advance || undefined} data-testid={`flight-world-${w.id}`}>
-                <FriendFace theme={w.theme} size={44} />
+                <FriendFace theme={w.theme} friend={w.friend} size={44} />
                 <span className="f-world-name">{t(w.nameKey)}</span>
                 {w.id === advance && <span className="small f-world-here">{t('flightui.here')}</span>}
               </button>
@@ -792,8 +796,8 @@ function FlightRun({ world }: { world: string }) {
  * The calm 2D flight (no WebGL, weak device, reduced motion): the same question and three
  * big gate buttons on the world's painting; Buzzy hops between them (still under reduced motion).
  */
-export function Flight2D({ q, lane, theme, hat, accent, enabled, onPick, onFocusLane }: {
-  q: AnyFlightQuestion | null; lane: number; theme: FlightWorld; hat: string | null; accent: string; enabled: boolean;
+export function Flight2D({ q, lane, theme, friend, hat, accent, enabled, onPick, onFocusLane }: {
+  q: AnyFlightQuestion | null; lane: number; theme: FlightWorld; friend?: string; hat: string | null; accent: string; enabled: boolean;
   onPick: (i: number, el: HTMLElement) => void; onFocusLane: (i: number) => void;
 }) {
   const t = useT();
@@ -815,7 +819,7 @@ export function Flight2D({ q, lane, theme, hat, accent, enabled, onPick, onFocus
         </>
       ) : (
         <div className="f2-finish" aria-hidden>
-          <FriendFace theme={theme} size={110} />
+          <FriendFace theme={theme} friend={friend} size={110} />
           <HatBee hat={hat} size={64} className="f2-arrive" />
         </div>
       )}

@@ -89,6 +89,8 @@ export function laneAt(x: number): number {
 
 export interface Flight3DProps {
   theme: FlightWorld;
+  /** the friend waiting at the end, when it is not the one this scenery belongs to */
+  friend?: string;
   hat?: string | null;
   /** lane the child steered to (0–2) */
   lane: number;
@@ -202,7 +204,7 @@ function cottage(hue: number): THREE.Group {
 }
 
 export default function Flight3D(props: Flight3DProps) {
-  const { theme, hat = null, lane, question, running, finished, combo, burst, nudge = 0, lang, label } = props;
+  const { theme, friend: host, hat = null, lane, question, running, finished, combo, burst, nudge = 0, lang, label } = props;
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const api = useRef<Api | null>(null);
@@ -416,9 +418,10 @@ export default function Flight3D(props: Flight3DProps) {
       isl.position.y = -0.1;
       isl.scale.set(1, 0.4, 1);
       friend.add(isl);
-      const who = th.goal === 'svg:hive' ? hive() : billboard(th.goal, 2.3, ready);
+      const goal = host ?? th.goal;
+      const who = goal === 'svg:hive' ? hive() : billboard(goal, 2.3, ready);
       friend.add(who);
-      if (th.goal === 'svg:hive') {
+      if (goal === 'svg:hive') {
         const crown = emojiSprite('👑', 0.9);
         crown.position.set(0, 2.6, 0);
         friend.add(crown);

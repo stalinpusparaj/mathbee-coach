@@ -13,6 +13,7 @@ import { CombScene, ScalesScene, LineScene, StripsScene, RunScene, PollenScene, 
 import { CrossScene, CluesScene, TableScene, AddendsScene, SignsScene, NotesScene } from './scenes/PuzzleScenes';
 import { YearScene, BoardScene, WeeksScene } from './scenes/DayScenes';
 import { PurseScene, TillScene, StackScene, ShopScene } from './scenes/MarketScenes';
+import { GalleryScene, LetteredScene, PictureScene, PiecesScene, SolidScene, StrokesScene, SymbolsScene, TilesScene } from './scenes/ShapeScenes';
 import { TrailScene, WeekScene, ClockScene, CalendarScene, StoryScene } from './scenes/TimeScenes';
 
 /**
@@ -58,6 +59,14 @@ export function SceneView(props: SkinnedSceneProps) {
     case 'till': return <TillScene {...props} />;
     case 'stack': return <StackScene {...props} />;
     case 'shop': return <ShopScene {...props} />;
+    case 'gallery': return <GalleryScene {...props} />;
+    case 'picture': return <PictureScene {...props} />;
+    case 'solid': return <SolidScene {...props} />;
+    case 'tiles': return <TilesScene {...props} />;
+    case 'pieces': return <PiecesScene {...props} />;
+    case 'symbols': return <SymbolsScene {...props} />;
+    case 'strokes': return <StrokesScene {...props} />;
+    case 'lettered': return <LetteredScene {...props} />;
   }
 }
 

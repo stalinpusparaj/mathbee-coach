@@ -126,7 +126,7 @@ export interface SessionRecord {
 }
 
 // ---------- adventure ----------
-export type WorldId = 'w1' | 'w2' | 'w3' | 'w4' | 'w5' | 'w6' | 'w7' | 'bonus' | 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6';
+export type WorldId = 'w1' | 'w2' | 'w3' | 'w4' | 'w5' | 'w6' | 'w7' | 'bonus' | 'a1' | 'a2' | 'a3' | 'a4' | 'a5' | 'a6' | 'a7';
 
 /** Which set of topics a profile plays (src/curriculum/tiers.ts). */
 export type TierId = 'class1' | 'advance';
