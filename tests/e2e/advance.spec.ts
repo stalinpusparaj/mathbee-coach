@@ -29,7 +29,7 @@ async function openAllLevels(page: Page) {
 async function startLevel(page: Page, level: string) {
   await home(page);
   await page.getByTestId('adventure-btn').click();
-  await page.getByTestId(`adv-world-${level.slice(0, 2)}`).click();
+  await page.getByTestId(`adv-world-${level.slice(0, level.indexOf('-'))}`).click();
   await page.getByTestId(`level-${level}`).click();
   await page.getByTestId('level-go').click();
   await expect(page.getByTestId('session')).toBeVisible();
@@ -98,7 +98,7 @@ test('borrowing is an action: a short shelf opens a bigger unit', async ({ page 
   await expect(page.getByTestId('feedback')).toHaveClass(/good/);
 });
 
-for (const cat of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09']) test(`${cat}: every stage can be practised to the end without side scrolling`, async ({ page }) => {
+for (const cat of ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09', 'A10']) test(`${cat}: every stage can be practised to the end without side scrolling`, async ({ page }) => {
   await advanceProfile(page);
   for (const stage of ['explore', 'practise', 'apply']) {
     await practise(page, cat, stage);
@@ -398,4 +398,67 @@ test('Bear’s bakery: cut fair shares, colour parts, send the bee along its way
   await page.getByTestId('academy-fly-a9').click();
   await expect(page.getByTestId('flight-intro').locator('img[src*="bear"]')).toBeVisible();
   await expect(page.getByTestId('flight-intro')).toContainText('The honey cakes are cut');
+});
+
+test('Peacock’s garden count: tally the visitors, put up pictures for a number, raise a bar, and Peacock waits at the flight', async ({ page }) => {
+  await advanceProfile(page);
+  await openAllLevels(page);
+  const scene = async <T,>() => (await current(page)).scene as unknown as T;
+  const right = async () => { await answerCurrent(page); await expect(page.getByTestId('feedback')).toHaveClass(/good/); };
+  const leave = async () => { await page.getByTestId('pause').click(); await page.getByTestId('stop').click(); };
+
+  // the tenth world is found by the whole of "a10", not by "a1"
+  await startLevel(page, 'a10-01');
+  await expect(page.getByTestId('journey-story')).toContainText('Peacock');
+  // a visitor of the kind that is counted gets a mark, another kind gets none, and a second tap takes the mark away
+  await until(page, 'a10-e-mark');
+  const { items, target } = await scene<{ items: string[]; target: string }>();
+  const watch = page.getByTestId('watch');
+  const mine = items.indexOf(target);
+  await page.getByTestId(`visitor-${items.findIndex((x) => x !== target)}`).click();
+  await expect(watch).toHaveAttribute('data-marks', '0');
+  await expect(watch.locator('.scene-note')).toContainText('no mark');
+  await page.getByTestId(`visitor-${mine}`).click();
+  await expect(watch).toHaveAttribute('data-marks', '1');
+  await page.getByTestId(`visitor-${mine}`).click();
+  await expect(watch).toHaveAttribute('data-marks', '0');
+  await right();
+  await expect(watch).toHaveAttribute('data-marks', String(items.filter((x) => x === target).length));
+  await noSideScroll(page);
+  await leave();
+
+  // pictures go up one at a time, and can be taken down again
+  await startLevel(page, 'a10-06');
+  await until(page, 'a10-p-draw');
+  const chart = page.getByTestId('chart');
+  await page.getByTestId('pic-more').click();
+  await page.getByTestId('pic-more').click();
+  await expect(chart).toHaveAttribute('data-put', '2');
+  await page.getByTestId('pic-less').click();
+  await page.getByTestId('pic-less').click();
+  await expect(chart).toHaveAttribute('data-put', '0');
+  await expect(page.getByTestId('pic-less')).toBeDisabled();
+  await right();
+  await noSideScroll(page);
+  await leave();
+
+  // the top of the bar goes to the line that is tapped, and the arrows move it one step
+  await startLevel(page, 'a10-08');
+  await until(page, 'a10-p-raise');
+  await page.getByTestId('level-3').dispatchEvent('click');
+  await expect(page.getByTestId('chart')).toHaveAttribute('data-put', '3');
+  await page.getByTestId('bar-down').click();
+  await expect(page.getByTestId('chart')).toHaveAttribute('data-put', '2');
+  await page.getByTestId('bar-down').click();
+  await page.getByTestId('bar-down').click();
+  await expect(page.getByTestId('bar-down')).toBeDisabled();
+  await right();
+  await noSideScroll(page);
+  await leave();
+
+  await home(page);
+  await page.getByTestId('academy-fly').click();
+  await page.getByTestId('academy-fly-a10').click();
+  await expect(page.getByTestId('flight-intro').locator('img[src*="peacock"]')).toBeVisible();
+  await expect(page.getByTestId('flight-intro')).toContainText('Peacock’s count is under way');
 });

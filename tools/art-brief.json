@@ -495,6 +495,27 @@
       "aspect": "1:1",
       "alt": "Honey cake cut into four equal slices",
       "prompt": "One round golden honey cake seen from above on a plain white plate, cut into exactly four equal slices, with one slice pulled a little way out, drawn as one group."
+    },
+    {
+      "id": "peacock",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Friendly peacock with a clipboard",
+      "prompt": "One friendly young peacock standing upright on two legs and facing the viewer, big shiny dark brown eyes, rosy cheeks, a happy smile, a royal-blue body and neck, a small feathery crest, its tail feathers fanned out behind it like a round fan in teal-green with golden and deep-blue eye spots, holding one plain cream clipboard with a small pencil under one wing. Fine warm-brown outlines and soft detailed shading like a polished picture-book mascot."
+    },
+    {
+      "id": "world_a10",
+      "kind": "background",
+      "aspect": "16:9",
+      "alt": "Garden lookout (Advance world background)",
+      "prompt": "a sunny flower garden in the morning, at the far left edge a small wooden lookout hut with a thatched roof and a plain blank noticeboard on a post, at the far right edge a low stone wall with a wooden gate and one tall sunflower beside it, a calm open pale lawn and soft sky filling the whole middle. No signs, no writing."
+    },
+    {
+      "id": "adv_data",
+      "kind": "sprite",
+      "aspect": "1:1",
+      "alt": "Wooden board with three bars of different heights",
+      "prompt": "One small upright wooden noticeboard on a short post, showing three plain bars of different heights standing side by side, one honey-yellow, one sky-blue and one leaf-green, with nothing written on it, drawn as one group."
     }
   ]
 }

@@ -33,7 +33,8 @@ export type AdvanceFlightSkill =
   | 'change' | 'tenNotes' | 'coinsWorth' | 'toRupee' | 'total' // a6
   | 'sidesOf' | 'cornersTwo' | 'boxParts' | 'again' | 'everyNth' // a7
   | 'inSmall' | 'toOne' | 'markToMark' | 'cupsIn' | 'measuresAdd' // a8
-  | 'wholeParts' | 'topOrBottom' | 'restParts' | 'unitOf' | 'severalOf'; // a9
+  | 'wholeParts' | 'topOrBottom' | 'restParts' | 'unitOf' | 'severalOf' // a9
+  | 'tallyOf' | 'keyTimes' | 'picturesFor' | 'barGap' | 'rowsTotal'; // a10
 
 export type ShapeId = 'triangle' | 'square' | 'rectangle' | 'circle' | 'pentagon' | 'hexagon' | 'octagon' | 'cube' | 'sphere' | 'cone' | 'cylinder';
 

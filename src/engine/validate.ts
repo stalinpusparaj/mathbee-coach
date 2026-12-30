@@ -2,6 +2,7 @@ import type { QuestionInstance } from './types';
 import { minSeparation } from './layout';
 import { farApart, fewest, inSmall, PER, THINGS } from './measures';
 import { cmp, fracId, isFair, lowest, same, sharesOf, type Frac } from './fractions';
+import { AXIS_STEPS, DATA, valueOf } from './data';
 import { BOX, breaksIn, fillsFor, FLAT_FACES, hasFact, kindOf, piecesOf, strokesIn, tileAt, tileKey, type ShapeFact } from './shapes';
 import { applyStep, digitsOf, fitsClue, monthGrid, daysInMonth, pairsOf, sequence, sumOf } from './math';
 
@@ -354,6 +355,37 @@ export function validateQuestion(q: QuestionInstance): string[] {
       const per = s.total / s.plates;
       if (!Number.isInteger(per) || per < 1 || s.total > 40 || s.take < 1 || s.take >= s.plates) errs.push('the treats cannot be shared like this');
       if (a.kind !== 'number' || a.value !== s.take * per) errs.push('wrong number of treats');
+      break;
+    }
+    case 'watch': {
+      const n = s.items.filter((i) => i === s.target).length;
+      if (s.items.some((i) => !(i in DATA[s.theme].rows))) errs.push('a visitor is not in the garden');
+      if (s.items.length > 18 || n < 1 || n === s.items.length) errs.push('too many visitors, or only one kind');
+      if (a.kind !== 'number' || a.value !== n) errs.push('wrong number of visitors');
+      break;
+    }
+    case 'chart': {
+      const key = s.key ?? 1;
+      const step = s.step ?? 1;
+      const has = (id: string) => s.rows.some((x) => x.id === id);
+      uniqueIds(s.rows.map((x) => x.id));
+      if (s.rows.length < 3 || s.rows.length > 6 || s.rows.some((x) => !(x.id in DATA[s.theme].rows) || !isInt(x.value) || x.value < 1)) errs.push('rows do not fit what was counted');
+      if (![...s.pick, ...(s.fill ? [s.fill] : []), ...(s.hide ? [s.hide] : [])].every(has)) errs.push('a row that is asked about is not in the chart');
+      // every row can be drawn: whole pictures with at most one half picture at the end, marks, and bars that stay on the graph
+      if (s.show === 'pictures' && s.rows.some((x) => (x.value * 2) % key !== 0 || x.value / key > (key === 1 ? 14 : 6.5))) errs.push('a row cannot be shown with these pictures');
+      if (s.show === 'tally' && s.rows.some((x) => x.value > 20)) errs.push('too many tally marks');
+      if (s.show === 'bars' && s.rows.some((x) => x.value > step * AXIS_STEPS || (x.value % step !== 0 && step !== 2))) errs.push('a bar does not end where it can be read');
+      if (s.fill && (!['pictures', 'bars'].includes(s.show) || a.kind !== 'number' || a.value !== valueOf(s.rows, s.fill) / (s.show === 'pictures' ? key : 1))) errs.push('wrong number to draw');
+      if (s.hide && (s.show !== 'table' || (a.kind === 'number' ? a.value : a.kind === 'choice' ? Number(a.value.slice(1)) : NaN) !== valueOf(s.rows, s.hide))) errs.push('wrong covered number');
+      if (s.say && (a.kind !== 'choice' || s.say.map((x) => x.id).join() !== a.options.map((o) => o.id).join() || s.say.length !== 3)) errs.push('sentences and letters disagree');
+      if (!s.say && a.kind === 'choice' && a.options.every((o) => o.id === 'same' || o.id.split('+').every(has))) {
+        // rows to choose from: the answer stands alone, two rows that are the same are the only such pair, and "the same" is true
+        const twins = (v: number) => s.rows.filter((x) => x.value === v).length;
+        const ids = a.value.split('+');
+        const [p, q] = s.pick.map((id) => valueOf(s.rows, id));
+        if (a.value === 'same' ? p !== q : ids.length === 1 ? twins(valueOf(s.rows, ids[0])) !== 1 || (a.options.some((o) => o.id === 'same') && p === q)
+          : valueOf(s.rows, ids[0]) !== valueOf(s.rows, ids[1]) || s.rows.filter((x) => twins(x.value) > 1).length !== 2) errs.push('the rows do not decide the answer');
+      }
       break;
     }
     case 'pieces':

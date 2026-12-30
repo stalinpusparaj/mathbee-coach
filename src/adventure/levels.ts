@@ -13,7 +13,7 @@ import type { Settings, WorldId } from '../learning/types';
 export type LevelKind = 'core' | 'mini' | 'memory' | 'friend' | 'finale' | 'bonus';
 
 export interface LevelDef {
-  /** `w{n}-{nn}`, `a{n}-{nn}` or `bonus-0n` */
+  /** `w{n}-{nn}`, `a{n}-{nn}` or `bonus-0n`; the part before the dash is the world */
   id: string;
   world: WorldId;
   /** position inside the world, from 1 */
@@ -63,6 +63,7 @@ export const ADVANCE_WORLDS: WorldDef[] = [
   { id: 'a7', n: 7, theme: 'river', friend: 'beaver', nameKey: 'adv.world.a7' },
   { id: 'a8', n: 8, theme: 'orchard', friend: 'elephant', nameKey: 'adv.world.a8' },
   { id: 'a9', n: 9, theme: 'town', friend: 'bear', nameKey: 'adv.world.a9' },
+  { id: 'a10', n: 10, theme: 'meadow', friend: 'peacock', nameKey: 'adv.world.a10' },
 ];
 export const WORLD_BY_ID = Object.fromEntries([...WORLDS, ...ADVANCE_WORLDS].map((w) => [w.id, w])) as Record<WorldId, WorldDef>;
 /** The seven Class 1 story worlds in order (bonus excluded). */
@@ -315,11 +316,27 @@ const ADVANCE_ROWS: Row[] = [
   ['a9-13', 'mini', ['a09-a-share', 'a09-a-several'], 6, { fallbackTemplates: ['a09-a-set', 'a09-a-left'] }],
   ['a9-14', 'core', ['a09-a-three', 'a09-a-add', 'a09-a-rest'], 6],
   ['a9-15', 'memory', ['a09-e-read', 'a08-p-open', 'a09-p-write', 'a07-p-gap', 'a09-p-unshaded'], 6],
-  ['a9-16', 'finale', ['a09-e-shade', 'a09-a-add', 'a09-p-shaded', 'a08-a-over', 'a09-a-left', 'a06-a-both', 'a09-a-set'], 8],
+  ['a9-16', 'friend', ['a09-e-shade', 'a09-a-add', 'a09-p-shaded', 'a08-a-over', 'a09-a-left', 'a06-a-both', 'a09-a-set'], 8],
+  // ---- A10 Peacock's Garden Count (data handling) ----
+  ['a10-01', 'mini', ['a10-e-mark'], 5],
+  ['a10-02', 'core', ['a10-e-tally', 'a10-e-mark'], 5],
+  ['a10-03', 'core', ['a10-e-count', 'a10-e-more'], 5],
+  ['a10-04', 'core', ['a10-e-read', 'a10-e-who'], 5],
+  ['a10-05', 'core', ['a10-p-most', 'a10-p-second', 'a10-p-same'], 6],
+  ['a10-06', 'mini', ['a10-p-draw'], 5],
+  ['a10-07', 'core', ['a10-p-key', 'a10-p-draw'], 6],
+  ['a10-08', 'mini', ['a10-p-raise'], 5],
+  ['a10-09', 'core', ['a10-p-bar', 'a10-p-raise'], 6],
+  ['a10-10', 'core', ['a10-p-gap', 'a10-p-gapPic'], 6],
+  ['a10-11', 'core', ['a10-p-twos', 'a10-p-half'], 6, { fallbackTemplates: ['a10-p-bar', 'a10-p-key'] }],
+  ['a10-12', 'core', ['a10-a-some', 'a10-a-all', 'a10-a-keyAll'], 6],
+  ['a10-13', 'core', ['a10-a-true', 'a10-a-missing', 'a10-a-keyGap'], 6, { fallbackTemplates: ['a10-a-some', 'a10-a-all'] }],
+  ['a10-14', 'memory', ['a10-e-tally', 'a09-p-unshaded', 'a10-p-key', 'a08-p-open', 'a10-p-bar'], 6],
+  ['a10-15', 'finale', ['a10-p-draw', 'a10-a-some', 'a10-p-gap', 'a09-a-add', 'a10-p-raise', 'a06-a-both', 'a10-a-all'], 8],
 ];
 
 const toLevel = ([id, kind, templates, questions, extra]: Row): LevelDef => {
-  const world = (id.startsWith('bonus') ? 'bonus' : id.slice(0, 2)) as WorldId;
+  const world = (id.startsWith('bonus') ? 'bonus' : id.slice(0, id.indexOf('-'))) as WorldId;
   return { id, world, n: Number(id.split('-')[1]), titleKey: `adv.level.${id}`, kind, templates, questions, ...extra };
 };
 /** The Class 1 levels. */

@@ -52,6 +52,8 @@ export function t(m: Msg | string, lang: Lang, params?: Msg['p']): string {
   }
   if (msg.k === 'numberName') return numberName(Number(msg.p?.n), lang);
   if (msg.k === 'fractionName') return fractionName(Number(msg.p?.n), Number(msg.p?.d), lang);
+  // the same words with a capital letter, for the start of a sentence or a label (Tamil has none)
+  if (msg.k === 'cap') { const s = msg.p?.m === undefined ? '' : resolveParam(msg.p.m, lang); return s.charAt(0).toLocaleUpperCase('en') + s.slice(1); }
   const template = TABLES[lang][msg.k] ?? TABLES.en[msg.k];
   if (template === undefined) {
     if (import.meta.env?.DEV) console.warn('missing i18n key', msg.k);
@@ -74,7 +76,7 @@ function resolveParam(v: string | number | Msg, lang: Lang): string {
 
 /** Collect every key a message uses (for tests). */
 export function keysOf(m: Msg, out: string[] = []): string[] {
-  if (m.k !== 'join' && m.k !== 'numberName' && m.k !== 'fractionName') out.push(m.k);
+  if (m.k !== 'join' && m.k !== 'cap' && m.k !== 'numberName' && m.k !== 'fractionName') out.push(m.k);
   for (const v of Object.values(m.p ?? {})) if (typeof v === 'object') keysOf(v, out);
   return out;
 }

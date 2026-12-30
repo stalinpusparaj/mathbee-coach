@@ -18,6 +18,7 @@ export const ADVANCE_CATEGORIES: Category[] = [
   { id: 'A07', icon: 'adv_shapes', map: { x: 46, y: 62 }, topicKey: 'topic.advShapes', observed: true },
   { id: 'A08', icon: 'adv_measure', map: { x: 46, y: 32 }, topicKey: 'topic.advMeasure', observed: true },
   { id: 'A09', icon: 'adv_fractions', map: { x: 46, y: 90 }, topicKey: 'topic.advFractions', observed: true },
+  { id: 'A10', icon: 'adv_data', map: { x: 46, y: 6 }, topicKey: 'topic.advData', observed: true },
 ];
 
 export const ADVANCE_SUBSKILLS: Subskill[] = [
@@ -103,4 +104,14 @@ export const ADVANCE_SUBSKILLS: Subskill[] = [
   { id: 'A09.left', category: 'A09', stage: 'apply', source: 'observed', prereq: ['A09.shaded'] },
   { id: 'A09.ofSet', category: 'A09', stage: 'apply', source: 'observed', prereq: ['A09.share'] },
   { id: 'A09.ofNumber', category: 'A09', stage: 'apply', source: 'extension', prereq: ['A09.ofSet'] },
+  { id: 'A10.tally', category: 'A10', stage: 'explore', source: 'prerequisite' },
+  { id: 'A10.picture', category: 'A10', stage: 'explore', source: 'observed' },
+  { id: 'A10.table', category: 'A10', stage: 'explore', source: 'observed' },
+  { id: 'A10.rank', category: 'A10', stage: 'practise', source: 'observed', prereq: ['A10.table'] },
+  { id: 'A10.key', category: 'A10', stage: 'practise', source: 'observed', prereq: ['A10.picture'] },
+  { id: 'A10.bars', category: 'A10', stage: 'practise', source: 'observed', prereq: ['A10.tally'] },
+  { id: 'A10.diff', category: 'A10', stage: 'practise', source: 'observed', prereq: ['A10.bars'] },
+  { id: 'A10.scale', category: 'A10', stage: 'practise', source: 'extension', prereq: ['A10.key', 'A10.bars'] },
+  { id: 'A10.total', category: 'A10', stage: 'apply', source: 'observed', prereq: ['A10.table'] },
+  { id: 'A10.reason', category: 'A10', stage: 'apply', source: 'extension', prereq: ['A10.total', 'A10.diff'] },
 ];

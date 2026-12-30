@@ -2,6 +2,31 @@
 
 Recorded on 2026-10-31 for release 1.0 on macOS (Darwin 25.5), Node 26.8. Playwright ran with the bundled Chromium (`PW_CHANNEL=chromium`, Playwright 1.63), because Google Chrome is not at its standard path on this machine. The earlier 2026-09-27 run used `channel: 'chrome'`.
 
+## 2026-12-29: data handling (Honey Academy, not released)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit -p .` | passed |
+| `npx vitest run` (in four parts) | **602 / 602 passed**, 37 files. Includes `data.test.ts`: every answer worked out a second way, from the English words and from what is drawn (strokes and pictures are counted, bars are measured against the side of the graph) |
+| `npx playwright test` (Class 1 production build, in three parts) | **51 / 51 passed** |
+| `npm run test:e2e:advance` | **30 / 30 passed**: every stage of all ten chapters is played to the end, and Peacock's garden count has its own test |
+| Class 1 output | question output unchanged (`class1-snapshot.test.ts`); the production build offers neither Honey Academy nor Night Hive and holds none of their pictures |
+
+All 23 new question types were looked at in screenshots: in English as a question, with hints and solved, and in the printed form. All 15 levels were played to the end in the running app at phone size (390 × 844) in English and in Tamil, and in English at 360 × 740, with every question answered right, no side scrolling and no page errors. Every question type was also measured in 40 random versions in each language at phone width.
+
+Found and fixed:
+
+- A tenth world could not be found: a level took its world from the first two characters of its id, so `a10-01` would have landed in world `a1`. The world is now the part before the dash, and a practice session of chapter 10 gets Peacock, not Hedgehog.
+- Two text keys had the same name as keys of the fractions chapter, so one sentence of the bar graph showed the fraction bars' words. A unit test now holds that the chapter's keys are in no other pack.
+- Tally marks were stretched to the width of their table cell.
+- Four screens were too tall for a phone: raising a bar, putting up pictures, the covered number with a keypad, and three long sentences to choose from. The arrows now stand beside the graph, the graph with a bar to raise is a little lower, the covered number is a choice, and the three sentences stand under the chart with the letters A, B and C.
+- A row name with a picture in front of it broke onto two lines.
+- A wrong choice could be 0 ("How many more?": 0).
+- On a printed sheet, pale pictures (a banana, a star, a face) were too faint in grey.
+- The QA gallery (`?gallery=A10`) only showed questions unsolved or solved, and words inside pictures were always English. It now takes `reveal=1` or `reveal=2` for hints, and `lang=ta` for the pictures too.
+
+Not checked: the Android app, a real phone, a real child, a native Tamil reader. In Tamil a few screens need a little scrolling at 390 × 844 (most on the first question of a level, where the story line is three lines long), and more at 360 × 740, as in earlier chapters.
+
 ## 2026-12-28: fractions (Honey Academy, not released)
 
 | Command | Result |

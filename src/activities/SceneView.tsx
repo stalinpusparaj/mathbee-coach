@@ -16,6 +16,7 @@ import { PurseScene, TillScene, StackScene, ShopScene } from './scenes/MarketSce
 import { GalleryScene, LetteredScene, PictureScene, PiecesScene, SolidScene, StrokesScene, SymbolsScene, TilesScene } from './scenes/ShapeScenes';
 import { BalanceScene, DialScene, JugScene, MeasuresScene, PacksScene, RulerScene, ThingsScene, TwoUnitsScene, UnitsScene } from './scenes/MeasureScenes';
 import { BarsScene, FiguresScene, FracScene, PartsScene, PathScene, PlatesScene, SetScene } from './scenes/FractionScenes';
+import { ChartScene, WatchScene } from './scenes/DataScenes';
 import { TrailScene, WeekScene, ClockScene, CalendarScene, StoryScene } from './scenes/TimeScenes';
 
 /**
@@ -85,6 +86,8 @@ export function SceneView(props: SkinnedSceneProps) {
     case 'path': return <PathScene {...props} />;
     case 'set': return <SetScene {...props} />;
     case 'plates': return <PlatesScene {...props} />;
+    case 'watch': return <WatchScene {...props} />;
+    case 'chart': return <ChartScene {...props} />;
   }
 }
 

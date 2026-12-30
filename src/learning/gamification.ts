@@ -56,7 +56,7 @@ const inCat = (p: Profile, c: CategoryId) => solvedOwn(p).filter((a) => a.catego
 const days = (p: Profile) => new Set(p.attempts.map((a) => a.date)).size;
 /** An adventure level is finished (≥ 1 star = bloomed). Stars beyond the first never earn stickers. */
 const bloomed = (p: Profile, levelId: string | undefined) => !!levelId && (p.adventure?.levels[levelId]?.stars ?? 0) >= 1;
-const ICON_FRIEND: Record<string, string> = { w1: '🐰', w2: '🐸', w3: '🐿️', w4: '🐧', w5: '🦔', w6: '🦉', w7: '🐝', a1: '🏺', a2: '🧺', a3: '🛶', a4: '⬡', a5: '🗓️', a6: '🪙', a7: '🔷', a8: '⚖️', a9: '🍰' };
+const ICON_FRIEND: Record<string, string> = { w1: '🐰', w2: '🐸', w3: '🐿️', w4: '🐧', w5: '🦔', w6: '🦉', w7: '🐝', a1: '🏺', a2: '🧺', a3: '🛶', a4: '⬡', a5: '🗓️', a6: '🪙', a7: '🔷', a8: '⚖️', a9: '🍰', a10: '📊' };
 /** Class 1 places a child has visited: topics of other tiers never fill these counts. */
 const class1 = (cats: CategoryId[]) => new Set(cats.filter((c) => c.startsWith('C'))).size;
 

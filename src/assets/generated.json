@@ -10,6 +10,16 @@
   "sourceRect": []
  },
  {
+  "id": "adv_data",
+  "file": "assets/generated/adv_data.webp",
+  "width": 312,
+  "height": 360,
+  "kind": "sprite",
+  "alt": "Wooden board with three bars of different heights",
+  "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-29)",
+  "sourceRect": []
+ },
+ {
   "id": "adv_fractions",
   "file": "assets/generated/adv_fractions.webp",
   "width": 360,
@@ -260,6 +270,16 @@
   "sourceRect": []
  },
  {
+  "id": "peacock",
+  "file": "assets/generated/peacock.webp",
+  "width": 339,
+  "height": 360,
+  "kind": "sprite",
+  "alt": "Friendly peacock with a clipboard",
+  "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-29)",
+  "sourceRect": []
+ },
+ {
   "id": "world_a1",
   "file": "assets/generated/world_a1.webp",
   "width": 1344,
@@ -267,6 +287,16 @@
   "kind": "background",
   "alt": "Honey pantry under a tree (Advance world background)",
   "source": "generated: Google Flow \u00b7 Nano Banana 3 (2026-12-27)",
+  "sourceRect": []
+ },
+ {
+  "id": "world_a10",
+  "file": "assets/generated/world_a10.webp",
+  "width": 1376,
+  "height": 768,
+  "kind": "background",
+  "alt": "Garden lookout (Advance world background)",
+  "source": "generated: Google Flow \u00b7 Nano Banana 2.1 (2026-12-29)",
   "sourceRect": []
  },
  {

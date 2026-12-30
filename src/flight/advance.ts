@@ -9,7 +9,7 @@ import { addWithoutCarry, daysInMonth, smallerFromLarger } from '../engine/math'
 import { GATES_PER_RUN, type AdvanceFlightSkill, type FlightChoice, type FlightQuestion as BaseQuestion } from './types';
 
 /**
- * Bee Flight questions for the Advance worlds (a1–a9): the same game with its own bank, so the Class 1
+ * Bee Flight questions for the Advance worlds (a1–a10): the same game with its own bank, so the Class 1
  * flights never change. Every gate is a number of at most three digits; wrong gates are real slips.
  */
 type FlightQuestion = BaseQuestion<AdvanceFlightSkill>;
@@ -25,6 +25,7 @@ export const ADVANCE_SKILLS: Partial<Record<WorldId, readonly AdvanceFlightSkill
   a7: ['sidesOf', 'cornersTwo', 'boxParts', 'again', 'everyNth'],
   a8: ['inSmall', 'toOne', 'markToMark', 'cupsIn', 'measuresAdd'],
   a9: ['wholeParts', 'topOrBottom', 'restParts', 'unitOf', 'severalOf'],
+  a10: ['tallyOf', 'keyTimes', 'picturesFor', 'barGap', 'rowsTotal'],
 };
 export const isAdvanceWorld = (world: string): world is WorldId => ADVANCE_WORLDS.some((w) => w.id === world);
 
@@ -237,6 +238,36 @@ const GEN: Record<AdvanceFlightSkill, (rng: Rng, focus: [number, number][]) => O
     const per = rng.pick([2, 3, 4, 5, 6].filter((k) => k !== d && k !== n && k * n !== d));
     const total = d * per;
     return { prompt: msg('aflight.p.fracOf', { f: frac(n, d), total }), help: msg('hint.a09.onePlateFirst', { f: frac(1, d), total }), ans: n * per, wrong: [per, total - n * per, n * per + per, n * per - 1].filter((x) => x > 0 && x !== n && x !== d && x !== total && x !== n * per) };
+  },
+  tallyOf: (rng) => {
+    // the bundles are said in words, so only small numbers are printed in the question
+    const b = rng.int(2, 4);
+    const one = rng.int(2, 4);
+    const ans = b * 5 + one;
+    return { prompt: msg('aflight.p.tallyOf', { b, one }), help: msg('hint.a10.bundleFive'), ans, wrong: [b * 4 + one, b + one, ans + 1] };
+  },
+  keyTimes: (rng) => {
+    const key = rng.pick([2, 5, 10]);
+    const p = rng.pick([3, 4, 6, 7, 8, 9].filter((k) => k !== key));
+    const ans = p * key;
+    return { prompt: msg('aflight.p.keyTimes', { key, p }), help: msg('hint.a10.readKey', { key }), ans, wrong: [p + key, ans + key, ans - key] };
+  },
+  picturesFor: (rng) => {
+    const key = rng.pick([2, 5, 10]);
+    const p = rng.pick([3, 4, 6, 7, 8, 9].filter((k) => k !== key));
+    const v = p * key;
+    return { prompt: msg('aflight.p.picturesFor', { key, v }), help: msg('hint.a10.stepsTo', { key, v }), ans: p, wrong: [p + 1, p - 1, v - key].filter((x) => x !== key && x !== v) };
+  },
+  barGap: (rng) => {
+    const y = rng.int(2, 9);
+    const d = rng.pick([2, 3, 4, 5, 6, 7, 8].filter((k) => k !== y));
+    const x = y + d;
+    return { prompt: msg('aflight.p.barGap', { x, y }), help: msg('hint.a10.takeAway'), ans: d, wrong: [x + y, d + 1, d - 1].filter((n) => n !== x && n !== y) };
+  },
+  rowsTotal: (rng) => {
+    const [a, b, c] = [rng.int(11, 28), rng.int(12, 29), rng.int(6, 19)];
+    const ans = a + b + c;
+    return { prompt: msg('aflight.p.rowsTotal', { a, b, c }), help: msg('hint.a10.addInSteps'), ans, wrong: [a + b, ans + 10, ans - 10] };
   },
   everyNth: (rng) => {
     const k = rng.int(3, 6);

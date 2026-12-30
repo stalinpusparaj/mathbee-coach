@@ -128,6 +128,8 @@ describe('adventure and fun', () => {
     expect(friendsMet({ sessions: [adv({ levelId: 'a7-14', theme: 'river', categories: ['A07'] }), sess({ categories: ['A08'] })] })).toEqual([]);
     // Bear bakes in Owl's town, and is not Owl
     expect(friendsMet({ sessions: [adv({ levelId: 'a9-16', theme: 'town', categories: ['A09'] }), sess({ categories: ['A09'] })] })).toEqual([]);
+    // Peacock counts in Bunny's meadow, and is not Bunny
+    expect(friendsMet({ sessions: [adv({ levelId: 'a10-15', theme: 'meadow', categories: ['A10'] }), sess({ categories: ['A10'] })] })).toEqual([]);
     expect(friendsMet({ sessions: [sess({ categories: ['A02'] })] })).toEqual(['orchard']);
   });
 

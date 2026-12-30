@@ -5,7 +5,7 @@ import { existsSync, readdirSync, statSync, readFileSync, rmSync } from 'node:fs
 import { join, relative } from 'node:path';
 
 /** Art used only by the Advance tier: builds that do not offer the tier leave it out. */
-const ADVANCE_ART = /^(world_a\d|adv_\w+|honey_\w+|elephant|bear)\.webp$/;
+const ADVANCE_ART = /^(world_a\d+|adv_\w+|honey_\w+|elephant|bear|peacock)\.webp$/;
 const withAdvance = () => (process.env.VITE_TIERS ?? '').split(',').includes('advance');
 
 function tierArtPlugin(): Plugin {

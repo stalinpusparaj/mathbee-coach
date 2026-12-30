@@ -25,11 +25,12 @@ import { A06 } from './generators/a06';
 import { A07 } from './generators/a07';
 import { A08 } from './generators/a08';
 import { A09 } from './generators/a09';
+import { A10 } from './generators/a10';
 
 export const TEMPLATES: TemplateDef[] = [
   ...C01, ...C02, ...C03, ...C04, ...C05, ...C06, ...C07, ...C08, ...C09, ...C10, ...C11, ...C12, ...C13, ...C14,
   // Advance tier: always registered (saves and backups must resolve), listed only through tiers.ts
-  ...A01, ...A02, ...A03, ...A04, ...A05, ...A06, ...A07, ...A08, ...A09,
+  ...A01, ...A02, ...A03, ...A04, ...A05, ...A06, ...A07, ...A08, ...A09, ...A10,
 ];
 const BY_ID = new Map(TEMPLATES.map((t) => [t.id, t]));
 

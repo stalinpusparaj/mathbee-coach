@@ -622,3 +622,96 @@ button.bar-card { cursor: pointer; touch-action: manipulation; }
   .whole.small.circle { width: 76px; }
   .frac.big { font-size: 2.6rem; }
 }
+
+/* ---------- Peacock's Garden Count: a tally board, picture charts, tables and bars ---------- */
+.tally tbody th::first-letter { text-transform: uppercase; }
+.watch .visitors { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(6, 46px); justify-content: center; gap: 5px; }
+.visitor { width: 46px; height: 46px; padding: 0; display: grid; place-items: center; font: inherit; font-size: 1.6rem; line-height: 1; color: var(--ink); border: 3px solid #e6d3b0; border-radius: 12px; background: #fff; cursor: pointer; touch-action: manipulation; }
+.visitor:disabled { cursor: default; opacity: 1; }
+.visitor.on { background: #ffe1a0; border-color: var(--honey-dark); }
+.visitor.no { border-color: #c9472b; animation: visitor-no 0.3s; }
+.visitor.pale { opacity: 0.3; }
+@keyframes visitor-no { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { html:not(.full-motion) .visitor.no { animation: none; } }
+.tally-board { margin: 8px auto 0; min-height: 42px; max-width: 300px; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 5px 12px; border: 3px solid #cdb78a; border-radius: 12px; background: #fffdf5; font-size: 0.95rem; }
+.tally-marks { flex: none; display: block; overflow: visible; }
+:is(.chart, .watch) .stroke { stroke: #3d2b1f; stroke-width: 2.6; stroke-linecap: round; }
+:is(.chart, .watch) .stroke.across { stroke: #c9472b; }
+.watch .scene-note { margin-top: 4px; font-size: 0.95rem; }
+
+.chart-title { margin: 0 0 4px; text-align: center; font-size: 0.98rem; font-weight: 900; }
+.chart table { margin: 0 auto; max-width: 100%; border-collapse: separate; border-spacing: 0 3px; }
+.chart :is(th, td) { padding: 2px 8px; vertical-align: middle; background: #fff; }
+.chart thead :is(th, td) { padding: 0 8px; background: transparent; text-align: left; font-size: 0.82rem; color: #7a6a55; }
+.chart tbody th { max-width: 132px; text-align: left; font-size: 0.95rem; font-weight: 800; border-radius: 10px 0 0 10px; background: #f0e3c6; }
+.chart tbody td { min-width: 92px; border-radius: 0 10px 10px 0; }
+.chart .row-head { display: flex; align-items: center; gap: 5px; }
+.chart .row-icon { font-size: 1.15rem; }
+.chart tr.lit :is(th, td) { background: #ffe1a0; }
+.chart b.num { font-size: 1.2rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.chart.show-table tbody td { text-align: center; }
+.chart tr.total :is(th, td) { background: #e4d3ad; }
+.chart .leaf { font-size: 1.45rem; line-height: 1; }
+.pics { display: flex; flex-wrap: wrap; gap: 1px 2px; max-width: 216px; min-height: 1.5rem; font-size: 1.25rem; line-height: 1.15; }
+.pic { display: inline-grid; justify-items: center; width: 1.3em; }
+/* one picture for each: ten in a line, so that a long row has two lines at most */
+.chart.one-each .pics { max-width: 232px; gap: 1px; font-size: 1.05rem; }
+.chart.one-each .pic { width: 1.3em; }
+.pic small { font-size: 0.62rem; font-weight: 900; line-height: 1.1; color: #c9472b; }
+/* half a picture: the left half of the same picture */
+.pic.half i { display: block; justify-self: start; width: 0.64em; overflow: hidden; font-style: normal; white-space: nowrap; }
+.pic.half small { justify-self: start; }
+.chart-key { margin: 4px 0 0; text-align: center; font-weight: 800; }
+/* sentences about the chart, each with a letter */
+.chart-says { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 5px; }
+.chart-says button { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 5px 10px; text-align: left; font: inherit; font-size: 0.98rem; font-weight: 800; line-height: 1.25; color: var(--ink); border: 3px solid #e6d3b0; border-radius: 12px; background: #fff; cursor: pointer; touch-action: manipulation; }
+.chart-says button:disabled { cursor: default; opacity: 1; }
+.chart-says b { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: #f0e3c6; font-weight: 900; }
+.chart-says .on button { background: #ffe1a0; border-color: var(--honey-dark); }
+.chart-says .gone { opacity: 0.4; }
+.chart.fill .scene-tools { margin-top: 4px; }
+
+.chart > svg { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
+.gridline { stroke: #d6c5a0; stroke-width: 1; }
+.gridline.ground { stroke: #3d2b1f; stroke-width: 2.2; stroke-linecap: round; }
+.axis-num { font-size: 11px; font-weight: 800; text-anchor: end; fill: #3d2b1f; font-variant-numeric: tabular-nums; }
+.col-bar { fill: #ffb62e; stroke: #3d2b1f; stroke-width: 1.6; }
+.col-bar.mine { fill: #6ec3e6; }
+.bar-col.lit .col-bar { stroke: #c9472b; stroke-width: 2.8; }
+.chart .guide { stroke: #c9472b; stroke-width: 1.8; stroke-dasharray: 5 4; }
+.bar-value { font-size: 12px; font-weight: 900; text-anchor: middle; fill: #c9472b; }
+.bar-icon { font-size: 17px; text-anchor: middle; }
+.bar-name { font-size: 12px; font-weight: 800; text-anchor: middle; fill: #3d2b1f; }
+.under-tally.lit .stroke { stroke: #c9472b; }
+.level-hit { fill: rgba(255, 182, 46, 0.001); cursor: pointer; touch-action: manipulation; }
+.level-hit:focus-visible { outline: none; stroke: #c9472b; stroke-width: 2; }
+.chart-legend { list-style: none; margin: 2px auto 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; font-size: 0.84rem; font-weight: 800; }
+.chart-legend li.lit { color: #c9472b; }
+/* a bar to raise: the two arrows stand beside the graph */
+.chart.show-bars.live { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 6px; }
+.chart.show-bars.live > :is(.chart-title, .chart-legend) { grid-column: 1 / -1; }
+.chart.show-bars.live .scene-tools { flex-direction: column; margin: 0; }
+.chart .btn.arrow { width: 54px; min-width: 54px; height: 54px; padding: 0; font-size: 1.25rem; border-radius: 50%; }
+/* above a keypad the same graph is a little smaller */
+.session:not(.interactive) .chart.show-bars.fill > svg { max-height: 200px; }
+
+.bw :is(.visitor, .tally-board, .chart-says button, .chart-says b) { background: #fff; color: #000; border-color: #000; }
+.bw .chart-says button { border-width: 1.5px; }
+.bw .chart-says b { border: 1.5px solid #000; }
+.bw .visitor { border-width: 1.5px; }
+.bw.chart :is(th, td) { background: #fff; color: #000; border: 1px solid #000; border-radius: 0; }
+.bw.chart thead :is(th, td) { border: 0; color: #000; }
+.bw.chart table { border-spacing: 0; border-collapse: collapse; }
+.bw .stroke, .bw .stroke.across { stroke: #000; }
+.bw .gridline { stroke: #8a8a8a; }
+.bw .gridline.ground, .bw .col-bar { stroke: #000; }
+.bw .col-bar { fill: #b9b9b9; }
+.bw .col-bar.mine { fill: #fff; }
+.bw :is(.axis-num, .bar-name, .bar-value) { fill: #000; }
+.bw .pic small, .bw .chart-legend li.lit { color: #000; }
+/* pale pictures (a banana, a star, a face) would print too faintly in grey */
+.bw :is(.pic, .visitor > span, .row-icon) { filter: brightness(0.82) contrast(1.5); }
+@media (max-height: 760px) {
+  .watch .visitors { grid-template-columns: repeat(6, 42px); gap: 4px; }
+  .visitor { width: 42px; height: 42px; font-size: 1.45rem; }
+}

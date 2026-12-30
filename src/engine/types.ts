@@ -5,7 +5,7 @@ export type CategoryId =
   | 'C01' | 'C02' | 'C03' | 'C04' | 'C05' | 'C06' | 'C07'
   | 'C08' | 'C09' | 'C10' | 'C11' | 'C12' | 'C13' | 'C14'
   // Advance tier (src/curriculum/advance.ts); ids stay 3 characters
-  | 'A01' | 'A02' | 'A03' | 'A04' | 'A05' | 'A06' | 'A07' | 'A08' | 'A09';
+  | 'A01' | 'A02' | 'A03' | 'A04' | 'A05' | 'A06' | 'A07' | 'A08' | 'A09' | 'A10';
 
 export type Stage = 'explore' | 'practise' | 'apply';
 export const STAGES: Stage[] = ['explore', 'practise', 'apply'];
@@ -86,6 +86,10 @@ export type WholeShape = 'circle' | 'bar' | 'grid' | 'jar';
 /** One picture among several: `weights` are the sizes of its parts when they are not equal. */
 export interface FigureItem { id: string; shape: Exclude<WholeShape, 'jar'>; d: number; k: number; start?: number; weights?: number[] }
 export type TreatId = 'cookie' | 'berry' | 'mango' | 'nut';
+
+/** Data handling (A10). What was counted (`theme`), and how many of each kind. */
+export type DataTheme = 'visitors' | 'flowers' | 'fruit' | 'days';
+export interface DataRow { id: string; value: number }
 
 export interface SceneObject {
   id: string;
@@ -214,6 +218,16 @@ export type Scene =
   | { type: 'set'; total: number; cols: number; n: number; d: number; mode: 'shade' | 'count' }
   /** treats shared fairly onto plates; `take` plates are asked about */
   | { type: 'plates'; total: number; plates: number; take: number; item: TreatId }
+  /** garden visitors in rows: the child makes one tally mark for each one of the kind that is asked for */
+  | { type: 'watch'; theme: DataTheme; items: string[]; target: string }
+  /**
+   * counts shown as tally marks, as pictures (one picture stands for `key`; a half picture for half of it), as a table
+   * of numbers, or as bars over an axis that counts in steps of `step`. `pick` are the rows a hint lights up.
+   * `fill`: the child finishes this row: pictures to put up, or a bar to raise (then every row has its tally under it).
+   * `hide`: a leaf covers this row's number, and the table shows its total.
+   * `say`: sentences about the chart, each with a letter; one of them is true.
+   */
+  | { type: 'chart'; show: 'tally' | 'pictures' | 'table' | 'bars'; theme: DataTheme; rows: DataRow[]; key?: number; step?: number; pick: string[]; fill?: string; hide?: string; say?: { id: string; text: Msg }[] }
   /** number cards that land on a line at their true place */
   | { type: 'line'; min: number; max: number; values: number[] }
   /** a word problem as leaf strips: the child picks the picture that fits, then works it out */
@@ -302,6 +316,13 @@ export type ErrorTag =
   | 'bottoms-added'
   | 'bigger-bottom'
   | 'top-as-count'
+  | 'bundle-of-five'
+  | 'wrong-row'
+  | 'most-least'
+  | 'key-ignored'
+  | 'half-picture'
+  | 'row-left-out'
+  | 'gap-added'
   | 'no-answer'
   | 'other';
 

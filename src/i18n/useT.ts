@@ -3,8 +3,13 @@ import type { Msg } from '../engine/types';
 import { t, type Lang } from './i18n';
 import { useStore } from '../app/store';
 
+let forced: Lang | null = null;
+/** QA gallery only: there is no profile there, so the page says which language the pictures use. */
+export const forceLang = (lang: Lang | null) => { forced = lang; };
+
 export function useLang(): Lang {
-  return useStore((s) => s.app.profiles.find((p) => p.id === s.app.activeProfileId)?.language ?? 'en');
+  const own = useStore((s) => s.app.profiles.find((p) => p.id === s.app.activeProfileId)?.language ?? 'en');
+  return forced ?? own;
 }
 
 export function useT() {

@@ -48,6 +48,22 @@ export async function answerCurrent(page: Page, correct = true) {
         await page.getByTestId(`mark-${correct ? a.value : a.value === 1 ? 2 : a.value - 1}`).dispatchEvent('click');
         break;
       }
+      // Peacock's count: the visitors that are tapped, the pictures that are put up and the bar that is raised are the answer
+      if (a.byScene && scene.type === 'watch' && await page.locator('[data-testid^="visitor-"]:not([disabled])').count()) {
+        const kind = await page.getByTestId('watch').getAttribute('data-target');
+        const mine = page.locator(`[data-testid^="visitor-"][data-kind="${kind}"]`);
+        const n = await mine.count();
+        for (let i = 0; i < (correct ? n : n - 1); i++) await mine.nth(i).click();
+        break;
+      }
+      if (a.byScene && scene.type === 'chart' && await page.getByTestId('pic-more').count()) {
+        for (let i = 0; i < (correct ? a.value : a.value + 1); i++) await page.getByTestId('pic-more').click();
+        break;
+      }
+      if (a.byScene && scene.type === 'chart' && await page.getByTestId('bar-up').count()) {
+        for (let i = 0; i < (correct ? a.value : a.value - 1); i++) await page.getByTestId('bar-up').click();
+        break;
+      }
       await page.getByRole('button', { name: /clear|அழி/i }).first().click().catch(() => undefined);
       await typeNumber(page, correct ? a.value : a.value + 1);
       break;

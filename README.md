@@ -24,7 +24,7 @@ Four maths games for adults (a daily number puzzle, a one-minute sprint, a climb
 
 ## Honey Academy (Advance tier, in progress)
 
-A second garden for ages 7–9: numbers to 999 and beyond, carrying, borrowing and multiplication, taught with one honey kit (drops, strips, frames, boxes), then time, the calendar, money, shapes and patterns, length, weight and capacity, and fractions. The plan is in [docs/ADVANCE_PLAN.md](docs/ADVANCE_PLAN.md). The dev server offers both gardens; production builds offer Class 1 only.
+A second garden for ages 7–9: numbers to 999 and beyond, carrying, borrowing and multiplication, taught with one honey kit (drops, strips, frames, boxes), then time, the calendar, money, shapes and patterns, length, weight and capacity, fractions, and data handling (tally marks, picture charts, tables and bar graphs). The plan is in [docs/ADVANCE_PLAN.md](docs/ADVANCE_PLAN.md). The dev server offers both gardens; production builds offer Class 1 only.
 
 ```bash
 npm run build:advance          # production build with both gardens
