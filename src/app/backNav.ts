@@ -30,7 +30,8 @@ export function parentOf(route: Route): Route | null {
     case 'grown-game': return { name: 'grown' }; // a running game registers an overlay that ends it first
     case 'intro': case 'controls': return { name: 'map' };
     case 'map': return null;
-    case 'comb': case 'seedlings': case 'honeys': case 'challenge': case 'challenge-results': return { name: 'map' };
+    case 'play': return { name: 'meadow' };
+    case 'meadow': case 'comb': case 'seedlings': case 'honeys': case 'challenge': case 'challenge-results': return { name: 'map' };
     case 'challenge-paper': return null; // MockScreen's sheet, as for 'mock'
     case 'category': case 'restore': case 'stickers': case 'review-due': case 'adventure': case 'parent': return { name: 'map' };
     case 'adventure-world': return { name: 'adventure' };
@@ -96,7 +97,7 @@ export function backPressed(): boolean {
 
 // ---------- reporting to the shell ----------
 /** Routes that keep the screen on while shown (a child is answering questions); back stays in-app there. */
-const AWAKE_ROUTES: Route['name'][] = ['session', 'mock', 'grown-game'];
+const AWAKE_ROUTES: Route['name'][] = ['session', 'mock', 'grown-game', 'play'];
 let lastReport = '';
 
 /**

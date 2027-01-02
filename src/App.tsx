@@ -20,6 +20,7 @@ import { IntroStory } from './screens/IntroStory';
 import { SessionEndScreen } from './components/SessionEnd';
 import { ChallengeResultsScreen, ChallengeScreen, HoneysScreen, SeedlingsScreen, TableCombScreen } from './screens/AcademyScreens';
 import { FlightScreen } from './screens/FlightScreen';
+import { MeadowScreen, PlayScreen } from './screens/PlayScreens';
 import { NightGameScreen, NightHomeScreen } from './screens/GrownUpScreens';
 
 export function App() {
@@ -110,7 +111,7 @@ export function App() {
   }, [musicOn]);
   // quieter during questions, silent in mock tests, lower while narration speaks
   useEffect(() => {
-    music.setScene(['mock', 'grown', 'grown-game'].includes(route.name) ? 'silent' : route.name === 'session' || route.name === 'flight' ? 'play' : 'home');
+    music.setScene(['mock', 'grown', 'grown-game'].includes(route.name) ? 'silent' : route.name === 'session' || route.name === 'flight' || route.name === 'play' ? 'play' : 'home');
   }, [route.name]);
   useEffect(() => onSpeakingChange((on) => music.duck(on)), []);
   useEffect(() => {
@@ -150,6 +151,8 @@ export function App() {
     case 'level-results': screen = <LevelResultsScreen levelId={route.levelId} record={route.record} newNectar={route.newNectar} prevStars={route.prevStars} />; break;
     case 'session-end': screen = <SessionEndScreen />; break;
     case 'flight': screen = <FlightScreen world={route.world} />; break;
+    case 'meadow': screen = <MeadowScreen />; break;
+    case 'play': screen = <PlayScreen game={route.game} />; break;
     case 'comb': screen = <TableCombScreen />; break;
     case 'seedlings': screen = <SeedlingsScreen />; break;
     case 'honeys': screen = <HoneysScreen />; break;

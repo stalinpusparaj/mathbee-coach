@@ -1,0 +1,31 @@
+/** Play Meadow: Where Is Snail? The clue is a message of its own and goes into the question and the explanation. */
+export const EN: Record<string, string> = {
+  'play.hide': 'Where Is Snail?', 'play.hide.about': 'Ask, and narrow it down',
+  'play.hide.ask': 'Where is Snail, from 1 to {max}? Clue: {clue}.', 'play.hide.why': 'Snail was behind {n}. It fits the clue: {clue}.',
+  'play.hide.c.lo': 'bigger than {lo}', 'play.hide.c.hi': 'smaller than {hi}', 'play.hide.c.in': 'bigger than {lo} and smaller than {hi}', 'play.hide.c.both': '{a}, {b}',
+  'play.hide.c.even': 'an even number', 'play.hide.c.odd': 'an odd number', 'play.hide.c.tens': 'it has {t} tens', 'play.hide.c.ones': 'it ends in {o}', 'play.hide.c.fives': 'you say it when you count in fives',
+  'play.hide.h1.range': 'Read the clue again. Which numbers fit it?', 'play.hide.h1.par': 'Even numbers make pairs. With odd numbers, one is left over. Which fit the clue?', 'play.hide.h1.tens': 'Look at the first digit. It tells you the tens.',
+  'play.hide.h1.ones': 'Look at the last digit. Where do you find such a number in each bed?', 'play.hide.h1.fives': 'Count in fives from 5. Which digits come at the end?',
+  'play.hide.h2': 'The bright numbers are still possible. Ask one in the middle, and many others drop out.', 'play.hide.h2.beds': 'Bright dots are still possible. Open a bed in the middle of them and ask there.',
+  'play.hide.knowLo': 'You know it is bigger than {lo}. {n} is too small.', 'play.hide.knowHi': 'You know it is smaller than {hi}. {n} is too big.',
+  'play.hide.s.lo': 'The clue says bigger than {lo}. {n} is too small.', 'play.hide.s.hi': 'The clue says smaller than {hi}. {n} is too big.', 'play.hide.s.even': 'The clue says an even number. {n} is odd.', 'play.hide.s.odd': 'The clue says an odd number. {n} is even.',
+  'play.hide.s.tens': 'The clue says {t} tens. {n} has {nt}.', 'play.hide.s.ones': 'The clue says it ends in {o}. {n} ends in {no}.', 'play.hide.s.fives': 'Count in fives: {n} does not come up.',
+  'play.hide.where': 'Ask me a number!', 'play.hide.up': 'I am bigger than {lo}.', 'play.hide.down': 'I am smaller than {hi}.', 'play.hide.here': 'Here I am!',
+  'play.hide.bush': 'Snail peeps out of a bush', 'play.hide.out': 'Snail is out', 'play.hide.found': '{n}, Snail is here', 'play.hide.gone': '{n}, under leaves',
+  'play.hide.beds': 'Ten flower beds', 'play.hide.bed': 'Bed {a} to {b}', 'play.hide.bedGone': 'Bed {a} to {b}, all under leaves', 'play.hide.pick': 'Open a bed to see its numbers.',
+};
+export const TA: Record<string, string> = {
+  'play.hide': 'நத்தை எங்கே?', 'play.hide.about': 'கேட்டுக் கேட்டுக் கண்டுபிடி',
+  'play.hide.ask': '1 முதல் {max} வரை, நத்தை எங்கே? துப்பு: {clue}.', 'play.hide.why': 'நத்தை ஒளிந்திருந்த எண் {n}. துப்பும் பொருந்துகிறது: {clue}.',
+  'play.hide.c.lo': '{lo} ஐ விடப் பெரியது', 'play.hide.c.hi': '{hi} ஐ விடச் சிறியது', 'play.hide.c.in': '{lo} ஐ விடப் பெரியது, {hi} ஐ விடச் சிறியது', 'play.hide.c.both': '{a}, {b}',
+  'play.hide.c.even': 'இரட்டை எண்', 'play.hide.c.odd': 'ஒற்றை எண்', 'play.hide.c.tens': 'அதில் {t} பத்துகள் உள்ளன', 'play.hide.c.ones': 'கடைசி இலக்கம் {o}', 'play.hide.c.fives': 'ஐந்து ஐந்தாக எண்ணும்போது வரும் எண்',
+  'play.hide.h1.range': 'துப்பை மீண்டும் படி. எந்த எண்கள் அதற்குப் பொருந்தும்?', 'play.hide.h1.par': 'இரட்டை எண்ணை இரண்டு இரண்டாகப் பிரிக்கலாம். ஒற்றை எண்ணில் ஒன்று மீதி வரும். எவை பொருந்தும்?', 'play.hide.h1.tens': 'முதல் இலக்கத்தைப் பார். அது பத்துகளைச் சொல்லும்.',
+  'play.hide.h1.ones': 'கடைசி இலக்கத்தைப் பார். ஒவ்வொரு பாத்தியிலும் அத்தகைய எண் எங்கே?', 'play.hide.h1.fives': '5 இலிருந்து ஐந்து ஐந்தாக எண்ணு. கடைசியில் எந்த இலக்கங்கள் வருகின்றன?',
+  'play.hide.h2': 'ஒளிரும் எண்களில் ஒன்றில்தான் நத்தை உள்ளது. நடுவில் உள்ள எண்ணைக் கேள்; பல எண்கள் விலகும்.', 'play.hide.h2.beds': 'ஒளிரும் புள்ளிகளில் ஒன்றில்தான் நத்தை உள்ளது. அவற்றின் நடுவில் உள்ள பாத்தியைத் திறந்து கேள்.',
+  'play.hide.knowLo': 'அது {lo} ஐ விடப் பெரியது என்று உனக்குத் தெரியும். {n} மிகச் சிறியது.', 'play.hide.knowHi': 'அது {hi} ஐ விடச் சிறியது என்று உனக்குத் தெரியும். {n} மிகப் பெரியது.',
+  'play.hide.s.lo': 'துப்பு: {lo} ஐ விடப் பெரியது. {n} மிகச் சிறியது.', 'play.hide.s.hi': 'துப்பு: {hi} ஐ விடச் சிறியது. {n} மிகப் பெரியது.', 'play.hide.s.even': 'துப்பு: இரட்டை எண். ஆனால் {n} ஒற்றை எண்.', 'play.hide.s.odd': 'துப்பு: ஒற்றை எண். ஆனால் {n} இரட்டை எண்.',
+  'play.hide.s.tens': 'துப்பில் உள்ள பத்துகள்: {t}. {n} என்ற எண்ணில் உள்ள பத்துகள்: {nt}.', 'play.hide.s.ones': 'துப்பு: கடைசி இலக்கம் {o}. {n} என்ற எண்ணின் கடைசி இலக்கம் {no}.', 'play.hide.s.fives': 'ஐந்து ஐந்தாக எண்ணிப் பார்: {n} வராது.',
+  'play.hide.where': 'ஓர் எண்ணைக் கேள்!', 'play.hide.up': 'என் எண் {lo} ஐ விடப் பெரியது.', 'play.hide.down': 'என் எண் {hi} ஐ விடச் சிறியது.', 'play.hide.here': 'இதோ இருக்கிறேன்!',
+  'play.hide.bush': 'நத்தை புதரிலிருந்து எட்டிப் பார்க்கிறது', 'play.hide.out': 'நத்தை வெளியே வந்துவிட்டது', 'play.hide.found': '{n}, நத்தை இங்கே உள்ளது', 'play.hide.gone': '{n}, இலைகளுக்கு அடியில்',
+  'play.hide.beds': 'பத்துப் பூப்பாத்திகள்', 'play.hide.bed': 'பாத்தி: {a} முதல் {b} வரை', 'play.hide.bedGone': 'பாத்தி: {a} முதல் {b} வரை, முழுவதும் இலைகளுக்கு அடியில்', 'play.hide.pick': 'எண்களைப் பார்க்க ஒரு பாத்தியைத் திற.',
+};

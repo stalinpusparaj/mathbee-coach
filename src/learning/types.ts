@@ -275,6 +275,9 @@ export interface Profile {
   adventure?: AdventureProgress;
   /** Bee Flight totals (optional: absent until the first finished flight) */
   flight?: FlightStats;
+  /** Play Meadow: games finished (optional: absent until the first one) */
+  play?: import('../play/progress').PlayStats;
+  playTime?: import('../play/progress').PlayTime;
   activeSession: ActiveSession | null;
   activeMock: MockState | null;
   mockHistory: MockResult[];

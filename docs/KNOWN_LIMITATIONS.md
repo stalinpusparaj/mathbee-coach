@@ -22,6 +22,12 @@
 - Number names and all other Advance Tamil are a developer draft. Fraction names ("ஐந்தில் இரண்டு பங்கு", அரை, கால், முக்கால்) and the words தொகுதி and பகுதி should be checked against the child's school book. So should the words for charts: நேர்க்கோட்டுக் குறிகள் (tally marks), பட விளக்கப்படம் (picture chart), பட்டை வரைபடம் (bar graph), and குறிப்பு for the key of a chart; and the loan words துலிப்புகள் and டெய்சிகள். Clock phrases ("quarter to", "10 minutes to 10") and the short forms of units need the most care. How a device voice reads 3- and 4-digit numbers has not been checked.
 - Not yet tried with children of 7–9, on a real phone, or inside the Android app.
 
+## Play Meadow
+- The Tamil is a developer draft, like the rest, and has not been read by a native-speaking teacher. None of the games has been tried with children, on a real phone or inside the Android app.
+- On small phones (360 x 640) a few rounds scroll by up to about 30 px; Tamil hints are the longest.
+- In Mirror Wings a child can find the places by trying them all. Each miss only says how far the partner is from the fold.
+- Bee Flight still does not count toward the daily play time; the Play Meadow does.
+
 ## Night Hive (grown-ups)
 - Four games for adults behind the grown-up question: Comb Path, Sixty Seconds, The Long Climb, Close Enough (see `GROWN_UPS.md`). Production builds do not show it.
 - One set of results per device: two grown-ups on the same phone share their bests.

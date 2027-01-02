@@ -1,0 +1,51 @@
+/* Play Meadow: Honey Machine. Jars go in on the left and come out on the right; each lane runs through the machine. */
+.pg-machine { display: grid; gap: 14px; }
+.pg-machine-works { position: relative; isolation: isolate; display: grid; grid-auto-rows: 54px; gap: 6px; padding: 42px 10px 14px; border: 3px solid var(--ink); border-radius: 18px; background: linear-gradient(#cfeefa, #f4fbf0 78%, #bfdfa6 78%); }
+.pg-machine-lane { position: relative; display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr) 70px; align-items: center; border-radius: 14px; }
+.pg-machine-lane.glow { background: rgba(255, 215, 94, 0.55); box-shadow: 0 0 0 3px var(--coral-dark); }
+.pg-machine-body { position: absolute; z-index: 1; top: 30px; bottom: 8px; left: 31%; right: 31%; display: grid; place-items: center; align-content: center; gap: 7px; border: 3px solid var(--ink); border-radius: 26px 26px 14px 14px; background: radial-gradient(circle at 50% 50%, #ffe08f 0 4px, transparent 5px) 0 0 / 22px 22px, linear-gradient(90deg, #f7bf35, #ffd465 40%, #eeb02a); box-shadow: inset 0 -12px 0 rgba(168, 98, 20, 0.25); }
+.pg-machine-pipe { position: absolute; top: -17px; right: 18%; width: 20px; height: 15px; border: 3px solid var(--ink); border-bottom: 0; border-radius: 5px 5px 0 0; background: #ed8c70; }
+.pg-machine-bee { position: absolute; top: -29px; left: 16%; font-size: 1.6rem; line-height: 1; }
+.pg-machine-eyes { width: 62px; height: 26px; }
+.pg-machine-gear { width: 38px; height: 38px; fill: #a9744f; stroke: var(--ink); stroke-width: 1.4; }
+.pg-machine-gear circle { fill: #ffe9ad; }
+.pg-machine-window { display: grid; place-items: center; min-width: 62%; max-width: 94%; min-height: 48px; padding: 4px 8px; font-size: 1.5rem; line-height: 1.1; text-align: center; border: 3px solid var(--ink); border-radius: 12px; background: #fffdf5; box-shadow: inset 0 3px 0 rgba(61, 43, 31, 0.14); }
+.pg-machine-window.words { font-size: 1.1rem; }
+.runs .pg-machine-window { background: var(--leaf-light); }
+.pg-machine-belt { height: 12px; border: solid var(--ink); border-width: 3px 0; background: repeating-linear-gradient(90deg, #c9b18b 0 6px, #e9dabb 6px 12px); }
+/* arrow heads: into the machine, and out of it */
+.pg-machine-belt::after { content: '▶'; position: absolute; left: 73px; top: 50%; transform: translateY(-50%); font-size: 0.95rem; font-style: normal; line-height: 1; color: var(--coral-dark); }
+.pg-machine-belt.r::after { left: auto; right: 73px; }
+.pg-machine-jar { position: relative; display: grid; place-items: center; width: 60px; height: 46px; margin: 6px auto 0; font-size: 1.35rem; border: 3px solid var(--ink); border-radius: 8px 8px 14px 14px; background: linear-gradient(#fffdf5 24%, #ffd465 24%); }
+.pg-machine-jar.out { background: linear-gradient(#fffdf5 24%, #f6ab7f 24%); }
+.pg-machine-jar::before { content: ''; position: absolute; top: -9px; left: 9px; right: 9px; height: 8px; border: 3px solid var(--ink); border-radius: 4px; background: #7fb069; box-sizing: border-box; }
+.pg-machine-jar.open { border-style: dashed; background: #fffdf5; }
+.pg-machine-jar.open::before { background: #fffdf5; border-style: dashed; border-bottom: 0; }
+.pg-machine-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pg-machine-picks.rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pg-machine-pick { min-width: 0; min-height: 56px; padding: 6px; font: inherit; font-size: 1.45rem; font-weight: 900; line-height: 1.1; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; background: #fffdf5; box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
+.rules .pg-machine-pick { background: #fff3c9; }
+.pg-machine-pick.words { font-size: 1.12rem; }
+:lang(ta) .pg-machine-pick.words { font-size: 1rem; }
+:lang(ta) .pg-machine-window.words { font-size: 0.92rem; }
+.pg-machine-pick:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.pg-machine-pick.tried { color: var(--ink-soft); border-style: dashed; background: #f3ead6; box-shadow: none; }
+.pg-machine-pick.right { border-color: var(--leaf); background: var(--leaf-light); box-shadow: 0 4px 0 var(--leaf); }
+.pg-machine-pick i { font-style: normal; }
+.runs .pg-machine-gear { animation: pg-machine-turn 0.6s ease-in-out 2; }
+.runs .new .pg-machine-jar.out, .in .runs .new .pg-machine-jar { animation: pg-machine-out 0.45s; }
+@keyframes pg-machine-turn { to { transform: rotate(360deg); } }
+@keyframes pg-machine-out { from { transform: scale(0.7); } }
+@media (max-height: 700px) { .pg-machine { gap: 10px; } .pg-machine-works { grid-auto-rows: 43px; gap: 3px; padding-top: 34px; padding-bottom: 7px; } .pg-machine-jar { height: 35px; } .rule .pg-machine-gear { display: none; } .pg-machine-pick { min-height: 50px; } }
+/* landscape phones: the machine on the left, the choices on the right */
+@media (max-height: 480px) and (min-width: 600px) {
+  .pg-machine { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; }
+  .pg-machine-works { grid-auto-rows: 35px; gap: 0; padding-top: 24px; padding-bottom: 4px; }
+  .pg-machine-body { top: 20px; bottom: 4px; }
+  .pg-machine-gear { display: none; }
+  .pg-machine-bee { top: -24px; }
+  .pg-machine-jar { height: 28px; margin-top: 6px; font-size: 1.15rem; }
+  .pg-machine-jar::before { top: -7px; height: 6px; border-width: 2px; }
+  .pg-machine-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .pg-machine * { animation: none !important; } }

@@ -5,6 +5,7 @@ import { emptyAdventure } from '../adventure/progress';
 import { isValidDateStr } from '../learning/dates';
 import { getTemplate } from '../engine/registry';
 import { cleanFlightStats } from '../flight/rewards';
+import { cleanPlay, cleanPlayTime } from '../play/progress';
 import { cleanFacts } from '../learning/facts';
 import { cleanHoneys } from '../learning/honey';
 import { SUBSKILL_BY_ID } from '../curriculum/curriculum';
@@ -79,6 +80,8 @@ function fillDefaults(p: Profile): Profile {
     adventure: cleanAdventure(p.adventure),
     // Bee Flight totals stay optional: absent until the first finished flight
     flight: cleanFlightStats(p.flight),
+    play: cleanPlay(p.play),
+    playTime: cleanPlayTime(p.playTime, isValidDateStr),
     // Honey Academy extras stay optional too
     facts: cleanFacts(p.facts, isValidDateStr),
     honeys: cleanHoneys(p.honeys),

@@ -1,0 +1,13 @@
+.pg-bridge { display: grid; gap: 10px; }
+.pg-river { display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: end; padding-top: 26px; border-radius: 16px; background: linear-gradient(#e4f5fb 55%, #9fd3ee 55%); overflow: hidden; }
+.pg-bank { height: 84px; display: grid; justify-items: center; align-items: start; font-size: 1.8rem; line-height: 1; background: linear-gradient(transparent 30px, #8cc26a 30px 40px, #b98a56 40px); }
+.pg-gap { position: relative; height: 54px; display: flex; align-items: start; }
+.pg-plank { display: grid; place-items: center; height: 30px; font: inherit; font-weight: 900; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 6px; background: #e0a45c; }
+.pg-plank.t1 { background: #f0c27b; } .pg-plank.t2 { background: #cf9a63; }
+.pg-missing { display: grid; place-items: center; height: 30px; font-weight: 900; border: 2.5px dashed var(--coral-dark); border-radius: 6px; }
+.pg-ticks { position: absolute; left: 0; right: 0; top: 32px; height: 9px; background-image: linear-gradient(90deg, var(--ink) 2px, transparent 2px); border-right: 2px solid var(--ink); border-top: 2px solid var(--ink); }
+.pg-sum { margin: 0; text-align: center; font-size: 1.3rem; font-weight: 900; }
+.pg-stack { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.pg-stack .pg-plank { height: 52px; max-width: 100%; font-size: 1.15rem; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
+.pg-stack .pg-plank.laid { opacity: 0.4; box-shadow: none; }
+@media (max-height: 480px) { .pg-river { padding-top: 6px; } .pg-stack { gap: 7px; } .pg-stack .pg-plank { height: 48px; } .pg-sum { font-size: 1.1rem; } }

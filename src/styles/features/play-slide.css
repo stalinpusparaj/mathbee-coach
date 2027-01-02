@@ -1,0 +1,42 @@
+/* Ice Slide: a slope with --n forks. --a is a place along the slope (in forks), --x one across it (in %). Upright screens slide down, low ones to the right. */
+.pg-slide { --fork: 56px; }
+.pg-slide-hill { position: relative; display: grid; justify-items: center; padding: 6px 8px; border-radius: 18px; background: radial-gradient(ellipse 60% 70px at 15% 100%, #fff 97%, transparent), radial-gradient(ellipse 55% 60px at 90% 100%, #fff 97%, transparent), linear-gradient(#8fc6e2, #b4dcee 60%, #cfeaf6); overflow: hidden; }
+.pg-slide-trees { position: absolute; left: 12px; top: 6px; font-size: 1.7rem; line-height: 1; }
+.pg-slide-top, .pg-slide-end { z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 60px; }
+.pg-slide-top { height: 28px; }
+.pg-slide-top b { transform: translate(-38px, 2px); }
+.pg-slide-top b, .pg-slide-got, .pg-slide-val { display: grid; place-items: center; min-width: 38px; height: 28px; padding: 0 7px; font-weight: 900; border: 2.500px solid var(--ink); border-radius: 10px; background: #fffdf5; }
+.pg-slide-top b { font-size: 1.15rem; }
+.pg-slide-track { position: relative; width: min(100%, 420px); height: calc(var(--n) * var(--fork)); }
+.pg-slide-track svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pg-slide-track svg.lying { display: none; }
+.pg-slide-track path { fill: none; stroke-linecap: round; }
+.pg-slide-track .edge { stroke: #4d8fb0; stroke-width: 17px; } .pg-slide-track .ice { stroke: #f4fcff; stroke-width: 11px; } .pg-slide-track .way { stroke: #1f6f9c; stroke-width: 6px; }
+.pg-slide-gate, .pg-slide-val, .pg-slide-bird { position: absolute; left: calc(var(--x, 50) * 1%); top: calc(var(--a) * 100% / var(--n)); transform: translate(-50%, -50%); }
+.pg-slide-gate { min-width: 78px; height: 48px; padding: 0 10px; font: inherit; font-size: 1.3rem; font-weight: 900; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px 14px 8px 8px; background: #dcefd3; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+.pg-slide-gate.less { background: #fbd5c6; } .pg-slide-gate.times { background: #fbe08f; }
+.pg-slide-gate.on { box-shadow: 0 0 0 4px #fff, 0 0 0 7px #2b6f8e; z-index: 1; }
+.pg-slide-gate.off { box-shadow: none; filter: saturate(.35); border-color: #85786c; }
+.pg-slide-gate.look { box-shadow: 0 0 0 4px #ffd95a, 0 0 0 6px var(--coral-dark); }
+.pg-slide-val { z-index: 2; height: 26px; }
+.pg-slide-bird { z-index: 3; margin-top: -6px; font-size: 2.100rem; line-height: 1; pointer-events: none; }
+.pg-slide-end { position: relative; justify-self: stretch; align-items: start; padding-top: 4px; }
+.pg-slide-got { position: absolute; right: calc(50% + 43px); top: 4px; background: #fff3c9; }
+.pg-slide-flag { position: relative; display: block; width: 74px; height: 38px; border-left: 4px solid var(--ink); }
+.pg-slide-flag b { display: grid; place-items: center; height: 28px; padding-right: 10px; font-size: 1.15rem; font-weight: 900; color: #fff; background: #b8432a; clip-path: polygon(0 0, 100% 0, 86% 50%, 100% 100%, 0 100%); }
+.pg-slide-go { position: absolute; right: 6px; bottom: 6px; min-height: 50px; padding: 0 12px; font-size: 1rem; }
+.pg-slide-go.wait { opacity: .6; }
+@media (min-width: 380px) and (min-height: 700px) { .pg-slide { --fork: 72px; } }
+@media (max-height: 700px) { .pg-slide.four { --fork: 50px; } .pg-slide.four .pg-slide-end { height: 52px; } }
+/* low screens: the slope runs from left to right */
+@media (max-height: 480px) {
+  .pg-slide-hill { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 4px 14px; }
+  .pg-slide-trees { display: none; }
+  .pg-slide-top, .pg-slide-end { height: auto; align-items: center; }
+  .pg-slide-end { display: grid; grid-template-columns: 42px auto; gap: 10px 6px; min-width: 130px; padding: 0; } .pg-slide-got { position: static; }
+  .pg-slide-flag { grid-column: 2; grid-row: 1; } .pg-slide-go { position: static; grid-column: 1 / -1; }
+  .pg-slide-top b { transform: none; }
+  .pg-slide-track { width: auto; justify-self: stretch; height: 124px; margin: 0 22px; }
+  .pg-slide-track svg.steep { display: none; } .pg-slide-track svg.lying { display: block; }
+  .pg-slide-gate, .pg-slide-val, .pg-slide-bird { top: calc(var(--x, 50) * 1%); left: calc(var(--a) * 100% / var(--n)); }
+}

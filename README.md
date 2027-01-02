@@ -22,6 +22,12 @@ Version 1.0 turns the practice app into a calm, story-led adventure and wraps it
 
 Four maths games for adults (a daily number puzzle, a one-minute sprint, a climb with three lives, everyday estimates) behind the grown-up question, with their own results. See [docs/GROWN_UPS.md](docs/GROWN_UPS.md). Off in production builds; `npm run build:advance` includes it.
 
+## Play Meadow (small games)
+
+Twelve small games, opened from the garden page in Class 1 and in Honey Academy, in English and Tamil. In each one the child's move is the maths: Plank Bridge (make a number from parts), Twin Petals (two ways to show a number), Three Baskets (fill each exactly), Seed Sling (numbers on a line), Pollen Train (counting in steps), Bee Path (plan a route), Garden Post (places on a map), Mirror Wings (symmetry), Frog Drums (every 2nd, 3rd, 5th beat), Honey Machine (find the rule), Ice Slide (plan a chain of sums), Where Is Snail? (narrow a number down). All are our own, with no timers, lives or losing. Results are stars only; play is never counted as a mistake or as progress in a topic. It does count toward the daily play time.
+
+A game is one file, `src/play/games/<id>.tsx` (contract: `src/play/types.ts`), with `play-<id>.css`, `packs/play-<id>.ts` and `play-<id>.test.ts`. `node tests/play-walk.mjs <ids>` plays games at five screen sizes against the dev server.
+
 ## Honey Academy (Advance tier, in progress)
 
 A second garden for ages 7–9: numbers to 999 and beyond, carrying, borrowing and multiplication, taught with one honey kit (drops, strips, frames, boxes), then time, the calendar, money, shapes and patterns, length, weight and capacity, fractions, and data handling (tally marks, picture charts, tables and bar graphs). The plan is in [docs/ADVANCE_PLAN.md](docs/ADVANCE_PLAN.md). The dev server offers both gardens; production builds offer Class 1 only.

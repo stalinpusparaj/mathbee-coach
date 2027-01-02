@@ -1,0 +1,35 @@
+/* Play Meadow: Garden Post. Six columns of 48 px and the signs still fit on a screen 360 px wide; where the map is only
+   read, not tapped, its squares may be a little smaller. */
+.pg-post { --s: 22px; --c: clamp(48px, min((100vw - 62px) / var(--n), (100dvh - 350px) / var(--n)), 72px); display: grid; justify-items: center; gap: 10px; }
+.pg-post.with-picks { --c: clamp(40px, min((100vw - 62px) / var(--n), (100dvh - 410px) / var(--n)), 72px); }
+.pg-post-map { position: relative; isolation: isolate; display: grid; grid-template-columns: var(--s) repeat(var(--n), var(--c)); grid-template-rows: repeat(var(--n), var(--c)) 26px; }
+.pg-post-map::before { content: ''; box-sizing: border-box; position: absolute; left: calc(var(--s) - 3px); top: -3px; width: calc(var(--n) * var(--c) + 6px); height: calc(var(--n) * var(--c) + 6px); border: 3px solid var(--ink); border-radius: 8px; z-index: 1; pointer-events: none; }
+.pg-post-sign { display: grid; place-items: center; align-self: center; font-size: 1.1rem; font-weight: 900; line-height: 1; }
+.pg-post-sign.lit { border-radius: 8px; background: var(--honey); }
+.pg-post-cell { position: relative; display: grid; place-items: center; width: var(--c); height: var(--c); padding: 0; font: inherit; border: 1px solid rgb(61 43 31 / 0.3); border-radius: 0; background: #c5e3a6; }
+.pg-post-cell.odd { background: #dcf0c3; }
+/* placed, so that a tall picture never pushes out of its square and over the signs */
+.pg-post-cell > img, .pg-post-cell > svg:not([class]) { position: absolute; left: 10%; top: 10%; width: 80% !important; height: 80% !important; }
+button.pg-post-cell { cursor: pointer; }
+button.pg-post-cell:focus-visible { z-index: 3; }
+button.pg-post-cell:active:not(:disabled) { background: #fff0a8; }
+.pg-post-cell.lit { background: #fff0a8; border: 2px dashed var(--honey-dark); }
+.pg-post-cell.there { background: #ffe38a; }
+.pg-post-pond { width: 94%; height: 94%; }
+.pg-post-pond path, .pg-post-pond circle { fill: #8fd0ee; stroke: var(--sky-dark); stroke-width: 2; }
+.pg-post-pond .wave { fill: none; stroke: #fff; stroke-linecap: round; } .pg-post-pond circle { fill: #7fb65c; stroke: var(--leaf); }
+.pg-post-letter { width: 22px; height: 17px; }
+.pg-post-letter rect { fill: #fffdf5; stroke: var(--ink); stroke-width: 1.8; } .pg-post-letter path { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.pg-post-letter .heart { fill: #e4572e; stroke: none; }
+.pg-post-cell .pg-post-letter { position: absolute; left: 2px; top: 2px; }
+.pg-post-frog { position: absolute; z-index: 2; width: var(--c); height: var(--c); padding: calc(var(--c) * 0.46) 0 0 calc(var(--c) * 0.46); pointer-events: none; transition: left 0.3s ease-in-out, top 0.3s ease-in-out; }
+.pg-post-frog .pg-post-letter { position: absolute; right: 42%; bottom: 0; }
+.pg-post-frog.office { width: 30px; height: 30px; padding: 0; margin: 2px 0 0 -6px; }
+.pg-post-frog.office .pg-post-letter { right: -8px; width: 16px; height: 12px; }
+.pg-post-picks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 440px; }
+.pg-post-pick { min-width: 0; height: 56px; padding: 0 2px; font: inherit; font-size: 1.2rem; font-weight: 900; white-space: nowrap; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px; background: #fffdf5; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+.pg-post-pick.there { background: #ffe38a; }
+.pg-post-pick:disabled:not(.there) { opacity: 0.5; }
+.pg-post-way b { font-size: 1.25rem; }
+@media (max-height: 700px) { .pg-post { gap: 5px; } .pg-post-map { grid-template-rows: repeat(var(--n), var(--c)) 22px; } .pg-post-pick { height: 50px; } }
+@media (max-height: 480px) { .pg-post { --c: clamp(48px, calc((100dvh - 62px) / var(--n)), 60px); } .pg-post.with-picks { --c: clamp(36px, calc((100dvh - 62px) / var(--n)), 56px); grid-template-columns: auto 170px; justify-content: center; align-items: center; gap: 20px; } .pg-post-picks { grid-template-columns: 1fr 1fr; } }

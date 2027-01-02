@@ -1,0 +1,48 @@
+/* Seed Sling: sky with flags above the line, soil with the numbers below it. --base: height of the soil, --lv: one step of a flag pole */
+.pg-sling { --base: 62px; --lv: 24px; display: grid; gap: 12px; }
+.pg-sling-bed { position: relative; height: 262px; overflow: hidden; border: 3px solid var(--ink); border-radius: 18px; background: linear-gradient(#cdebf7, #eef8ee 70%); cursor: pointer; touch-action: manipulation; }
+.pg-sling-bed::after { content: ''; position: absolute; inset: auto 0 0; height: var(--base); border-top: 9px solid #7fb95e; background: radial-gradient(circle at 20% 60%, #8a5d3b 2px, transparent 3px) 0 0 / 34px 26px, radial-gradient(circle at 70% 30%, #c79a6c 2px, transparent 3px) 0 0 / 46px 30px, #a87448; }
+.pg-sling-sun { position: absolute; right: 18px; top: 14px; width: 40px; height: 40px; border-radius: 50%; background: #ffdf78; box-shadow: 0 0 0 8px rgba(255, 223, 120, 0.35); }
+.pg-sling-hill { position: absolute; left: -12%; bottom: calc(var(--base) - 40px); width: 75%; height: 110px; border-radius: 50%; background: #c6e5b1; }
+.pg-sling-hill.two { left: 45%; width: 80%; height: 86px; background: #b5dc9f; }
+.pg-sling-thrower { position: absolute; left: 8px; top: 8px; display: flex; align-items: end; padding: 0 4px; border-bottom: 7px solid #8a5d3b; border-radius: 0 0 10px 4px; }
+.pg-sling-thrower b { margin-left: -4px; font-size: 1.9rem; line-height: 1.1; transform: scaleX(-1); }
+.pg-sling-thrower.let .band { animation: pg-sling-snap 0.25s ease-out; }
+.pg-sling-line { position: absolute; z-index: 1; left: 24px; right: 24px; top: 0; bottom: var(--base); border-bottom: 4px solid var(--ink); }
+.pg-sling-line > span { position: absolute; }
+.pg-sling-mark { bottom: -8px; width: 3px; height: 13px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); }
+.pg-sling-mark.named { bottom: -13px; height: 22px; }
+.pg-sling-mark b { position: absolute; left: 50%; top: 25px; transform: translateX(-50%); font-size: 0.92rem; line-height: 1; color: #fffdf5; }
+.pg-sling-lit { bottom: -2px; height: 46px; border: 3px dashed var(--honey-dark); border-bottom: 0; border-radius: 12px 12px 0 0; background: rgba(255, 226, 110, 0.6); }
+.pg-sling-flag { bottom: 0; width: 3px; margin-left: -1.5px; height: calc(30px + var(--h) * var(--lv)); border-radius: 2px; background: var(--ink); --h: 0; }
+/* every cloth in front of every pole */
+.pg-sling-flag.l1 { --h: 1; } .pg-sling-flag.l2 { --h: 2; } .pg-sling-flag.l3 { --h: 3; }
+.pg-sling-flag b { position: absolute; z-index: 1; left: 1px; top: 0; padding: 2px 8px 2px 5px; font-size: 0.9rem; line-height: 1.15; color: var(--ink); border: 2px solid var(--ink); border-radius: 0 8px 8px 0; background: #ffe0d3; }
+.pg-sling-flag b.back { left: auto; right: 1px; padding: 2px 5px 2px 8px; border-radius: 8px 0 0 8px; }
+/* behind the cloths, so that the number on a flag can always be read */
+.pg-sling-arrow { z-index: 0; bottom: 2px; width: 28px; height: 150px; margin-left: -14px; display: grid; align-items: end; transition: left 0.18s ease-out; }
+.pg-sling-arrow::before { content: ''; position: absolute; left: 12.5px; top: 0; bottom: 25px; border-left: 3px dashed var(--honey-dark); }
+.pg-sling-arrow svg { position: relative; display: block; }
+.pg-sling-seed { z-index: 3; bottom: 0; animation: pg-sling-x 0.48s linear; }
+.pg-sling-seed i { display: block; width: 16px; height: 20px; margin-left: -8px; border: 2.5px solid var(--ink); border-radius: 60% 60% 50% 50%; background: #c98a4a; animation: pg-sling-y 0.48s linear; }
+.pg-sling-plant { z-index: 2; bottom: -6px; transform: translateX(-50%); display: grid; justify-items: center; }
+.pg-sling-plant span { font-size: 3.2rem; line-height: 1; transform-origin: bottom; animation: pg-sling-grow 0.5s ease-out; }
+.pg-sling-plant b { padding: 2px 9px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--leaf-light); }
+.pg-sling-true { top: calc(100% + 40px); transform: translateX(-50%); font-size: 0.82rem; font-weight: 900; line-height: 1; color: #ffe9a8; }
+.pg-sling-true::before { content: ''; position: absolute; left: calc(50% - 6px); top: -35px; border: 6px solid transparent; border-top: 0; border-bottom: 11px solid #ffe9a8; }
+.pg-sling-keys { display: grid; grid-template-columns: repeat(4, minmax(48px, 1fr)); gap: 10px; }
+.pg-sling-hop { min-height: 54px; display: grid; place-items: center; padding: 0; color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; background: #fffdf5; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+.pg-sling-hop.big { background: #d9f0cf; }
+.pg-sling-hop path { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.pg-sling-hop:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.pg-sling-hop:disabled { opacity: 0.45; cursor: default; }
+.pg-sling-go { grid-column: 1 / -1; justify-self: center; min-width: 220px; min-height: 54px; }
+@keyframes pg-sling-x { from { left: 0; } }
+@keyframes pg-sling-y { 0% { transform: translateY(-150px); animation-timing-function: ease-out; } 30% { transform: translateY(-178px); animation-timing-function: ease-in; } 100% { transform: none; } }
+@keyframes pg-sling-snap { 0% { transform: translateY(8px); } 60% { transform: translateY(-4px); } }
+@keyframes pg-sling-grow { from { transform: scale(0.1); } 70% { transform: scale(1.12); } }
+@media (max-height: 700px) { .pg-sling { --lv: 19px; gap: 10px; } .pg-sling-bed { height: 172px; } .pg-sling-arrow { height: 92px; } .pg-sling-hop, .pg-sling-go { min-height: 50px; } }
+/* small screens: what is over makes room for the explanation */
+@media (max-height: 700px) { .pg-sling.grown .pg-sling-go { display: none; } }
+@media (max-height: 480px) { .pg-sling { --lv: 12px; --base: 54px; gap: 6px; } .pg-sling-bed { height: 118px; } .pg-sling-arrow { height: 56px; } .pg-sling-lit { height: 20px; } .pg-sling-hill { height: 62px; } .pg-sling-hill.two { height: 54px; } .pg-sling-sun { top: 8px; width: 24px; height: 24px; } .pg-sling-thrower { top: 3px; scale: 0.72; transform-origin: left top; } .pg-sling-keys { grid-template-columns: repeat(4, minmax(48px, 1fr)) 1.6fr; } .pg-sling.grown .pg-sling-keys { display: none; } .pg-sling-go { grid-column: auto; min-width: 0; width: 100%; padding: 0 6px; font-size: 1rem; white-space: nowrap; } .pg-sling-plant span { font-size: 1.6rem; } .pg-sling-plant b { padding: 0 8px; font-size: 0.9rem; } .pg-sling-flag { height: calc(22px + var(--h) * var(--lv)); } .pg-sling-flag b { padding: 0 6px; font-size: 0.8rem; line-height: 1.1; } }
+@media (prefers-reduced-motion: reduce) { .pg-sling * { animation: none !important; transition: none !important; } }

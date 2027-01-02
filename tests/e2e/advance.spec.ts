@@ -279,8 +279,10 @@ test('Elephant’s farm: slide to 0, make the balance level, pour to the mark, t
   const { start } = await scene<{ start: number }>();
   const ruler = page.getByTestId('ruler');
   await expect(ruler).toHaveAttribute('data-at', String(start));
-  await page.getByTestId('slide-right').click();
-  await expect(ruler).toHaveAttribute('data-at', String(start + 1));
+  // the thing may lie at the far end already: then it can only go left
+  const way = await page.getByTestId('slide-right').isEnabled() ? 1 : -1;
+  await page.getByTestId(way > 0 ? 'slide-right' : 'slide-left').click();
+  await expect(ruler).toHaveAttribute('data-at', String(start + way));
   const box = (await page.getByTestId('ruled').boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -296,11 +298,15 @@ test('Elephant’s farm: slide to 0, make the balance level, pour to the mark, t
   await until(page, 'a08-e-weigh');
   const { grams } = await scene<{ grams: number }>();
   const balance = page.getByTestId('balance');
-  for (let put = 0; put <= grams; put += 500) await page.getByTestId('iron-500').click();
+  // a small weight first, so that the big ones never make it level on the way
+  const small = grams % 500 === 50 ? 100 : 50;
+  await page.getByTestId(`iron-${small}`).click();
+  for (let put = small; put <= grams; put += 500) await page.getByTestId('iron-500').click();
   await expect(balance).toHaveAttribute('data-tilt', 'right');
-  await balance.getByRole('button', { name: /^Take off/ }).first().click();
-  let left = grams - Math.floor(grams / 500) * 500;
-  for (const v of [200, 100, 50]) for (; left >= v; left -= v) await page.getByTestId(`iron-${v}`).click();
+  const off = balance.getByRole('button', { name: /^Take off/ });
+  for (let n = await off.count(); n > 0; n--) { await off.first().click(); await expect(off).toHaveCount(n - 1); }
+  let left = grams;
+  for (const v of [500, 200, 100, 50]) for (; left >= v; left -= v) await page.getByTestId(`iron-${v}`).click();
   await expect(balance).toHaveAttribute('data-tilt', 'level');
   await expect(page.getByTestId('iron-50')).toBeDisabled();
   await right();

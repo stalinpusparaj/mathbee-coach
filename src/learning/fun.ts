@@ -169,17 +169,17 @@ export const REST_AFTER = 3;
 /** A single run counts for at most this long toward the daily limit (a forgotten open tab is not play). */
 const MAX_RUN_MS = 30 * 60_000;
 
-/** Minutes played today, from finished and stopped runs. */
-export function minutesPlayed(p: Pick<Profile, 'sessions'>, date: DateStr): number {
+/** Minutes played today, from finished and stopped runs and from the Play Meadow. */
+export function minutesPlayed(p: Pick<Profile, 'sessions' | 'playTime'>, date: DateStr): number {
   const ms = p.sessions.filter((s) => s.date === date).reduce((sum, s) => sum + Math.min(MAX_RUN_MS, Math.max(0, s.endedAt - s.startedAt)), 0);
-  return ms / 60_000;
+  return (ms + (p.playTime?.date === date ? p.playTime.ms : 0)) / 60_000;
 }
 
 /**
  * The parent's daily limit is reached. Checked only between runs (before a level or a
  * session starts, or on a results screen) — it never cuts a level off mid-way.
  */
-export function sessionEndDue(p: Pick<Profile, 'sessions'> & { settings?: Pick<Profile['settings'], 'dailyLimitMin'> }, date: DateStr): boolean {
+export function sessionEndDue(p: Pick<Profile, 'sessions' | 'playTime'> & { settings?: Pick<Profile['settings'], 'dailyLimitMin'> }, date: DateStr): boolean {
   const limit = p.settings?.dailyLimitMin ?? 0;
   return limit > 0 && minutesPlayed(p, date) >= limit;
 }
@@ -188,7 +188,7 @@ export function sessionEndDue(p: Pick<Profile, 'sessions'> & { settings?: Pick<P
  * One rest system: without a daily limit, a rest is suggested after a few finished runs;
  * when the parent sets a limit, the limit replaces that rule.
  */
-export function suggestRest(p: Pick<Profile, 'sessions'> & { settings?: Pick<Profile['settings'], 'dailyLimitMin'> }, date: DateStr): boolean {
+export function suggestRest(p: Pick<Profile, 'sessions' | 'playTime'> & { settings?: Pick<Profile['settings'], 'dailyLimitMin'> }, date: DateStr): boolean {
   if ((p.settings?.dailyLimitMin ?? 0) > 0) return sessionEndDue(p, date);
   return p.sessions.filter((s) => s.date === date && s.completed).length >= REST_AFTER;
 }

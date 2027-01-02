@@ -17,6 +17,7 @@ import { canPrint, printPage, saveTextFile, shareTextFile } from '../app/platfor
 import { inShell, installVoice, onVoicesChange } from '../app/shell';
 import { pushOverlay } from '../app/backNav';
 import { music } from '../audio/music';
+import { ParentPlay } from './PlayScreens';
 import { flightInsights } from '../report/flightReport';
 import { GATES_PER_RUN } from '../flight/types';
 import { WORLD_BY_ID } from '../adventure/levels';
@@ -171,6 +172,7 @@ export function ParentDashboard() {
       </section>
 
       <FlightSection profile={profile} />
+      <ParentPlay profile={profile} />
 
       <section className="card">
         <h2>{t('p.history')}</h2>

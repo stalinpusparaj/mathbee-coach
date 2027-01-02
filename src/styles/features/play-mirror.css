@@ -1,0 +1,44 @@
+/* Mirror Wings: two wings of cells on a butterfly. --l lines along the fold, --s steps away from it. */
+.pg-mirror { --c: 48px; --w1: #cdb7ec; --w2: #e9defa; display: grid; justify-items: center; gap: 14px; padding: 24px 0 8px; border-radius: 18px; background: radial-gradient(circle at 12% 88%, #cfe8b8 0 46px, transparent 47px), radial-gradient(circle at 92% 94%, #bfe0a6 0 60px, transparent 61px), linear-gradient(#e6f5fb, #f0f8e4); }
+.pg-mirror.look1 { --w1: #9fd0ea; --w2: #d9eefa; } .pg-mirror.look2 { --w1: #f6b79b; --w2: #fde3d6; }
+.pg-mirror-fly { position: relative; display: flex; align-items: stretch; }
+.pg-mirror.flat .pg-mirror-fly { flex-direction: column; margin-right: 6px; }
+.pg-mirror-art { position: absolute; inset: -13px; width: calc(100% + 26px); height: calc(100% + 26px); overflow: visible; }
+.pg-mirror-art path { fill: var(--w1); stroke: var(--ink); stroke-width: 3px; }
+.pg-mirror-wing { position: relative; display: grid; gap: 3px; grid-template: repeat(var(--l), var(--c)) / repeat(var(--s), var(--c)); }
+.pg-mirror.flat .pg-mirror-wing { grid-template: repeat(var(--s), var(--c)) / repeat(var(--l), var(--c)); }
+.pg-mirror-cell { position: relative; display: grid; place-items: center; min-width: 0; padding: 0; font: inherit; color: var(--ink); border: 0; border-radius: 50%; background: color-mix(in srgb, var(--w2) 70%, transparent); }
+.pg-mirror-cell.full { background: #fffdf8; box-shadow: 0 0 0 2px rgba(61, 43, 31, .35); }
+button.pg-mirror-cell { border: 2px dashed rgba(61, 43, 31, .6); background: #fffdf8; cursor: pointer; }
+button.pg-mirror-cell.full { border-style: solid; }
+.pg-mirror-cell i { position: absolute; right: 50%; bottom: -1px; transform: translateX(50%); min-width: 15px; padding: 0 2px; border-radius: 6px; font-size: .74rem; font-style: normal; font-weight: 900; line-height: 15px; text-align: center; color: #fff; background: var(--ink); }
+.pg-mirror-cell.glow { border: 3px solid var(--coral-dark); background: #fff3b8; box-shadow: 0 0 0 3px #ffd95a; z-index: 1; }
+.pg-mirror-cell.held { border: 3px solid var(--sky-dark); background: #e3f4fb; }
+.pg-mirror-cell.held .pg-mirror-spot { transform: translateY(-4px) rotate(-10deg) scale(1.1); }
+.pg-mirror-spot { width: 70%; height: 70%; }
+.pg-mirror-spot path { stroke: var(--ink); stroke-width: 2.600; stroke-linejoin: round; }
+.pg-mirror-spot.flip { transform: scaleY(-1); }
+.k-dot path { fill: #f7bf35; } .k-star path { fill: #ed7357; } .k-tri path { fill: #58a65c; } .k-heart path { fill: #7d6ad0; }
+button.pg-mirror-cell .pg-mirror-spot { animation: pg-mirror-land .22s ease-out; }
+@keyframes pg-mirror-land { from { opacity: 0; } }
+/* the body is the fold: a light dashed line runs along it */
+.pg-mirror-body { position: relative; flex: 0 0 16px; margin: -4px 2px; border: 3px solid var(--ink); border-radius: 10px; background: repeating-linear-gradient(#fff3c9 0 6px, #8a5a36 6px 12px) center / 3px 100% no-repeat #8a5a36; }
+.pg-mirror.flat .pg-mirror-body { margin: 2px -4px; background: repeating-linear-gradient(90deg, #fff3c9 0 6px, #8a5a36 6px 12px) center / 100% 3px no-repeat #8a5a36; }
+.pg-mirror-body svg { position: absolute; left: 50%; bottom: calc(100% - 1px); width: 40px; transform: translateX(-50%); }
+.pg-mirror.flat .pg-mirror-body svg { left: 100%; bottom: auto; top: 50%; width: 32px; transform: translate(-7px, -50%) rotate(90deg); }
+.pg-mirror-body path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; } .pg-mirror-body circle { fill: var(--honey); stroke: var(--ink); stroke-width: 2; }
+.pg-mirror-side:empty { height: 6px; min-height: 0; }
+.pg-mirror-side { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 30px; }
+.pg-mirror-pots { display: flex; gap: 10px; }
+.pg-mirror-pots button { width: 54px; height: 54px; display: grid; place-items: center; padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: #fffdf5; cursor: pointer; }
+.pg-mirror-pots button.on { background: #fff3c9; box-shadow: 0 0 0 4px var(--honey), 0 0 0 6px var(--ink); }
+.pg-mirror-pots .pg-mirror-spot { width: 34px; height: 34px; }
+.pg-mirror-sum { margin: 0; min-width: 64px; text-align: center; font-size: 1.3rem; font-weight: 900; }
+.pg-mirror-fly.flap { animation: pg-mirror-flap .5s ease-in-out 2; }
+@keyframes pg-mirror-flap { 50% { transform: scaleX(.86); } }
+.pg-mirror.flat .pg-mirror-fly.flap { animation-name: pg-mirror-flap-flat; }
+@keyframes pg-mirror-flap-flat { 50% { transform: scaleY(.86); } }
+@media (min-width: 386px) and (min-height: 700px) { .pg-mirror { --c: 51px; } }
+@media (min-width: 560px) and (min-height: 700px) { .pg-mirror { --c: 64px; } }
+/* landscape phones: the spots to pick stand beside the butterfly */
+@media (max-height: 480px) { .pg-mirror { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 34px; padding: 14px 0; } .pg-mirror-body svg { width: 28px; } .pg-mirror-side { flex-direction: column; } }

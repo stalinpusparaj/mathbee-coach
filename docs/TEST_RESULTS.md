@@ -2,6 +2,28 @@
 
 Recorded on 2026-10-31 for release 1.0 on macOS (Darwin 25.5), Node 26.8. Playwright ran with the bundled Chromium (`PW_CHANNEL=chromium`, Playwright 1.63), because Google Chrome is not at its standard path on this machine. The earlier 2026-09-27 run used `channel: 'chrome'`.
 
+## 2027-01-02: Play Meadow (twelve small games, not released)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit -p .` | passed |
+| `npx vitest run` (in four parts) | **680 / 680 passed**, 50 files. Each game has its own test that works its rounds out a second way |
+| `npx playwright test` (Class 1 production build, in parts) | **54 / 54 passed**; `play.spec.ts` plays all twelve games to the end |
+| `npm run test:e2e:advance` | **30 / 30 passed** |
+| `node tests/play-walk.mjs` | all twelve games to the end at five sizes (390 x 844, 360 x 640, 844 x 390; both tiers, both languages): no side scroll, no page errors, no control under 48 px |
+
+Three reviews tried to break the games (288,000 generated rounds; real play with double taps and wrong moves; every sentence read). No right answer was refused. Fixed, among others:
+
+- On a small phone the flag and the Slide! button lay over the message, and the answer buttons of the last drum round were hidden.
+- A double tap on Next asked for a hint in the next round; a double tap on a plank or a spot took it away again.
+- Hints that were not true in some rounds (Plank Bridge, Bee Path, Mirror Wings, Garden Post), and a hint about a glowing gate when nothing glowed.
+- A message about a slip stayed after the child had put it right. Hints and slips were not read aloud.
+- Plank Bridge, Garden Post and Mirror Wings did not fit a phone held sideways.
+- Garden Post used three Honey Academy pictures that the Class 1 release does not ship; a test now checks every picture of the games.
+- Play ignored the grown-up's daily play time, and used up Bee Flight's nectar for the day.
+
+An older browser test (Elephant's farm) failed now and then because its random question sometimes left a button rightly switched off. The test no longer depends on the question; it passed 12 times in a row.
+
 ## 2026-12-29: data handling (Honey Academy, not released)
 
 | Command | Result |

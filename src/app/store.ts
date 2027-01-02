@@ -3,6 +3,7 @@ import type { AppState, Profile, SessionRecord, MockResult } from '../learning/t
 import type { CategoryId, Mode, Stage } from '../engine/types';
 import { Persistence, type StorageMode } from '../persistence/storage';
 import { emptyState } from '../persistence/schema';
+import type { PlayId } from '../play/types';
 import { emptyGrown, type GrownStats } from '../grown/stats';
 
 export type Route =
@@ -32,6 +33,9 @@ export type Route =
   | { name: 'session-end' }
   // ---- Bee Flight mini-game ----
   | { name: 'flight'; world: string }
+  // ---- Play Meadow (small games) ----
+  | { name: 'meadow' }
+  | { name: 'play'; game: PlayId }
   // ---- Honey Academy places ----
   | { name: 'comb' }
   | { name: 'seedlings' }

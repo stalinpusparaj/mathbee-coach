@@ -47,7 +47,7 @@ async function load() {
 const record = { id: 's', date: '2026-01-01' } as never;
 const ALL: { [K in Route['name']]: Extract<Route, { name: K }> } = {
   welcome: { name: 'welcome' },
-  comb: { name: 'comb' },
+  meadow: { name: 'meadow' }, play: { name: 'play', game: 'bridge' }, comb: { name: 'comb' },
   seedlings: { name: 'seedlings' },
   honeys: { name: 'honeys' },
   challenge: { name: 'challenge' },
