@@ -1,7 +1,7 @@
 {
   "name": "mathbee-coach",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "MathBee Coach — My Number Garden: offline early-primary maths practice game",
   "scripts": {

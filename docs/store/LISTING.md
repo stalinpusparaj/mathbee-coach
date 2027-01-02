@@ -285,6 +285,20 @@ Buzzy the bee flies over a flower garden where a rabbit, frog, squirrel, penguin
 
 ## 5. What's new (release notes, 500 characters max)
 
+### 1.1.0
+
+**en-IN and en-US** (307 / 500)
+```text
+New: Play Meadow! Twelve little maths games on the garden page. Build a bridge from planks, find twin cards, plan the bee's path, finish a butterfly's wings, drum with Frog and more. No timers and no losing, just play. In English and Tamil, offline as always. Your garden, stars and nectar stay as they are.
+```
+
+**ta-IN** (317 / 500, developer draft)
+```text
+புதியது: விளையாட்டுப் புல்வெளி! தோட்டப் பக்கத்தில் பன்னிரண்டு சிறு கணக்கு விளையாட்டுகள். பலகைகளால் பாலம் கட்டு, ஜோடி அட்டைகளைத் தேடு, தேனீக்கு வழி காட்டு, பட்டாம்பூச்சியின் இறக்கைகளை முடி, தவளையுடன் மேளம் அடி. நேர வரம்பு இல்லை, தோல்வி இல்லை. இணையம் தேவையில்லை. உங்கள் தோட்டம், நட்சத்திரங்கள், தேன் அப்படியே இருக்கும்.
+```
+
+### 1.0.0
+
 **en-IN and en-US**
 ```text
 First release. 81 levels across 7 garden worlds, the Bee Flight mini-game, a 3D garden to restore, stickers, bee hats, daily quests and a parent area with a skill report and printable worksheets. Plays in English and Tamil, fully offline.

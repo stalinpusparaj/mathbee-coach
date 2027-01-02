@@ -2,6 +2,10 @@
 
 Recorded on 2026-10-31 for release 1.0 on macOS (Darwin 25.5), Node 26.8. Playwright ran with the bundled Chromium (`PW_CHANNEL=chromium`, Playwright 1.63), because Google Chrome is not at its standard path on this machine. The earlier 2026-09-27 run used `channel: 'chrome'`.
 
+## 2027-01-02: update 1.1.0 prepared (not uploaded)
+
+Signed release build, `versionCode` 1010000, same upload key as 1.0.0, no permissions, no native libraries, no Honey Academy pictures, WebView debugging off. Android unit tests passed. Upgrade tried on the BuzzyPhone emulator: 1.0.0 with a player who has progress, then 1.1.0 installed over it. Nickname, nectar, level stars, flights, garden and the music setting were all kept, and Play Meadow opened.
+
 ## 2027-01-02: Play Meadow (twelve small games, not released)
 
 | Command | Result |
