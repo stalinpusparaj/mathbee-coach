@@ -23,7 +23,7 @@
 - Not yet tried with children of 7–9, on a real phone, or inside the Android app.
 
 ## Play Meadow
-- The Tamil is a developer draft, like the rest, and has not been read by a native-speaking teacher. None of the games has been tried with children, on a real phone or inside the Android app.
+- The Tamil is a developer draft, like the rest, and has not been read by a native-speaking teacher. None of the games has been tried with children or on a real phone. They were played in the Android app on an emulator only (API 35, WebView 124), in English.
 - On small phones (360 x 640) a few rounds scroll by up to about 30 px; Tamil hints are the longest.
 - In Mirror Wings a child can find the places by trying them all. Each miss only says how far the partner is from the fold.
 - Bee Flight still does not count toward the daily play time; the Play Meadow does.

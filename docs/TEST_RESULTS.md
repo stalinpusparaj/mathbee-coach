@@ -12,6 +12,8 @@ Recorded on 2026-10-31 for release 1.0 on macOS (Darwin 25.5), Node 26.8. Playwr
 | `npm run test:e2e:advance` | **30 / 30 passed** |
 | `node tests/play-walk.mjs` | all twelve games to the end at five sizes (390 x 844, 360 x 640, 844 x 390; both tiers, both languages): no side scroll, no page errors, no control under 48 px |
 
+Android app (debug build on the BuzzyPhone emulator, API 35, WebView 124, 360 x 802, English, Class 1): all twelve games played to the end with touches, no errors, no missing pictures, no side scroll. A half-built bridge was still there after leaving the app and coming back; the back button goes from a game to the meadow and from there to the garden; results were kept after the app was closed completely.
+
 Three reviews tried to break the games (288,000 generated rounds; real play with double taps and wrong moves; every sentence read). No right answer was refused. Fixed, among others:
 
 - On a small phone the flag and the Slide! button lay over the message, and the answer buttons of the last drum round were hidden.
